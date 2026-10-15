@@ -185,15 +185,7 @@ Ações centrais e regras de negócio têm testes obrigatórios. Veja a [políti
 
 ## Documentação do projeto
 
-Documentos de gerência em `docs/`:
-
-| Documento | Versão |
-|---|---|
-| Termo de Abertura do Projeto (TAP) | 1.0 |
-| Declaração do Escopo | 2.0 |
-| Especificação de Requisitos de Software (ERS) | 1.0 |
-| Estrutura Analítica do Projeto (EAP) | 2.0 |
-| Cronograma de Execução | 1.0 |
+Documentos de gerência estão no `drive` compartilhado.
 
 As tarefas estão no Jira, com um épico por ramo da EAP. Cada branch, commit e PR referencia a chave da tarefa.
 
