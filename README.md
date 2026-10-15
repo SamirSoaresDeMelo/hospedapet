@@ -1,58 +1,217 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# HospedaPet
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Marketplace web de hospedagem domiciliar para pets. Qualquer pessoa pode anunciar que hospeda animais em casa e, com a mesma conta, contratar a hospedagem oferecida por outras pessoas.
 
-## About Laravel
+Projeto acadêmico da disciplina de Gerência de Projetos de Software, desenvolvido pela **Equipe LifeTech**. O objetivo é entregar um MVP funcional, sem operação comercial e sem movimentação financeira real.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> **Status:** em desenvolvimento. Congelamento de funcionalidades em 15/11/2026, encerramento em 27/11/2026 e apresentação em 04/12/2026.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Sumário
 
-## Learning Laravel
+- [Funcionalidades](#funcionalidades)
+- [Regras de negócio principais](#regras-de-negócio-principais)
+- [Stack](#stack)
+- [Arquitetura](#arquitetura)
+- [Como rodar localmente](#como-rodar-localmente)
+- [Rotinas agendadas e e-mails](#rotinas-agendadas-e-e-mails)
+- [Testes](#testes)
+- [Documentação do projeto](#documentação-do-projeto)
+- [Equipe](#equipe)
+- [Como contribuir](#como-contribuir)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Funcionalidades
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+**Conta e perfil**
+- Conta única: o mesmo usuário atua como tutor e/ou anfitrião
+- Cadastro, login, redefinição de senha por e-mail, consentimento LGPD e exclusão de conta com anonimização
+- Cadastro de pets (espécie, porte, raça, idade, necessidades especiais)
 
-## Agentic Development
+**Anúncios (anfitrião)**
+- Anúncio com endereço, fotos e número de vagas (pets simultâneos)
+- Diária por espécie × porte
+- Ração oferecida, com valor adicional e compatibilidade por espécie × porte
+- Calendário de indisponibilidade; publicar, pausar e arquivar
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+**Busca e reserva (tutor)**
+- Busca por cidade/bairro, período, espécie, porte, quantidade de pets, preço e ração compatível
+- Solicitação de reserva com escolha de ração por pet, instruções de remédios e petshop (informativo)
+- Pagamento simulado, cancelamento, interrupção e confirmação de devolução do pet
 
-```bash
-composer require laravel/boost --dev
+**Núcleo e comunicação**
+- Máquina de estados da reserva com histórico de eventos
+- Controle de capacidade por vagas, sem excesso mesmo com pagamentos simultâneos
+- Carteira simulada com saldo e extrato; taxa de serviço de 5%
+- Painel de reservas (visões de tutor e de anfitrião), mensagens por reserva, notificações internas e por e-mail
+- Avaliação pós-estadia e reputação do anfitrião
 
-php artisan boost:install
+Fora do escopo do MVP: pagamento real, saque, SMS/push, painel administrativo, reagendamento, app nativo. A lista completa está na Declaração do Escopo.
+
+---
+
+## Regras de negócio principais
+
+O detalhamento (RN-01 a RN-24) está na **Especificação de Requisitos de Software (ERS)**. Resumo das regras que mais afetam o código:
+
+| Regra | Resumo |
+|---|---|
+| Ciclo da reserva | `requested → accepted → confirmed → in_progress → completed`, com saídas para `declined`, `expired`, `cancelled` e `interrupted` |
+| Prazos | O anfitrião responde em até 48 h; o tutor paga em até 24 h após o aceite; ambos os prazos vencem no início da estadia |
+| Capacidade | A soma de pets em reservas confirmadas ou em andamento nunca excede as vagas do anúncio, verificada na mesma transação do pagamento |
+| Valores | Valor base `V` = diárias + ração; preço ao tutor `P = V × 1,05`; valores congelados na solicitação |
+| Cancelamento | Pelo anfitrião: 100% de reembolso. Pelo tutor: 100% com 12 h ou mais de antecedência, 50% com menos |
+| Interrupção | Pelo tutor: imediata, sem reembolso. Pelo anfitrião: exige aceite do tutor; reembolso da parte restante + 15% da parte cumprida |
+| Liberação | Após o fim da estadia, o tutor confirma a devolução do pet; sem confirmação, a liberação é automática em 3 dias |
+| Dinheiro | Valores sempre em **centavos (inteiros)**. Tutor e anfitrião são arredondados; a plataforma recebe a diferença, então a soma sempre fecha |
+
+Os parâmetros (taxa, prazos, percentuais) ficam em `config/hospedapet.php`, nunca fixos no código.
+
+---
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Back-end | PHP 8.2+, Laravel 11+ |
+| Front-end | Blade + Alpine.js, assets com Vite |
+| Banco de dados | MySQL 8 (InnoDB) |
+| Rotinas | Agendador do Laravel (`schedule:run` a cada minuto) |
+| E-mail | Notificações do Laravel (canal `mail`) via SMTP |
+| Testes | PHPUnit (`php artisan test`) |
+| Estilo de código | Laravel Pint (PSR-12) |
+
+---
+
+## Arquitetura
+
+Aplicação monolítica MVC. Controllers ficam finos e as regras de negócio ficam em classes de serviço testáveis.
+
+```
+app/
+├── Enums/            # BookingStatus, PetSpecies, PetSize, WalletEntryType…
+├── Http/
+│   ├── Controllers/  # orquestram request → serviço → resposta
+│   └── Requests/     # validação (Form Requests)
+├── Models/           # Eloquent
+├── Notifications/    # notificações internas e e-mails
+├── Policies/         # autorização por recurso
+├── Services/         # regras de negócio (estados, capacidade, preços, liquidação)
+└── Console/Commands/ # rotinas agendadas (expirações, conclusão, liberação)
+config/hospedapet.php # parâmetros de negócio
+lang/pt_BR/           # todos os textos da interface
+resources/views/      # Blade, organizado por módulo
+docs/                 # documentos do projeto (TAP, Escopo, ERS, EAP, Cronograma)
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Os nomes de domínio em inglês estão no [glossário do CONTRIBUTING](CONTRIBUTING.md#glossário-de-domínio).
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Como rodar localmente
 
-## Code of Conduct
+**Pré-requisitos:** PHP 8.2+, Composer, Node.js 20+, MySQL 8.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+git clone <url-do-repositorio> hospedapet
+cd hospedapet
 
-## Security Vulnerabilities
+composer install
+npm install
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+cp .env.example .env
+php artisan key:generate
+```
 
-## License
+Configure o banco no `.env`:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```dotenv
+APP_LOCALE=pt_BR
+APP_TIMEZONE=America/Sao_Paulo
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=hospedapet
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Crie as tabelas com os dados fictícios de demonstração e suba a aplicação:
+
+```bash
+php artisan migrate --seed
+php artisan storage:link
+
+npm run dev          # em um terminal
+php artisan serve    # em outro terminal
+```
+
+Acesse `http://localhost:8000`.
+
+---
+
+## Rotinas agendadas e e-mails
+
+As transições por tempo (expirar solicitações e aceites, iniciar e concluir estadias, liberar pagamentos) dependem do agendador:
+
+```bash
+php artisan schedule:work   # desenvolvimento
+```
+
+Em produção, configure o cron:
+
+```cron
+* * * * * cd /caminho/do/projeto && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Para e-mails em desenvolvimento, use `MAIL_MAILER=log`, que grava os e-mails em `storage/logs`, ou um SMTP de testes (Mailpit, Mailtrap). Uma falha no envio de e-mail nunca desfaz a operação nem a notificação interna.
+
+---
+
+## Testes
+
+```bash
+php artisan test            # toda a suíte
+php artisan test --filter=Booking
+./vendor/bin/pint --test    # verificação de estilo
+```
+
+Ações centrais e regras de negócio têm testes obrigatórios. Veja a [política de testes](CONTRIBUTING.md#testes).
+
+---
+
+## Documentação do projeto
+
+Documentos de gerência em `docs/`:
+
+| Documento | Versão |
+|---|---|
+| Termo de Abertura do Projeto (TAP) | 1.0 |
+| Declaração do Escopo | 2.0 |
+| Especificação de Requisitos de Software (ERS) | 1.0 |
+| Estrutura Analítica do Projeto (EAP) | 2.0 |
+| Cronograma de Execução | 1.0 |
+
+As tarefas estão no Jira, com um épico por ramo da EAP. Cada branch, commit e PR referencia a chave da tarefa.
+
+---
+
+## Equipe
+
+| Integrante | Papel |
+|---|---|
+| Henrique Cardoso de Souza | Gerente do projeto / Tech Lead |
+| Samir Soares de Melo | Desenvolvimento back-end |
+| Pedro Lucas Barbosa Fernandes | Desenvolvimento front-end / UX |
+| Davi Alexandre Neves da Silveira | Banco de dados e qualidade (DBA / QA) |
+
+Patrocinadora: Janine Fabiana Prates Teixeira Oliveira.
+
+---
+
+## Como contribuir
+
+Leia o [CONTRIBUTING.md](CONTRIBUTING.md) antes do primeiro commit. Ele define idioma, branches, commits atômicos, PRs, nomenclatura, comentários e testes.
