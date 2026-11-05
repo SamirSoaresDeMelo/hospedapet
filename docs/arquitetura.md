@@ -287,7 +287,7 @@ Os parâmetros que a ERS fixa ficam em `config/hospedapet.php` e são lidos com 
 - **Unit** para os serviços (`tests/Unit/Services/`); **Feature** para os fluxos HTTP (`tests/Feature/`).
 - Regras RN-03 e RN-11 a RN-20 têm cobertura obrigatória, com tempo simulado e asserções exatas em centavos.
 - Pagamentos simultâneos para a última vaga têm teste próprio (RNF-05).
-- A política completa está no [CONTRIBUTING.md](../CONTRIBUTING.md#testes). A integração contínua roda `php artisan test` e `pint --test` (EAP 1.2.6).
+- A política completa está no [CONTRIBUTING.md](../CONTRIBUTING.md#testes).
 
 ## 16. Decisões de arquitetura
 
