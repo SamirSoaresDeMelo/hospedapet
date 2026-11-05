@@ -303,13 +303,3 @@ Os parâmetros que a ERS fixa ficam em `config/hospedapet.php` e são lidos com 
 | Parâmetros em `config/hospedapet.php` | Ajuste sem alterar código |
 | Alpine.js apenas para interação local | Regra de negócio nunca depende do navegador |
 
-## 17. Estado atual e pendências
-
-Hoje o repositório contém apenas o esqueleto do Laravel 13 com Breeze (autenticação, perfil e layouts). Tudo o que este documento descreve além disso é o **desenho a seguir** nos próximos pacotes. Pontos a ajustar na base atual:
-
-- `config/app.php` ainda tem `'timezone' => 'UTC'`; deve passar a `America/Sao_Paulo` (RNF-13).
-- `APP_LOCALE` está `en` no `.env.example`; deve ser `pt_BR`, e a pasta `lang/pt_BR/` precisa ser criada.
-- `config/hospedapet.php` ainda não existe.
-- Faltam `app/Services`, `app/Enums`, `app/Policies`, `app/Notifications` e `app/Console/Commands`.
-- O `.env.example` usa SQLite por padrão; a ERS define MySQL 8.
-- O modelo de dados (EAP 1.2.9) e o ciclo de vida da reserva (EAP 1.5.1) ainda serão implementados.
