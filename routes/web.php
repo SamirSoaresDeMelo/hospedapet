@@ -7,6 +7,85 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::view('/listings/preview', 'listings.show', [
+    'listing' => [
+        'title' => 'Apto São Luiz',
+        'neighborhood' => 'Jardim São Luiz',
+        'city' => 'Montes Claros',
+        'state' => 'MG',
+        'rating' => 4.91,
+        'reviews_count' => 22,
+        'is_rare_find' => true,
+        'daily_rates' => [
+            ['species' => 'dog', 'size' => 'small', 'price_cents' => 19950],
+            ['species' => 'dog', 'size' => 'medium', 'price_cents' => 23100],
+            ['species' => 'dog', 'size' => 'large', 'price_cents' => 27300],
+            ['species' => 'cat', 'size' => 'small', 'price_cents' => 15750],
+        ],
+        'food' => [
+            'description' => 'Golden Fórmula Adultos',
+            'price_cents' => 840,
+            'compatible' => [
+                ['species' => 'dog', 'size' => 'small'],
+                ['species' => 'dog', 'size' => 'medium'],
+                ['species' => 'cat', 'size' => 'small'],
+            ],
+        ],
+        'photos' => [],
+        'accepted_pets' => ['1 Cão', '1 Gato'],
+        'description' => "Lorem ipsum dolor sit amet consectetur. Sed sit accumsan auctor et pretium nunc facilisi. Mauris amet fusce ornare odio est hendrerit lacinia. Semper turpis senectus pretium sed lorem molestie elementum massa. Rhoncus eget nisl proin suspendisse hendrerit pretium.\n\nLorem ipsum dolor sit amet consectetur. Sed sit accumsan auctor et pretium nunc facilisi. Mauris amet fusce ornare odio est hendrerit lacinia. Semper turpis senectus pretium sed lorem molestie elementum massa.",
+        'amenities' => [
+            ['icon' => 'food', 'label' => 'Alimentação'],
+            ['icon' => 'camera', 'label' => 'Monitoramento 24h'],
+        ],
+        'calendar' => [
+            'month' => '2026-01',
+            'check_in' => '2026-02-19',
+            'check_out' => '2026-02-26',
+            'min_date' => '2026-01-01',
+        ],
+        'rating_breakdown' => [
+            'cleanliness' => 4.8,
+            'care' => 4.8,
+            'communication' => 4.8,
+            'location' => 4.8,
+            'check_in' => 4.8,
+            'value' => 4.8,
+        ],
+        'reviews' => [
+            [
+                'author' => 'Lúcia',
+                'date' => '2026-10-28',
+                'body' => 'A Lessie voltou para casa feliz e tranquila! A Carol mandou fotos e novidades todos os dias, e dava para ver o carinho com que cuidou dela. Recomendo de olhos fechados!',
+            ],
+            [
+                'author' => 'Marcos',
+                'date' => '2026-09-14',
+                'body' => 'O Thor foi muito bem cuidado. Recebi vídeos dos passeios e ele voltou sem estresse nenhum.',
+            ],
+            [
+                'author' => 'Ana',
+                'date' => '2026-07-02',
+                'body' => 'Primeira vez que deixei a Mia, minha gata, com alguém e foi ótimo. Ambiente calmo e seguro.',
+            ],
+            [
+                'author' => 'Rafael',
+                'date' => '2026-05-19',
+                'body' => 'Atenciosa, pontual nas atualizações e muito cuidadosa com a ração e os remédios do Bob.',
+            ],
+        ],
+        'host' => [
+            'name' => 'Carol',
+            'rating' => 4.91,
+            'reviews_count' => 22,
+            'is_superhost' => true,
+            'months_hosting' => 9,
+            'response_rate' => '100%',
+            'response_time' => '1 hora',
+        ],
+    ],
+])->name('listings.preview');
+
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');

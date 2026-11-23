@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="avatar">
+<circle id="Ellipse 14" cx="28" cy="28" r="28" fill="#7F7265"/>
+<g id="Mask group">
+<mask id="mask0_0_692" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="5" y="6" width="46" height="42">
+<ellipse id="Ellipse 15" cx="28" cy="27" rx="23" ry="21" fill="#D9D9D9"/>
+</mask>
+<g mask="url(#mask0_0_692)">
+<g id="Group 6">
+<circle id="Ellipse 12" cx="27.9998" cy="22.8182" r="10.8182" fill="#F1E6D2"/>
+<circle id="Ellipse 13" cx="28" cy="46" r="17" fill="#F1E6D2"/>
+</g>
+</g>
+</g>
+</g>
+</svg>
