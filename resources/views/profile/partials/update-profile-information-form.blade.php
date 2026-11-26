@@ -13,7 +13,7 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="mt-6 space-y-6">
         @csrf
         @method('patch')
 
@@ -46,6 +46,32 @@
                 </div>
             @endif
         </div>
+
+        @foreach (['phone', 'city', 'neighborhood'] as $field)
+            <div>
+                <x-input-label :for="$field" :value="__('account.'.$field)" />
+                <x-text-input :id="$field" :name="$field" type="text" class="mt-1 block w-full" :value="old($field, $user->{$field})" required />
+                <x-input-error class="mt-2" :messages="$errors->get($field)" />
+            </div>
+        @endforeach
+
+        <!-- Optional photo (RF-03) -->
+        <div>
+            <x-input-label for="photo" :value="__('account.photo', ['size' => intdiv(config('hospedapet.photo_max_kilobytes'), 1024)])" />
+
+            @if ($user->photoUrl())
+                <img src="{{ $user->photoUrl() }}" alt="{{ __('account.photo_of', ['name' => $user->name]) }}" class="mt-2 size-24 rounded-full object-cover">
+                <label class="mt-2 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                    <input type="checkbox" name="remove_photo" value="1" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                    {{ __('account.remove_photo') }}
+                </label>
+            @endif
+
+            <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="mt-2 block w-full text-sm text-gray-600 dark:text-gray-400">
+            <x-input-error class="mt-2" :messages="$errors->get('photo')" />
+        </div>
+
+        <a href="{{ route('users.show', $user) }}" class="block text-sm underline text-gray-600 dark:text-gray-400">{{ __('account.view_public_profile') }}</a>
 
         <div class="flex items-center gap-4">
             <x-primary-button>{{ __('Save') }}</x-primary-button>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -98,5 +99,9 @@ Route::middleware('auth')->group(function () {
 
 Route::view('/terms', 'legal.terms')->name('legal.terms');
 Route::view('/privacy', 'legal.privacy')->name('legal.privacy');
+
+Route::get('/users/{user}', PublicProfileController::class)
+    ->whereNumber('user')
+    ->name('users.show');
 
 require __DIR__.'/auth.php';

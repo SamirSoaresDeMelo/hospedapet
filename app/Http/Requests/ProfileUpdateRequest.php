@@ -17,15 +17,28 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:100'],
             'email' => [
                 'required',
                 'string',
                 'lowercase',
                 'email',
-                'max:255',
+                'max:100',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            'phone' => ['sometimes', 'required', 'digits_between:10,11'],
+            'city' => ['sometimes', 'required', 'string', 'max:60'],
+            'neighborhood' => ['sometimes', 'required', 'string', 'max:60'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.config('hospedapet.photo_max_kilobytes')],
+            'remove_photo' => ['nullable', 'boolean'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        // Stored without mask: the screen formats it.
+        if ($this->has('phone')) {
+            $this->merge(['phone' => preg_replace('/\D/', '', (string) $this->input('phone'))]);
+        }
     }
 }

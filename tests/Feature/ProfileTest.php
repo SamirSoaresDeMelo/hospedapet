@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -82,4 +84,93 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect('/profile');
 
     $this->assertNotNull($user->fresh());
+});
+
+test('profile photo can be uploaded, replaced and removed', function () {
+    Storage::fake('public');
+    $user = User::factory()->create();
+    $data = ['name' => $user->name, 'email' => $user->email];
+
+    $this->actingAs($user)
+        ->patch('/profile', [...$data, 'photo' => UploadedFile::fake()->image('first.jpg')])
+        ->assertSessionHasNoErrors();
+    $first = $user->refresh()->photo_path;
+    Storage::disk('public')->assertExists($first);
+
+    $this->patch('/profile', [...$data, 'photo' => UploadedFile::fake()->image('second.png')]);
+    $second = $user->refresh()->photo_path;
+    Storage::disk('public')->assertMissing($first);
+    Storage::disk('public')->assertExists($second);
+
+    $this->patch('/profile', [...$data, 'remove_photo' => '1']);
+    expect($user->refresh()->photo_path)->toBeNull();
+    Storage::disk('public')->assertMissing($second);
+});
+
+test('only images up to 5 MB are accepted as profile photo', function (Closure $file) {
+    Storage::fake('public');
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->patch('/profile', ['name' => $user->name, 'email' => $user->email, 'photo' => $file()])
+        ->assertSessionHasErrors('photo');
+
+    expect($user->refresh()->photo_path)->toBeNull()
+        ->and(Storage::disk('public')->allFiles())->toBeEmpty();
+})->with([
+    'not an image' => [fn () => UploadedFile::fake()->create('document.pdf', 10, 'application/pdf')],
+    'svg' => [fn () => UploadedFile::fake()->create('drawing.svg', 10, 'image/svg+xml')],
+    'larger than 5 MB' => [fn () => UploadedFile::fake()->image('big.jpg')->size(5121)],
+]);
+
+test('deleting the account removes the photo and the consents', function () {
+    Storage::fake('public');
+    $user = User::factory()->create();
+    $user->consents()->create(['document' => 'terms', 'version' => '1.0', 'accepted_at' => now()]);
+    $this->actingAs($user)->patch('/profile', [
+        'name' => $user->name,
+        'email' => $user->email,
+        'photo' => UploadedFile::fake()->image('me.jpg'),
+    ]);
+    $path = $user->refresh()->photo_path;
+
+    $this->delete('/profile', ['password' => 'password'])->assertSessionHasNoErrors();
+
+    expect($user->fresh())->toBeNull();
+    $this->assertDatabaseCount('consents', 0);
+    Storage::disk('public')->assertMissing($path);
+});
+
+test('public profile shows only name, location, photo and reputation', function () {
+    $user = User::factory()->create([
+        'name' => 'Carol Souza',
+        'email' => 'carol@example.com',
+        'phone' => '38999990000',
+        'city' => 'Montes Claros',
+        'neighborhood' => 'Centro',
+    ]);
+
+    $this->get(route('users.show', $user))
+        ->assertOk()
+        ->assertSee('Carol Souza')
+        ->assertSee('Centro, Montes Claros')
+        ->assertSee(__('listings.new'))
+        ->assertDontSee('carol@example.com')
+        ->assertDontSee('38999990000');
+});
+
+test('a user only changes their own profile', function () {
+    $other = User::factory()->create(['name' => 'Other Person']);
+
+    $this->actingAs(User::factory()->create())
+        ->patch('/profile', ['id' => $other->id, 'name' => 'Changed', 'email' => 'changed@example.com'])
+        ->assertSessionHasNoErrors();
+
+    expect($other->refresh()->name)->toBe('Other Person');
+});
+
+test('profile pages require authentication', function () {
+    $this->get('/profile')->assertRedirect('/login');
+    $this->patch('/profile', [])->assertRedirect('/login');
+    $this->delete('/profile', [])->assertRedirect('/login');
 });
