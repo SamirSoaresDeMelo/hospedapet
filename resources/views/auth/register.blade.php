@@ -16,6 +16,15 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
+        <!-- Contact and location (RF-01) -->
+        @foreach (['phone' => ['tel', 'tel-national', 15], 'city' => ['text', 'address-level2', 60], 'neighborhood' => ['text', 'address-level3', 60]] as $field => [$type, $autocomplete, $max])
+            <div class="mt-4">
+                <x-input-label :for="$field" :value="__('account.'.$field)" />
+                <x-text-input :id="$field" class="block mt-1 w-full" :type="$type" :name="$field" :value="old($field)" :maxlength="$max" :autocomplete="$autocomplete" required />
+                <x-input-error :messages="$errors->get($field)" class="mt-2" />
+            </div>
+        @endforeach
+
         <!-- Password -->
         <div class="mt-4">
             <x-input-label for="password" :value="__('Password')" />
@@ -37,6 +46,20 @@
                             name="password_confirmation" required autocomplete="new-password" />
 
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        </div>
+
+        <!-- Consent (RF-04) -->
+        <div class="mt-4">
+            <label class="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
+                <input type="checkbox" name="terms" value="1" required class="mt-0.5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                <span>
+                    {{ __('account.accept_prefix') }}
+                    <a href="{{ route('legal.terms') }}" target="_blank" class="underline">{{ __('legal.terms_title') }}</a>
+                    {{ __('account.accept_and') }}
+                    <a href="{{ route('legal.privacy') }}" target="_blank" class="underline">{{ __('legal.privacy_title') }}</a>.
+                </span>
+            </label>
+            <x-input-error :messages="$errors->get('terms')" class="mt-2" />
         </div>
 
         <div class="flex items-center justify-end mt-4">
