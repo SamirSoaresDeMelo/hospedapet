@@ -4,7 +4,11 @@
         ['title' => 'layout.footer.hosting', 'width' => 'sm:w-[289px]', 'links' => ['layout.footer.list_your_space', 'layout.footer.host_resources']],
         ['title' => 'layout.footer.company', 'width' => 'sm:w-[289px]', 'links' => ['layout.footer.founders']],
     ];
-    $legalLinks = ['layout.footer.privacy', 'layout.footer.terms', 'layout.footer.company_info'];
+    $legalLinks = [
+        'layout.footer.privacy' => route('legal.privacy'),
+        'layout.footer.terms' => route('legal.terms'),
+        'layout.footer.company_info' => '#',
+    ];
 @endphp
 
 <footer class="flex flex-col gap-[65px] bg-ink px-4 pb-6 pt-16 sm:px-10 lg:px-20">
@@ -25,9 +29,9 @@
         <div class="flex flex-col gap-6 font-inter text-sm leading-5 text-primary md:flex-row md:items-center md:justify-between">
             <div class="flex flex-wrap items-center gap-2">
                 <span>{{ __('layout.footer.copyright', ['year' => now()->year]) }}</span>
-                @foreach ($legalLinks as $link)
+                @foreach ($legalLinks as $link => $url)
                     <img src="{{ asset('images/icons/dot-sm-primary.svg') }}" alt="" class="size-0.5">
-                    <a href="#" class="hover:underline">{{ __($link) }}</a>
+                    <a href="{{ $url }}" class="hover:underline">{{ __($link) }}</a>
                 @endforeach
             </div>
 
