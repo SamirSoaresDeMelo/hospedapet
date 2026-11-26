@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['name', 'email', 'phone', 'city', 'neighborhood', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -24,6 +25,11 @@ class User extends Authenticatable
     public function consents(): HasMany
     {
         return $this->hasMany(Consent::class);
+    }
+
+    public function photoUrl(): ?string
+    {
+        return $this->photo_path === null ? null : Storage::disk('public')->url($this->photo_path);
     }
 
     /**

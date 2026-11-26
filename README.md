@@ -151,6 +151,13 @@ php artisan serve    # em outro terminal
 
 Acesse `http://localhost:8000`.
 
+A foto de perfil aceita até 5 MB. O PHP vem limitado a 2 MB por arquivo, então ajuste o `php.ini` e reinicie o servidor:
+
+```ini
+upload_max_filesize = 5M
+post_max_size = 8M
+```
+
 ---
 
 ## Rotinas agendadas e e-mails
