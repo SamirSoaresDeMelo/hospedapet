@@ -2,10 +2,16 @@
 
 namespace App\Services;
 
+use App\Enums\ListingStatus;
 use App\Models\Listing;
+use App\Models\ListingPhoto;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * RF-07 and RF-11: the host's side of a listing.
@@ -56,8 +62,97 @@ class ListingService
         $listing->refresh();
     }
 
+    /**
+     * Adds the photo after the others. The first one is the cover.
+     *
+     * @throws ValidationException when the listing already has the maximum of photos (RF-07)
+     */
+    public function addPhoto(Listing $listing, UploadedFile $file): ListingPhoto
+    {
+        $path = $file->store('listing-photos', 'public');
+
+        try {
+            return DB::transaction(function () use ($listing, $path): ListingPhoto {
+                $locked = $this->lock($listing);
+                $maximum = config('hospedapet.listing_photos_max');
+                $count = $locked->photos()->count();
+
+                if ($count >= $maximum) {
+                    throw ValidationException::withMessages([
+                        'photo' => __('listings.photos_limit', ['max' => $maximum]),
+                    ]);
+                }
+
+                return $locked->photos()->create(['path' => $path, 'position' => $count + 1]);
+            });
+        } catch (Throwable $exception) {
+            Storage::disk('public')->delete($path);
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * @throws ValidationException when it is the last photo of a listing that is no longer a draft (RF-07)
+     */
+    public function removePhoto(ListingPhoto $photo): void
+    {
+        DB::transaction(function () use ($photo): void {
+            $locked = $this->lock($photo->listing);
+            $photos = $locked->photos()->get();
+
+            if ($photos->count() === 1 && $locked->status !== ListingStatus::Draft) {
+                throw ValidationException::withMessages(['photo' => __('listings.last_photo_required')]);
+            }
+
+            $photo->delete();
+            $this->renumber($photos->reject(fn (ListingPhoto $other): bool => $other->is($photo)));
+        });
+
+        Storage::disk('public')->delete($photo->path);
+    }
+
+    /**
+     * @param  list<int|string>  $photoIds  every photo of the listing, cover first
+     *
+     * @throws ValidationException when the list does not match the photos of the listing
+     */
+    public function reorderPhotos(Listing $listing, array $photoIds): void
+    {
+        DB::transaction(function () use ($listing, $photoIds): void {
+            $photos = $this->lock($listing)->photos()->get()->keyBy('id');
+            $ids = array_map('intval', $photoIds);
+
+            if (count(array_unique($ids)) !== $photos->count() || array_diff($photos->keys()->all(), $ids) !== []) {
+                throw ValidationException::withMessages(['photos' => __('listings.photo_order_outdated')]);
+            }
+
+            $this->renumber(collect($ids)->map(fn (int $id): ListingPhoto => $photos[$id]));
+        });
+    }
+
     private function lock(Listing $listing): Listing
     {
         return Listing::query()->whereKey($listing->id)->lockForUpdate()->firstOrFail();
+    }
+
+    /**
+     * Gives the photos the positions 1, 2, 3... in the order received.
+     *
+     * @param  Collection<int, ListingPhoto>  $photos
+     */
+    private function renumber(Collection $photos): void
+    {
+        // Positions are unique per listing, so the photos leave the 1..max range before taking
+        // their final positions; otherwise two photos could not swap places.
+        $offset = config('hospedapet.listing_photos_max');
+
+        foreach ($photos as $photo) {
+            $photo->update(['position' => $photo->position + $offset]);
+        }
+
+        foreach ($photos->values() as $index => $photo) {
+            $photo->update(['position' => $index + 1]);
+        }
     }
 }

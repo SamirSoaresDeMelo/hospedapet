@@ -74,4 +74,7 @@ return [
     'response_time' => 'Responde em até :time',
 
     'capacity_below_bookings' => '{1} Há uma estadia confirmada com 1 pet: as vagas não podem ficar abaixo de 1.|[2,*] Há estadias confirmadas com :count pets ao mesmo tempo: as vagas não podem ficar abaixo de :count.',
+    'photos_limit' => 'O anúncio já tem :max fotos, o máximo permitido. Remova uma para enviar outra.',
+    'last_photo_required' => 'Um anúncio publicado ou pausado precisa de pelo menos uma foto.',
+    'photo_order_outdated' => 'As fotos mudaram enquanto você as reorganizava. Recarregue a página e tente de novo.',
 ];
