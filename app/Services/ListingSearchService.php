@@ -13,11 +13,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * RF-12: published listings of other users that accept the pets and have room for the period.
  *
- * Room means the listing capacity and the calendar of unavailable periods. Slots taken by
- * confirmed bookings (RN-03) enter with the booking module, which does not exist yet.
+ * Room means the listing capacity, the slots held by confirmed stays (RN-03) and the calendar
+ * of unavailable periods.
  */
 class ListingSearchService
 {
+    public function __construct(private readonly CapacityService $capacity) {}
+
     /**
      * @param  array<string, mixed>  $filters  validated by SearchListingsRequest
      * @return LengthAwarePaginator<int, Listing>
@@ -33,10 +35,15 @@ class ListingSearchService
             $this->matchPrice($query, $filters['min_price_cents'] ?? null, $filters['max_price_cents'] ?? null);
         };
 
+        $petCount = (int) ($filters['pets'] ?? 1);
+        $period = isset($filters['starts_at'], $filters['ends_at'])
+            ? [CarbonImmutable::parse($filters['starts_at']), CarbonImmutable::parse($filters['ends_at'])]
+            : null;
+
         return Listing::query()
             ->where('status', ListingStatus::Published)
             ->when($viewer, fn (Builder $query) => $query->where('user_id', '!=', $viewer->id))
-            ->where('capacity', '>=', (int) ($filters['pets'] ?? 1))
+            ->where('capacity', '>=', $petCount)
             ->when($filters['city'] ?? null, fn (Builder $query, string $city) => $query->whereLike('city', "%{$city}%"))
             ->when($filters['neighborhood'] ?? null, fn (Builder $query, string $name) => $query->whereLike('neighborhood', "%{$name}%"))
             ->whereHas('rates', $matchingRate)
@@ -44,11 +51,15 @@ class ListingSearchService
                 'food.compatibilities',
                 fn (Builder $inner) => $this->matchPet($inner, $species, $size),
             ))
-            ->when(isset($filters['starts_at'], $filters['ends_at']), function (Builder $query) use ($filters): void {
+            ->when($period, function (Builder $query, array $period) use ($petCount): void {
+                [$startsAt, $endsAt] = $period;
+
                 // Half open periods: a block that ends at the check in time does not collide.
-                $query->whereDoesntHave('unavailablePeriods', fn (Builder $period) => $period
-                    ->where('starts_at', '<', CarbonImmutable::parse($filters['ends_at']))
-                    ->where('ends_at', '>', CarbonImmutable::parse($filters['starts_at'])));
+                $query
+                    ->whereDoesntHave('unavailablePeriods', fn (Builder $block) => $block
+                        ->where('starts_at', '<', $endsAt)
+                        ->where('ends_at', '>', $startsAt))
+                    ->whereNotIn('id', $this->capacity->listingsWithoutRoom($startsAt, $endsAt, $petCount));
             })
             ->with(['rates' => $matchingRate, 'food'])
             ->latest('published_at')
