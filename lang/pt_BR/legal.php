@@ -13,7 +13,7 @@ return [
     'privacy' => [
         'Coletamos apenas nome, e-mail, telefone, cidade, bairro e, se você quiser, uma foto.',
         'O perfil público mostra somente nome, cidade, bairro, foto e reputação.',
-        'Você pode excluir a própria conta na página de perfil.',
+        'Você pode excluir a própria conta na página de perfil. Os dados pessoais são anonimizados e o registro do consentimento é mantido.',
         'O tratamento segue a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018).',
     ],
 ];

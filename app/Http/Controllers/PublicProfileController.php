@@ -13,6 +13,8 @@ class PublicProfileController extends Controller
      */
     public function __invoke(User $user): View
     {
+        abort_if($user->anonymized_at !== null, 404);
+
         return view('users.show', [
             'name' => $user->name,
             'city' => $user->city,
