@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\ListingStatus;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -18,6 +19,11 @@ class AccountService
         $photos = $user->pets()->pluck('photo_path')->push($user->photo_path)->filter()->all();
 
         DB::transaction(function () use ($user): void {
+            // Listings leave the search and are kept for the history (RN-23).
+            $user->listings()
+                ->where('status', '!=', ListingStatus::Archived->value)
+                ->update(['status' => ListingStatus::Archived->value, 'archived_at' => now()]);
+
             // Pets are kept for the history (RN-23), without photo and free text.
             $user->pets()->update(['photo_path' => null, 'special_needs' => null]);
             $user->pets()->active()->update(['archived_at' => now()]);
