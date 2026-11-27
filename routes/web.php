@@ -3,6 +3,7 @@
 use App\Http\Controllers\BookingCancellationController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ListingController;
 use App\Http\Controllers\PetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicProfileController;
@@ -121,6 +122,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/interruption/accept', 'accept')->name('interruption.accept');
         Route::post('/interruption/refuse', 'refuse')->name('interruption.refuse');
     });
+
+    Route::resource('listings', ListingController::class)->only(['index', 'create', 'store', 'edit', 'update']);
 });
 
 Route::get('/search', SearchController::class)->name('listings.search');

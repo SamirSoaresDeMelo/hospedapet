@@ -74,5 +74,12 @@ return [
         'max_price_cents' => 'diária máxima',
         'reason' => 'motivo',
         'terms' => 'os termos',
+        'title' => 'título',
+        'description' => 'descrição',
+        'zip_code' => 'CEP',
+        'street' => 'rua',
+        'street_number' => 'número',
+        'state' => 'estado',
+        'capacity' => 'vagas',
     ],
 ];
