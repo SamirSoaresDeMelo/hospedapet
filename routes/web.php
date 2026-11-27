@@ -104,7 +104,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/pets/{pet}/archive', [PetController::class, 'archive'])->name('pets.archive');
 
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
-    Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
+    Route::get('/bookings/received', [BookingController::class, 'received'])->name('bookings.received');
+    Route::get('/bookings/{booking}', [BookingController::class, 'show'])->whereNumber('booking')->name('bookings.show');
 
     Route::controller(BookingCancellationController::class)->prefix('/bookings/{booking}')->name('bookings.')->group(function () {
         Route::post('/withdraw', 'withdraw')->name('withdraw');

@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\BookingStatus;
 use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -72,11 +71,19 @@ class Booking extends Model
     }
 
     /**
-     * @param  Builder<Booking>  $query
+     * Column that links a booking to the user who plays the role: pet_owner or host.
      */
-    public function scopeInvolving(Builder $query, User $user): void
+    public static function column(string $role): string
     {
-        $query->where(fn (Builder $inner) => $inner->where('pet_owner_id', $user->id)->orWhere('host_id', $user->id));
+        return $role === 'host' ? 'host_id' : 'pet_owner_id';
+    }
+
+    /**
+     * The role of a party in this booking: host or pet_owner.
+     */
+    public function roleOf(User $user): string
+    {
+        return $this->isHost($user) ? 'host' : 'pet_owner';
     }
 
     public function isPetOwner(User $user): bool

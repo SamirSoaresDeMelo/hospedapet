@@ -3,29 +3,56 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
+/**
+ * The same account books as a pet owner and receives bookings as a host (RN-01), so each role
+ * has its own list.
+ */
 class BookingController extends Controller
 {
+    /**
+     * Bookings the user asked for, as a pet owner.
+     */
     public function index(Request $request): View
     {
-        return view('bookings.index', [
-            'bookings' => Booking::query()
-                ->involving($request->user())
-                ->with(['listing', 'petOwner', 'host'])
-                ->latest('id')
-                ->paginate(20),
-        ]);
+        return $this->list($request->user(), 'pet_owner');
     }
 
-    public function show(Booking $booking): View
+    /**
+     * Bookings of the user's listings, managed as a host.
+     */
+    public function received(Request $request): View
+    {
+        return $this->list($request->user(), 'host');
+    }
+
+    public function show(Request $request, Booking $booking): View
     {
         Gate::authorize('view', $booking);
 
         return view('bookings.show', [
             'booking' => $booking->load(['listing', 'petOwner', 'host', 'pets', 'events.actor', 'walletEntries']),
+            'role' => $booking->roleOf($request->user()),
+        ]);
+    }
+
+    private function list(User $user, string $role): View
+    {
+        return view('bookings.index', [
+            'role' => $role,
+            'bookings' => Booking::query()
+                ->where(Booking::column($role), $user->id)
+                ->with(['listing', 'petOwner', 'host', 'pets'])
+                ->latest('id')
+                ->paginate(20),
+            'counts' => [
+                'pet_owner' => Booking::query()->where('pet_owner_id', $user->id)->count(),
+                'host' => Booking::query()->where('host_id', $user->id)->count(),
+            ],
         ]);
     }
 }

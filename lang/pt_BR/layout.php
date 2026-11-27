@@ -13,7 +13,12 @@ return [
     'profile' => 'Perfil',
     'my_pets' => 'Meus pets',
     'search' => 'Buscar hospedagem',
-    'bookings' => 'Reservas',
+    'my_requests' => 'Minhas solicitações',
+    'received_bookings' => 'Reservas recebidas',
+    'as_pet_owner' => 'Como tutor',
+    'as_host' => 'Como anfitrião',
+    'account' => 'Conta',
+    'signed_in_as' => 'Conectado como',
     'log_out' => 'Sair',
 
     'footer' => [

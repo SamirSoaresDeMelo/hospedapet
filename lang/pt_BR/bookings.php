@@ -1,16 +1,49 @@
 <?php
 
 return [
-    'title' => 'Reservas',
     'number' => 'Reserva nº :number',
-    'none' => 'Você ainda não tem reservas.',
-    'you_pet_owner' => 'Você é o tutor. Anfitrião: :name',
-    'you_host' => 'Você é o anfitrião. Tutor: :name',
+    'lists' => [
+        'pet_owner' => [
+            'title' => 'Minhas solicitações',
+            'intro' => 'Reservas que você pediu como tutor, para hospedar os seus pets.',
+            'empty' => 'Você ainda não pediu nenhuma hospedagem.',
+        ],
+        'host' => [
+            'title' => 'Reservas recebidas',
+            'intro' => 'Pedidos de tutores para os seus anúncios. Aqui você gerencia as reservas como anfitrião.',
+            'empty' => 'Você ainda não recebeu reservas nos seus anúncios.',
+        ],
+    ],
+    'lists_label' => 'Tipo de reserva',
+    'search_action' => 'Buscar hospedagem',
+    'roles' => [
+        'pet_owner' => 'Tutor',
+        'host' => 'Anfitrião',
+    ],
+    'you' => 'você',
+    'view_profile' => 'Ver perfil público',
+    'acting_as' => [
+        'pet_owner' => 'Você é o tutor desta reserva',
+        'host' => 'Você é o anfitrião desta reserva',
+    ],
+    'context' => [
+        'pet_owner' => 'Reserva que você pediu para os seus pets. Aqui você acompanha a hospedagem.',
+        'host' => 'Reserva recebida no seu anúncio. Aqui você gerencia a hospedagem.',
+    ],
+    'participants' => 'Participantes',
+    'details' => 'Hospedagem',
+    'period' => 'Período',
+    'your_actions' => 'O que você pode fazer',
+    'to_answer' => 'Aguardando a sua resposta',
+    'waiting_pet_owner' => 'Aguardando o tutor',
     'pets' => 'Pets',
     'system' => 'Sistema',
     'platform' => 'Plataforma',
     'back' => 'Voltar',
-    'back_to_list' => 'Voltar para as reservas',
+    'back_to' => [
+        'pet_owner' => 'Voltar para minhas solicitações',
+        'host' => 'Voltar para reservas recebidas',
+    ],
     'history' => 'Histórico',
     'wallet' => 'Lançamentos na carteira simulada',
 

@@ -2,6 +2,7 @@
     <x-flash />
 
     <x-card>
+        <p class="text-sm font-semibold text-neutral-600">{{ __('bookings.acting_as.'.$booking->roleOf(auth()->user())) }}</p>
         <h2 class="text-xl font-semibold text-ink-surface">{{ __('bookings.number', ['number' => $booking->id]) }} · {{ $booking->listing->title }}</h2>
         <p>{{ $booking->starts_at->format('d/m/Y H:i') }} – {{ $booking->ends_at->format('d/m/Y H:i') }}</p>
 
