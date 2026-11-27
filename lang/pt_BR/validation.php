@@ -10,6 +10,7 @@ return [
     'confirmed' => 'A confirmação de :attribute não confere.',
     'current_password' => 'A senha está incorreta.',
     'date' => 'O campo :attribute deve ser uma data válida.',
+    'date_format' => 'Informe a :attribute como dd/mm/aaaa hh:mm.',
     'digits_between' => 'O campo :attribute deve ter de :min a :max dígitos.',
     'email' => 'Informe um e-mail válido.',
     'enum' => 'O valor escolhido em :attribute é inválido.',

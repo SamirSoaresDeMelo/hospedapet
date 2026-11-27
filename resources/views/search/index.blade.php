@@ -14,8 +14,8 @@
         <form method="GET" action="{{ route('listings.search') }}" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <x-field name="city" :label="__('search.city')" :value="request('city')" maxlength="60" />
             <x-field name="neighborhood" :label="__('search.neighborhood')" :value="request('neighborhood')" maxlength="60" />
-            <x-field name="starts_at" type="datetime-local" :label="__('search.starts_at')" :value="request('starts_at')" />
-            <x-field name="ends_at" type="datetime-local" :label="__('search.ends_at')" :value="request('ends_at')" />
+            <x-date-time-field name="starts_at" :label="__('search.starts_at')" :value="request('starts_at')" />
+            <x-date-time-field name="ends_at" :label="__('search.ends_at')" :value="request('ends_at')" />
             <x-field name="species" :label="__('search.species')" :value="request('species')" :options="$speciesOptions" :placeholder="__('search.any')" />
             <x-field name="size" :label="__('search.size')" :value="request('size')" :options="$sizeOptions" :placeholder="__('search.any')" />
             <x-field name="pets" type="number" :label="__('search.pets')" :value="request('pets', 1)" min="1" :max="config('hospedapet.max_capacity')" />
