@@ -15,8 +15,10 @@
 <x-card>
     <section class="flex flex-col gap-4" aria-labelledby="status-title">
         <div>
-            <h2 id="status-title" class="text-lg font-semibold text-ink-surface">{{ __('listings.status_actions.title') }}</h2>
-            <p class="text-sm text-neutral-600">{{ __('listings.status_actions.current', ['status' => __("listings.statuses.{$status->value}")]) }}</p>
+            <div class="flex flex-wrap items-center gap-3">
+                <h2 id="status-title" class="text-lg font-semibold text-ink-surface">{{ __('listings.status_actions.title') }}</h2>
+                <x-listing-status-badge :status="$status" />
+            </div>
             <p class="text-sm text-neutral-600">{{ __("listings.status_actions.explain_{$status->value}") }}</p>
         </div>
 

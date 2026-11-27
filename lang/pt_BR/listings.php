@@ -122,7 +122,6 @@ return [
 
     'status_actions' => [
         'title' => 'Publicação',
-        'current' => 'Situação atual: :status.',
         'explain_draft' => 'O anúncio ainda não aparece na busca.',
         'explain_published' => 'O anúncio aparece na busca e recebe solicitações de reserva.',
         'explain_paused' => 'O anúncio não aparece na busca, mas as reservas existentes continuam valendo.',

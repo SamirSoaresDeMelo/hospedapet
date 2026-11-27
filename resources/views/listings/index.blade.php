@@ -11,10 +11,12 @@
         <x-card>
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div class="min-w-0">
-                    <h2 class="break-words text-xl font-semibold text-ink-surface">{{ $listing->title }}</h2>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <h2 class="break-words text-xl font-semibold text-ink-surface">{{ $listing->title }}</h2>
+                        <x-listing-status-badge :status="$listing->status" />
+                    </div>
                     <p class="text-sm text-neutral-600">
                         {{ collect([
-                            __("listings.statuses.{$listing->status->value}"),
                             "{$listing->neighborhood}, {$listing->city}, {$listing->state}",
                             trans_choice('listings.manage.capacity', $listing->capacity),
                             trans_choice('listings.manage.photo_count', $listing->photos->count()),
