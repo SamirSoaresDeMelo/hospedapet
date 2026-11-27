@@ -9,7 +9,8 @@
 
         <p class="text-sm text-neutral-600">{{ __('bookings.confirm.'.$action.'.warning', ['hours' => config('hospedapet.full_refund_hours')]) }}</p>
 
-        <form method="POST" action="{{ $url }}" class="flex flex-col gap-4">
+        {{-- One click only: the button is disabled while the request is sent. --}}
+        <form method="POST" action="{{ $url }}" class="flex flex-col gap-4" onsubmit="this.querySelector('[type=submit]').disabled = true">
             @csrf
             @if ($action === 'cancel')
                 <x-field name="reason" :label="__('bookings.reason_optional')" maxlength="200" />
@@ -20,4 +21,9 @@
             </div>
         </form>
     </x-card>
+
+    {{-- A copy restored by the back button is reloaded, so the server decides whether the action is still possible. --}}
+    <script>
+        window.addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
+    </script>
 </x-page>
