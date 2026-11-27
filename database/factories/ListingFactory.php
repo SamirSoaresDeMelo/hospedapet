@@ -6,6 +6,7 @@ use App\Enums\ListingStatus;
 use App\Enums\PetSize;
 use App\Enums\PetSpecies;
 use App\Models\Listing;
+use App\Models\ListingPhoto;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -51,5 +52,27 @@ class ListingFactory extends Factory
     public function draft(): static
     {
         return $this->state(['status' => ListingStatus::Draft, 'published_at' => null]);
+    }
+
+    public function paused(): static
+    {
+        return $this->state(['status' => ListingStatus::Paused]);
+    }
+
+    public function archived(): static
+    {
+        return $this->state(['status' => ListingStatus::Archived, 'archived_at' => now()]);
+    }
+
+    /**
+     * Photo rows in positions 1 to $count, without files.
+     */
+    public function withPhotos(int $count = 1): static
+    {
+        return $this->afterCreating(function (Listing $listing) use ($count): void {
+            foreach (range(1, $count) as $position) {
+                ListingPhoto::factory()->for($listing)->create(['position' => $position]);
+            }
+        });
     }
 }

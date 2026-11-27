@@ -25,4 +25,7 @@ return [
 
     // RNF-04: uploads are images of up to 5 MB.
     'photo_max_kilobytes' => 5120,
+
+    // RF-07: a listing has 1 to 10 photos; the minimum is checked when it is published.
+    'listing_photos_max' => 10,
 ];

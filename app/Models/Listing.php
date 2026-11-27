@@ -19,6 +19,14 @@ class Listing extends Model
     protected $attributes = ['status' => 'draft'];
 
     /**
+     * @return HasMany<ListingPhoto, $this>
+     */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ListingPhoto::class)->orderBy('position');
+    }
+
+    /**
      * @return HasMany<ListingRate, $this>
      */
     public function rates(): HasMany
