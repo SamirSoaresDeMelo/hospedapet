@@ -42,4 +42,8 @@
             </div>
         </form>
     </x-card>
+
+    @if ($listing->exists)
+        @include('listings.partials.photo-manager')
+    @endif
 </x-page>

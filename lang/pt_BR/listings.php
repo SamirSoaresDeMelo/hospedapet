@@ -106,6 +106,20 @@ return [
         'updated' => 'Anúncio atualizado.',
     ],
 
+    'photo_manager' => [
+        'title' => 'Fotos',
+        'hint' => ':count de :max fotos. A primeira é a capa do anúncio.',
+        'cover' => 'Capa',
+        'move_up' => 'Mover para antes',
+        'move_down' => 'Mover para depois',
+        'remove' => 'Remover',
+        'add' => 'Nova foto: JPG, PNG ou WebP, até :size MB',
+        'upload' => 'Enviar foto',
+        'added' => 'Foto adicionada.',
+        'removed' => 'Foto removida.',
+        'reordered' => 'Ordem das fotos atualizada.',
+    ],
+
     'capacity_below_bookings' => '{1} Há uma estadia confirmada com 1 pet: as vagas não podem ficar abaixo de 1.|[2,*] Há estadias confirmadas com :count pets ao mesmo tempo: as vagas não podem ficar abaixo de :count.',
     'photos_limit' => 'O anúncio já tem :max fotos, o máximo permitido. Remova uma para enviar outra.',
     'last_photo_required' => 'Um anúncio publicado ou pausado precisa de pelo menos uma foto.',
