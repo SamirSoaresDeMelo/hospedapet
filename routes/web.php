@@ -110,9 +110,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/bookings/received', [BookingController::class, 'received'])->middleware($noStore)->name('bookings.received');
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])->whereNumber('booking')->middleware($noStore)->name('bookings.show');
 
-    Route::get('/bookings', [BookingController::class, 'index'])->middleware($noStore)->name('bookings.index');
-    Route::get('/bookings/{booking}', [BookingController::class, 'show'])->middleware($noStore)->name('bookings.show');
-
     Route::controller(BookingCancellationController::class)->prefix('/bookings/{booking}')->name('bookings.')->middleware($noStore)->group(function () {
         Route::post('/withdraw', 'withdraw')->name('withdraw');
         Route::get('/cancel', 'confirmCancel')->name('cancel.confirm');
