@@ -6,6 +6,7 @@ use App\Enums\BookingStatus;
 use App\Exceptions\NotEnoughSlotsException;
 use App\Models\Booking;
 use App\Models\Listing;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -30,6 +31,21 @@ class CapacityService
             $this->occupying($startsAt, $endsAt)->where('listing_id', $listing->id)->get(),
             $startsAt,
         );
+    }
+
+    /**
+     * Highest number of pets hosted at the same instant from $from on. RN-23 forbids lowering
+     * the capacity below it.
+     */
+    public function highestOccupancyFrom(Listing $listing, CarbonInterface $from): int
+    {
+        $lastEnd = Booking::query()
+            ->where('listing_id', $listing->id)
+            ->whereIn('status', BookingStatus::occupyingSlots())
+            ->where('ends_at', '>', $from)
+            ->max('ends_at');
+
+        return $lastEnd === null ? 0 : $this->peakOccupancy($listing, $from, CarbonImmutable::parse($lastEnd));
     }
 
     public function isBlocked(Listing $listing, CarbonInterface $startsAt, CarbonInterface $endsAt): bool

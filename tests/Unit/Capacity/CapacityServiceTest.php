@@ -152,6 +152,18 @@ it('does not reserve the same booking twice', function () {
     expect(fn () => confirmStay($booking))->toThrow(LogicException::class);
 });
 
+it('finds the highest occupancy from an instant on (RN-23)', function () {
+    stay($this->listing, '02 10:00', '03 10:00', 3, BookingStatus::Completed);
+    stay($this->listing, '05 10:00', '07 10:00', 1, BookingStatus::InProgress);
+    stay($this->listing, '06 10:00', '08 10:00', 1);
+    stay($this->listing, '20 10:00', '21 10:00', 1);
+    stay($this->listing, '06 10:00', '07 10:00', 3, BookingStatus::Requested);
+
+    expect($this->capacity->highestOccupancyFrom($this->listing, at('01 09:00')))->toBe(2)
+        ->and($this->capacity->highestOccupancyFrom($this->listing, at('07 10:00')))->toBe(1)
+        ->and($this->capacity->highestOccupancyFrom($this->listing, at('21 10:00')))->toBe(0);
+});
+
 it('lists the listings without room for the pets', function () {
     stay($this->listing, '10 10:00', '12 10:00', 2);
     $free = Listing::factory()->create();
