@@ -11,22 +11,22 @@
     ];
 @endphp
 
-<footer class="flex flex-col gap-[65px] bg-ink px-4 pb-6 pt-16 sm:px-10 lg:px-20">
-    <div class="flex flex-wrap items-start gap-x-6 gap-y-10">
+<footer class="flex flex-col gap-8 bg-ink px-4 pb-5 pt-8 sm:gap-[65px] sm:px-10 sm:pb-6 sm:pt-16 lg:px-20">
+    <div class="grid grid-cols-2 items-start gap-x-4 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-10">
         @foreach ($columns as $column)
-            <div class="flex w-full flex-col items-start gap-4 {{ $column['width'] }}">
-                <h2 class="text-lg font-semibold text-primary leading-[normal]">{{ __($column['title']) }}</h2>
+            <div class="flex flex-col items-start gap-2 sm:gap-4 {{ $column['width'] }}">
+                <h2 class="text-sm font-semibold text-primary leading-[normal] sm:text-lg sm:leading-[normal]">{{ __($column['title']) }}</h2>
                 @foreach ($column['links'] as $link)
-                    <a href="#" class="text-base text-primary-light hover:underline leading-[normal]">{{ __($link) }}</a>
+                    <a href="#" class="text-sm text-primary-light hover:underline leading-[normal] sm:text-base sm:leading-[normal]">{{ __($link) }}</a>
                 @endforeach
             </div>
         @endforeach
     </div>
 
-    <div class="flex flex-col gap-6">
+    <div class="flex flex-col gap-4 sm:gap-6">
         <x-divider variant="primary" />
 
-        <div class="flex flex-col gap-6 font-inter text-sm leading-5 text-primary md:flex-row md:items-center md:justify-between">
+        <div class="flex flex-col gap-4 font-inter text-xs leading-5 text-primary sm:gap-6 sm:text-sm md:flex-row md:items-center md:justify-between">
             <div class="flex flex-wrap items-center gap-2">
                 <span>{{ __('layout.footer.copyright', ['year' => now()->year]) }}</span>
                 @foreach ($legalLinks as $link => $url)
