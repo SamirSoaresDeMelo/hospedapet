@@ -45,5 +45,6 @@
 
     @if ($listing->exists)
         @include('listings.partials.photo-manager')
+        @include('listings.partials.status-actions')
     @endif
 </x-page>

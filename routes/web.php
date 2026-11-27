@@ -1,13 +1,16 @@
 <?php
 
+use App\Http\Controllers\ArchiveListingController;
 use App\Http\Controllers\BookingCancellationController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingPhotoController;
+use App\Http\Controllers\PauseListingController;
 use App\Http\Controllers\PetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicProfileController;
+use App\Http\Controllers\PublishListingController;
 use App\Http\Controllers\ReorderListingPhotosController;
 use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
@@ -128,6 +131,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('listings', ListingController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::resource('listings.photos', ListingPhotoController::class)->only(['store', 'destroy'])->scoped();
     Route::put('/listings/{listing}/photos/order', ReorderListingPhotosController::class)->name('listings.photos.reorder');
+    Route::post('/listings/{listing}/publish', PublishListingController::class)->name('listings.publish');
+    Route::post('/listings/{listing}/pause', PauseListingController::class)->name('listings.pause');
+    Route::post('/listings/{listing}/archive', ArchiveListingController::class)->name('listings.archive');
 });
 
 Route::get('/search', SearchController::class)->name('listings.search');

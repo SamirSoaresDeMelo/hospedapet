@@ -120,6 +120,22 @@ return [
         'reordered' => 'Ordem das fotos atualizada.',
     ],
 
+    'status_actions' => [
+        'title' => 'Publicação',
+        'current' => 'Situação atual: :status.',
+        'explain_draft' => 'O anúncio ainda não aparece na busca.',
+        'explain_published' => 'O anúncio aparece na busca e recebe solicitações de reserva.',
+        'explain_paused' => 'O anúncio não aparece na busca, mas as reservas existentes continuam valendo.',
+        'publish' => 'Publicar',
+        'resume' => 'Publicar novamente',
+        'pause' => 'Pausar',
+        'archive' => 'Arquivar',
+        'confirm_archive' => 'Arquivar este anúncio? Ele sai da busca e não poderá ser publicado nem editado de novo.',
+        'published' => 'Anúncio publicado.',
+        'paused' => 'Anúncio pausado. Ele não aparece mais na busca.',
+        'archived' => 'Anúncio arquivado.',
+    ],
+
     'capacity_below_bookings' => '{1} Há uma estadia confirmada com 1 pet: as vagas não podem ficar abaixo de 1.|[2,*] Há estadias confirmadas com :count pets ao mesmo tempo: as vagas não podem ficar abaixo de :count.',
     'photos_limit' => 'O anúncio já tem :max fotos, o máximo permitido. Remova uma para enviar outra.',
     'last_photo_required' => 'Um anúncio publicado ou pausado precisa de pelo menos uma foto.',
