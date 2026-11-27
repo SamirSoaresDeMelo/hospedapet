@@ -96,6 +96,7 @@ return [
         'address' => 'Endereço',
         'address_note' => 'O endereço completo só aparece para o tutor com reserva confirmada. Na busca e na página do anúncio aparecem apenas o bairro e a cidade.',
         'zip_code' => 'CEP',
+        'zip_code_placeholder' => '00000-000',
         'street' => 'Rua',
         'street_number' => 'Número',
         'neighborhood' => 'Bairro',

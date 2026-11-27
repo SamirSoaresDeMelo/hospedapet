@@ -23,7 +23,20 @@
                 <p class="text-sm text-neutral-600">{{ __('listings.manage.address_note') }}</p>
 
                 <div class="grid gap-4 sm:grid-cols-3">
-                    <x-field name="zip_code" :label="__('listings.manage.zip_code')" :value="$listing->zip_code" inputmode="numeric" maxlength="9" autocomplete="postal-code" required />
+                    {{-- Shown as 39400-000; SaveListingRequest keeps only the digits. --}}
+                    <x-field
+                        name="zip_code"
+                        :label="__('listings.manage.zip_code')"
+                        :value="$listing->zip_code"
+                        :placeholder="__('listings.manage.zip_code_placeholder')"
+                        inputmode="numeric"
+                        maxlength="9"
+                        autocomplete="postal-code"
+                        required
+                        x-data="{ mask: (text) => text.replace(/\D/g, '').slice(0, 8).replace(/^(\d{5})(\d)/, '$1-$2') }"
+                        x-init="$el.value = mask($el.value)"
+                        x-on:input="$el.value = mask($el.value)"
+                    />
                     <div class="sm:col-span-2">
                         <x-field name="street" :label="__('listings.manage.street')" :value="$listing->street" maxlength="120" autocomplete="address-line1" required />
                     </div>
