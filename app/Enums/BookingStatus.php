@@ -36,6 +36,16 @@ enum BookingStatus: string
         return in_array($target, $this->allowedTransitions(), true);
     }
 
+    /**
+     * Statuses of a booking that still has something to happen.
+     *
+     * @return list<self>
+     */
+    public static function open(): array
+    {
+        return [self::Requested, self::Accepted, self::Confirmed, self::InProgress];
+    }
+
     public function label(): string
     {
         return __("bookings.statuses.{$this->value}");

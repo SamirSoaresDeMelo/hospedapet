@@ -1,17 +1,46 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
-    </x-slot>
+<x-page :title="__('dashboard.greeting', ['name' => $user->name])">
+    <p class="-mt-4 text-neutral-600">{{ __('dashboard.intro') }}</p>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
-                    {{ __("You're logged in!") }}
-                </div>
+    @if ($interruptionsToAnswer > 0)
+        <a href="{{ route('bookings.index') }}" role="alert" class="rounded-lg border-l-4 border-primary bg-primary-light px-4 py-3 font-semibold text-ink underline-offset-2 hover:underline">
+            {{ trans_choice('dashboard.interruptions_to_answer', $interruptionsToAnswer) }}
+        </a>
+    @endif
+
+    <div class="grid gap-6 md:grid-cols-2">
+        <x-card class="border-t-4 border-primary">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-neutral-600">{{ __('layout.as_pet_owner') }}</p>
+                <h2 class="text-xl font-semibold text-ink-surface">{{ __('dashboard.pet_owner.title') }}</h2>
+                <p class="text-neutral-600">{{ __('dashboard.pet_owner.description') }}</p>
             </div>
-        </div>
+
+            <dl class="flex flex-col gap-1">
+                <div class="flex justify-between gap-4"><dt>{{ __('dashboard.pet_owner.open') }}</dt><dd class="font-semibold">{{ $openRequests }}</dd></div>
+                <div class="flex justify-between gap-4"><dt>{{ __('dashboard.pet_owner.pets') }}</dt><dd class="font-semibold">{{ $pets }}</dd></div>
+            </dl>
+
+            <div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2">
+                <a href="{{ route('listings.search') }}" class="rounded-lg bg-primary px-5 py-2.5 font-semibold text-neutral-0">{{ __('layout.search') }}</a>
+                <a href="{{ route('bookings.index') }}" class="underline">{{ __('layout.my_requests') }}</a>
+                <a href="{{ route('pets.index') }}" class="underline">{{ __('layout.my_pets') }}</a>
+            </div>
+        </x-card>
+
+        <x-card class="border-t-4 border-secondary">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-neutral-600">{{ __('layout.as_host') }}</p>
+                <h2 class="text-xl font-semibold text-ink-surface">{{ __('dashboard.host.title') }}</h2>
+                <p class="text-neutral-600">{{ __('dashboard.host.description') }}</p>
+            </div>
+
+            <dl class="flex flex-col gap-1">
+                <div class="flex justify-between gap-4"><dt>{{ __('dashboard.host.open') }}</dt><dd class="font-semibold">{{ $openReceived }}</dd></div>
+            </dl>
+
+            <div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2">
+                <a href="{{ route('bookings.received') }}" class="rounded-lg bg-secondary px-5 py-2.5 font-semibold text-neutral-0">{{ __('layout.received_bookings') }}</a>
+            </div>
+        </x-card>
     </div>
-</x-app-layout>
+</x-page>
