@@ -72,6 +72,7 @@ return [
         'pets' => 'quantidade de pets',
         'min_price_cents' => 'diária mínima',
         'max_price_cents' => 'diária máxima',
+        'reason' => 'motivo',
         'terms' => 'os termos',
     ],
 ];

@@ -14,6 +14,7 @@ return [
     'history' => 'Histórico',
     'wallet' => 'Lançamentos na carteira simulada',
 
+    'total' => 'Valor da reserva',
     'price' => 'Valor pago',
     'refund' => 'Tutor recebe',
     'payout' => 'Anfitrião recebe',
