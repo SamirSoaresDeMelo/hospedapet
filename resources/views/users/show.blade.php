@@ -3,7 +3,7 @@
         @if ($photoUrl)
             <img src="{{ $photoUrl }}" alt="{{ __('account.photo_of', ['name' => $name]) }}" class="size-32 rounded-full object-cover">
         @else
-            <img src="{{ asset('images/placeholders/avatar-host.svg') }}" alt="{{ __('account.no_photo') }}" class="size-32">
+            <img src="{{ asset('images/placeholders/avatar-56.svg') }}" alt="{{ __('account.no_photo') }}" class="size-32">
         @endif
 
         @if ($city || $neighborhood)
