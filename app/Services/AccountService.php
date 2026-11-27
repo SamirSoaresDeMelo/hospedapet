@@ -15,9 +15,13 @@ class AccountService
      */
     public function anonymize(User $user): void
     {
-        $photo = $user->photo_path;
+        $photos = $user->pets()->pluck('photo_path')->push($user->photo_path)->filter()->all();
 
         DB::transaction(function () use ($user): void {
+            // Pets are kept for the history (RN-23), without photo and free text.
+            $user->pets()->update(['photo_path' => null, 'special_needs' => null]);
+            $user->pets()->active()->update(['archived_at' => now()]);
+
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
             DB::table('sessions')->where('user_id', $user->id)->delete();
 
@@ -36,8 +40,6 @@ class AccountService
             ])->save();
         });
 
-        if ($photo !== null) {
-            Storage::disk('public')->delete($photo);
-        }
+        Storage::disk('public')->delete($photos);
     }
 }

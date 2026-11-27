@@ -27,6 +27,14 @@ class User extends Authenticatable
         return $this->hasMany(Consent::class);
     }
 
+    /**
+     * @return HasMany<Pet, $this>
+     */
+    public function pets(): HasMany
+    {
+        return $this->hasMany(Pet::class);
+    }
+
     public function photoUrl(): ?string
     {
         return $this->photo_path === null ? null : Storage::disk('public')->url($this->photo_path);
