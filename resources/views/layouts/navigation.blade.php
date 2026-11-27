@@ -27,6 +27,9 @@
                     <x-nav-link :href="route('pets.index')" :active="request()->routeIs('pets.*')">
                         {{ __('layout.my_pets') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('listings.index')" :active="request()->routeIs('listings.index', 'listings.create', 'listings.edit')">
+                        {{ __('layout.my_listings') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -93,6 +96,9 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('pets.index')" :active="request()->routeIs('pets.*')">
                 {{ __('layout.my_pets') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('listings.index')" :active="request()->routeIs('listings.index', 'listings.create', 'listings.edit')">
+                {{ __('layout.my_listings') }}
             </x-responsive-nav-link>
         </div>
 

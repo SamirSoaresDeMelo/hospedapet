@@ -13,7 +13,7 @@
                 {{ __('layout.search') }}
             </a>
 
-            <a href="#" class="hidden whitespace-nowrap font-sf text-sm font-semibold text-ink hover:underline sm:block leading-[normal]">
+            <a href="{{ route('listings.create') }}" class="hidden whitespace-nowrap font-sf text-sm font-semibold text-ink hover:underline sm:block leading-[normal]">
                 {{ __('layout.become_host') }}
             </a>
 
@@ -56,6 +56,7 @@
                         <a href="{{ route('pets.index') }}" class="{{ $item }}">{{ __('layout.my_pets') }}</a>
 
                         <p class="{{ $group }}">{{ __('layout.as_host') }}</p>
+                        <a href="{{ route('listings.index') }}" class="{{ $item }}">{{ __('layout.my_listings') }}</a>
                         <a href="{{ route('bookings.received') }}" class="{{ $item }}">{{ __('layout.received_bookings') }}</a>
 
                         <p class="{{ $group }}">{{ __('layout.account') }}</p>

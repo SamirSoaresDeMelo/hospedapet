@@ -12,6 +12,7 @@ return [
     'dashboard' => 'Painel',
     'profile' => 'Perfil',
     'my_pets' => 'Meus pets',
+    'my_listings' => 'Meus anúncios',
     'search' => 'Buscar hospedagem',
     'my_requests' => 'Minhas solicitações',
     'received_bookings' => 'Reservas recebidas',
