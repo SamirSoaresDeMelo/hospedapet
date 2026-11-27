@@ -72,4 +72,6 @@ return [
     'host_info' => 'Informações do anfitrião',
     'response_rate' => 'Taxa de resposta: :rate',
     'response_time' => 'Responde em até :time',
+
+    'capacity_below_bookings' => '{1} Há uma estadia confirmada com 1 pet: as vagas não podem ficar abaixo de 1.|[2,*] Há estadias confirmadas com :count pets ao mesmo tempo: as vagas não podem ficar abaixo de :count.',
 ];
