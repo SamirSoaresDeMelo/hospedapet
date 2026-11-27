@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Enums\BookingStatus;
 use App\Enums\ListingStatus;
 use App\Models\Listing;
 use App\Models\ListingPhoto;
 use App\Models\User;
+use Closure;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -129,6 +131,78 @@ class ListingService
 
             $this->renumber(collect($ids)->map(fn (int $id): ListingPhoto => $photos[$id]));
         });
+    }
+
+    /**
+     * RF-11. Resuming a paused listing is publishing it again. The first publication date is
+     * kept, so resuming does not move the listing to the top of the search.
+     *
+     * @throws ValidationException when the change is not allowed or the listing has no photo (RF-07)
+     */
+    public function publish(Listing $listing): void
+    {
+        $this->changeStatus($listing, ListingStatus::Published, function (Listing $locked): void {
+            if (! $locked->photos()->exists()) {
+                throw ValidationException::withMessages(['status' => __('listings.photo_required_to_publish')]);
+            }
+
+            $locked->published_at ??= now();
+        });
+    }
+
+    /**
+     * RF-11: the listing leaves the search and keeps its bookings.
+     *
+     * @throws ValidationException when the listing is not published
+     */
+    public function pause(Listing $listing): void
+    {
+        $this->changeStatus($listing, ListingStatus::Paused);
+    }
+
+    /**
+     * RN-23: archiving takes the place of deleting and cannot be undone. Like closing an account
+     * (RF-05), it waits for the confirmed and running stays to end.
+     *
+     * @throws ValidationException when the change is not allowed or stays are still ahead
+     */
+    public function archive(Listing $listing): void
+    {
+        $this->changeStatus($listing, ListingStatus::Archived, function (Listing $locked): void {
+            $hasStaysAhead = $locked->bookings()
+                ->whereIn('status', BookingStatus::occupyingSlots())
+                ->where('ends_at', '>', now())
+                ->exists();
+
+            if ($hasStaysAhead) {
+                throw ValidationException::withMessages(['status' => __('listings.archive_blocked_by_stays')]);
+            }
+
+            $locked->archived_at = now();
+        });
+    }
+
+    /**
+     * @param  (Closure(Listing): void)|null  $prepare  checks and fills the locked listing before it is saved
+     */
+    private function changeStatus(Listing $listing, ListingStatus $target, ?Closure $prepare = null): void
+    {
+        DB::transaction(function () use ($listing, $target, $prepare): void {
+            $locked = $this->lock($listing);
+
+            if (! $locked->status->canTransitionTo($target)) {
+                throw ValidationException::withMessages(['status' => __('listings.status_change_not_allowed')]);
+            }
+
+            if ($prepare !== null) {
+                $prepare($locked);
+            }
+
+            $locked->status = $target;
+            $locked->save();
+        });
+
+        $listing->refresh();
     }
 
     private function lock(Listing $listing): Listing

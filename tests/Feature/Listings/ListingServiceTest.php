@@ -163,3 +163,75 @@ it('refuses an order that does not list exactly the photos of the listing', func
     'repeating a photo' => [fn (array $ids) => [$ids[0], $ids[0]]],
     'with a photo of another listing' => [fn (array $ids, int $foreign) => [$ids[0], $foreign]],
 ]);
+
+it('publishes a draft with a photo and records when (RF-11)', function () {
+    $listing = Listing::factory()->draft()->withPhotos()->create();
+
+    $this->listings->publish($listing);
+
+    expect($listing->status)->toBe(ListingStatus::Published)
+        ->and($listing->published_at->equalTo(now()))->toBeTrue();
+});
+
+it('does not publish a listing without photos (RF-07)', function () {
+    $listing = Listing::factory()->draft()->create();
+
+    expect(fn () => $this->listings->publish($listing))->toThrow(ValidationException::class)
+        ->and($listing->refresh()->status)->toBe(ListingStatus::Draft);
+});
+
+it('pauses a published listing and resumes it keeping the first publication date', function () {
+    $listing = Listing::factory()->withPhotos()->create(['published_at' => now()->subMonth()]);
+    $firstPublication = $listing->published_at;
+
+    $this->listings->pause($listing);
+    expect($listing->status)->toBe(ListingStatus::Paused);
+
+    $this->listings->publish($listing);
+    expect($listing->status)->toBe(ListingStatus::Published)
+        ->and($listing->published_at->equalTo($firstPublication))->toBeTrue();
+});
+
+it('refuses status changes outside RF-11', function (Closure $factory, string $action) {
+    $listing = $factory();
+    $before = $listing->status;
+
+    expect(fn () => $this->listings->{$action}($listing))->toThrow(ValidationException::class)
+        ->and($listing->refresh()->status)->toBe($before);
+})->with([
+    'pause a draft' => [fn () => Listing::factory()->draft()->withPhotos()->create(), 'pause'],
+    'archive a draft' => [fn () => Listing::factory()->draft()->create(), 'archive'],
+    'publish an archived listing' => [fn () => Listing::factory()->archived()->withPhotos()->create(), 'publish'],
+    'pause a paused listing' => [fn () => Listing::factory()->paused()->create(), 'pause'],
+]);
+
+it('archives a published or paused listing for good (RN-23)', function (Closure $factory) {
+    $listing = $factory();
+
+    $this->listings->archive($listing);
+
+    expect($listing->status)->toBe(ListingStatus::Archived)
+        ->and($listing->archived_at->equalTo(now()))->toBeTrue();
+})->with([
+    'published' => [fn () => Listing::factory()->create()],
+    'paused' => [fn () => Listing::factory()->paused()->create()],
+]);
+
+it('waits for confirmed and running stays to end before archiving', function (BookingStatus $status, int $fromDay, int $toDay, bool $allowed) {
+    $listing = Listing::factory()->create();
+    Booking::factory()->status($status)->withPets()->create([
+        'listing_id' => $listing->id,
+        'starts_at' => now()->addDays($fromDay),
+        'ends_at' => now()->addDays($toDay),
+    ]);
+
+    $archive = fn () => $this->listings->archive($listing);
+
+    $allowed ? $archive() : expect($archive)->toThrow(ValidationException::class);
+    expect($listing->refresh()->status)->toBe($allowed ? ListingStatus::Archived : ListingStatus::Published);
+})->with([
+    'confirmed stay ahead' => [BookingStatus::Confirmed, 5, 7, false],
+    'stay in progress' => [BookingStatus::InProgress, -1, 1, false],
+    'stay already over' => [BookingStatus::Completed, -5, -3, true],
+    'request not yet confirmed' => [BookingStatus::Requested, 5, 7, true],
+]);
