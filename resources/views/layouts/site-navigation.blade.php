@@ -9,6 +9,10 @@
         </a>
 
         <div class="flex min-w-0 flex-1 items-center justify-end gap-4">
+            <a href="{{ route('listings.search') }}" class="hidden whitespace-nowrap font-sf text-sm font-semibold text-ink hover:underline sm:block leading-[normal]">
+                {{ __('layout.search') }}
+            </a>
+
             <a href="#" class="hidden whitespace-nowrap font-sf text-sm font-semibold text-ink hover:underline sm:block leading-[normal]">
                 {{ __('layout.become_host') }}
             </a>
@@ -31,6 +35,7 @@
                 </x-slot>
 
                 <x-slot name="content">
+                    <a href="{{ route('listings.search') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.search') }}</a>
                     @auth
                         <a href="{{ route('dashboard') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.dashboard') }}</a>
                         <a href="{{ route('pets.index') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.my_pets') }}</a>

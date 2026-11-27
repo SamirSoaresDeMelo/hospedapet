@@ -12,6 +12,7 @@ return [
     'dashboard' => 'Painel',
     'profile' => 'Perfil',
     'my_pets' => 'Meus pets',
+    'search' => 'Buscar hospedagem',
     'log_out' => 'Sair',
 
     'footer' => [
