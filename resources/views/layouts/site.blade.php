@@ -6,6 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name', 'HospedaPet') }}</title>
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
 
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=baloo-2:700|inter:400,500,600|work-sans:400,500,600&display=swap" rel="stylesheet" />
