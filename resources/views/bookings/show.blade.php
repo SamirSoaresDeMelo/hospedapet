@@ -12,16 +12,33 @@
 
 <x-page :title="__('bookings.number', ['number' => $booking->id])">
     <x-slot name="actions">
-        <span class="rounded-full border border-ink px-3 py-1 text-sm font-semibold">{{ $booking->status->label() }}</span>
+        @include('bookings.partials.status', ['status' => $booking->status])
     </x-slot>
+
+    <div @class([
+        '-mt-2 rounded-lg border-l-4 bg-neutral-50 px-4 py-3',
+        'border-secondary' => $isHost,
+        'border-primary' => ! $isHost,
+    ])>
+        <p class="font-semibold text-ink-surface">{{ __('bookings.acting_as.'.$role) }}</p>
+        <p class="text-sm text-neutral-600">{{ __('bookings.context.'.$role) }}</p>
+    </div>
 
     <x-flash />
 
     <x-card>
-        <h2 class="break-words text-xl font-semibold text-ink-surface">{{ $booking->listing->title }}</h2>
-        <p>{{ $booking->starts_at->format('d/m/Y H:i') }} – {{ $booking->ends_at->format('d/m/Y H:i') }}</p>
-        <p>{{ __($isHost ? 'bookings.you_host' : 'bookings.you_pet_owner', ['name' => ($isHost ? $booking->petOwner : $booking->host)->name]) }}</p>
-        <p class="text-sm text-neutral-600">{{ __('bookings.pets') }}: {{ $booking->pets->pluck('name')->join(', ') }}</p>
+        <h2 class="text-xl font-semibold text-ink-surface">{{ __('bookings.participants') }}</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+            @include('bookings.partials.person', ['person' => $booking->petOwner, 'role' => 'pet_owner', 'isYou' => ! $isHost])
+            @include('bookings.partials.person', ['person' => $booking->host, 'role' => 'host', 'isYou' => $isHost])
+        </div>
+    </x-card>
+
+    <x-card>
+        <h2 class="text-xl font-semibold text-ink-surface">{{ __('bookings.details') }}</h2>
+        <p class="break-words text-lg font-semibold">{{ $booking->listing->title }}</p>
+        <p>{{ __('bookings.period') }}: {{ $booking->starts_at->format('d/m/Y H:i') }} – {{ $booking->ends_at->format('d/m/Y H:i') }}</p>
+        <p>{{ __('bookings.pets') }}: {{ $booking->pets->pluck('name')->join(', ') }}</p>
 
         @if ($booking->price_cents !== null)
             @if ($booking->refund_cents === null)
@@ -57,6 +74,7 @@
 
     @if ($canWithdraw || $canCancel || $canInterrupt || $canRequest)
         <x-card>
+            <h2 class="text-xl font-semibold text-ink-surface">{{ __('bookings.your_actions') }}</h2>
             @if ($canWithdraw)
                 <p class="text-sm text-neutral-600">{{ __('bookings.withdraw_help') }}</p>
                 <form method="POST" action="{{ route('bookings.withdraw', $booking) }}" onsubmit="return confirm(@js(__('bookings.confirm_withdraw')))">
@@ -114,5 +132,5 @@
         </x-card>
     @endif
 
-    <a href="{{ route('bookings.index') }}" class="underline">{{ __('bookings.back_to_list') }}</a>
+    <a href="{{ route($isHost ? 'bookings.received' : 'bookings.index') }}" class="underline">{{ __('bookings.back_to.'.$role) }}</a>
 </x-page>

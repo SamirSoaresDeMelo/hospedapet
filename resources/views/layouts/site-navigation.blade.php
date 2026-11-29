@@ -21,10 +21,13 @@
                 <img src="{{ asset('images/icons/globe.svg') }}" alt="" class="size-[18px]">
             </button>
 
-            <x-dropdown align="right" width="48" contentClasses="overflow-hidden py-1 bg-neutral-50">
+            <x-dropdown align="right" width="w-64" contentClasses="overflow-hidden py-1 bg-neutral-50">
                 <x-slot name="trigger">
-                    <button type="button" class="flex h-10 w-[82px] shrink-0 items-center gap-[18px] rounded-[30px] border border-neutral-100 bg-neutral-50 py-[3px] pl-3 pr-[5px] hover:shadow-elevation-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink" aria-label="{{ __('layout.open_menu') }}">
+                    <button type="button" class="flex h-10 shrink-0 items-center gap-3 rounded-[30px] border border-neutral-100 bg-neutral-50 py-[3px] pl-3 pr-[5px] hover:shadow-elevation-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink" aria-label="{{ __('layout.open_menu') }}">
                         <img src="{{ asset('images/icons/menu.svg') }}" alt="" class="h-2.5 w-3.5">
+                        @auth
+                            <span class="hidden max-w-[9rem] truncate font-body text-sm font-semibold text-ink sm:block">{{ Str::before(auth()->user()->name, ' ') }}</span>
+                        @endauth
                         <span class="relative size-[30px] shrink-0">
                             <img src="{{ asset('images/placeholders/avatar-nav-bg.svg') }}" alt="" class="absolute inset-0 size-full">
                             <span class="absolute left-[3.75px] top-[6.56px] h-[33.75px] w-[22.5px]" style="mask-image: url('{{ asset('images/placeholders/avatar-nav-mask.svg') }}'); -webkit-mask-image: url('{{ asset('images/placeholders/avatar-nav-mask.svg') }}'); mask-size: 24.375px 24.375px; -webkit-mask-size: 24.375px 24.375px; mask-position: -0.938px -3.75px; -webkit-mask-position: -0.938px -3.75px; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat;">
@@ -35,17 +38,34 @@
                 </x-slot>
 
                 <x-slot name="content">
-                    <a href="{{ route('listings.search') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.search') }}</a>
                     @auth
-                        <a href="{{ route('dashboard') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.dashboard') }}</a>
-                        <a href="{{ route('bookings.index') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.bookings') }}</a>
-                        <a href="{{ route('pets.index') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.my_pets') }}</a>
-                        <a href="{{ route('profile.edit') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.profile') }}</a>
+                        @php
+                            $item = 'block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]';
+                            $group = 'border-t border-neutral-200 px-4 pb-1 pt-3 font-body text-xs font-semibold uppercase tracking-wide text-neutral-600';
+                        @endphp
+                        <div class="px-4 pb-3 pt-2">
+                            <p class="font-body text-xs text-neutral-600">{{ __('layout.signed_in_as') }}</p>
+                            <p class="break-words font-body text-sm font-semibold text-ink-surface">{{ auth()->user()->name }}</p>
+                            <p class="break-all font-body text-xs text-neutral-600">{{ auth()->user()->email }}</p>
+                        </div>
+                        <a href="{{ route('dashboard') }}" class="{{ $item }}">{{ __('layout.dashboard') }}</a>
+
+                        <p class="{{ $group }}">{{ __('layout.as_pet_owner') }}</p>
+                        <a href="{{ route('listings.search') }}" class="{{ $item }}">{{ __('layout.search') }}</a>
+                        <a href="{{ route('bookings.index') }}" class="{{ $item }}">{{ __('layout.my_requests') }}</a>
+                        <a href="{{ route('pets.index') }}" class="{{ $item }}">{{ __('layout.my_pets') }}</a>
+
+                        <p class="{{ $group }}">{{ __('layout.as_host') }}</p>
+                        <a href="{{ route('bookings.received') }}" class="{{ $item }}">{{ __('layout.received_bookings') }}</a>
+
+                        <p class="{{ $group }}">{{ __('layout.account') }}</p>
+                        <a href="{{ route('profile.edit') }}" class="{{ $item }}">{{ __('layout.profile') }}</a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="block w-full px-4 py-2 text-start font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.log_out') }}</button>
                         </form>
                     @else
+                        <a href="{{ route('listings.search') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.search') }}</a>
                         <a href="{{ route('login') }}" class="block px-4 py-2 font-body text-sm font-semibold text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.log_in') }}</a>
                         <a href="{{ route('register') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.register') }}</a>
                     @endauth
