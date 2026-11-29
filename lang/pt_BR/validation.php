@@ -86,6 +86,8 @@ return [
         'food_price_cents' => 'valor da ração',
         'food_compatibilities' => 'compatibilidade da ração',
         'food.*' => 'ração',
+        'rating' => 'nota',
+        'comment' => 'comentário',
         'medication.*' => 'remédios',
         'pet_shop.name' => 'nome do petshop',
         'pet_shop.address' => 'endereço do petshop',

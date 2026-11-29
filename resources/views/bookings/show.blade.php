@@ -73,6 +73,25 @@
         </x-card>
     @endif
 
+    @if ($booking->review)
+        <x-card>
+            <h2 class="text-xl font-semibold text-ink-surface">{{ __($isHost ? 'reviews.host_review' : 'reviews.yours') }}</h2>
+            <p class="text-lg font-semibold text-ink-surface" aria-label="{{ trans_choice('reviews.stars', $booking->review->rating) }}">{{ str_repeat('★', $booking->review->rating) }}{{ str_repeat('☆', 5 - $booking->review->rating) }}</p>
+            @if ($booking->review->comment)
+                <p class="whitespace-pre-line break-words">{{ $booking->review->comment }}</p>
+            @endif
+            @if (! $isHost && $booking->review->isEditable())
+                <a href="{{ route('bookings.review.edit', $booking) }}" class="self-start font-semibold text-primary underline">{{ __('reviews.edit') }}</a>
+            @endif
+        </x-card>
+    @elseif ($booking->canBeReviewedBy($user))
+        <x-card>
+            <h2 class="text-xl font-semibold text-ink-surface">{{ __('reviews.write') }}</h2>
+            <p class="text-sm text-neutral-600">{{ __('reviews.public_note') }}</p>
+            <a href="{{ route('bookings.review.edit', $booking) }}" class="inline-flex h-[47px] items-center justify-center self-start rounded-lg bg-primary px-8 font-body text-lg font-semibold text-neutral-0 hover:bg-primary/90">{{ __('reviews.write') }}</a>
+        </x-card>
+    @endif
+
     @if ($pending)
         <x-card>
             <h2 class="text-xl font-semibold text-ink-surface">{{ __('bookings.pending_interruption') }}</h2>

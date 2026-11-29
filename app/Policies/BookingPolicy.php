@@ -40,6 +40,14 @@ class BookingPolicy
         return $booking->isPetOwner($user);
     }
 
+    /**
+     * RN-21: only the pet owner reviews.
+     */
+    public function review(User $user, Booking $booking): bool
+    {
+        return $booking->isPetOwner($user);
+    }
+
     public function withdraw(User $user, Booking $booking): bool
     {
         return $this->view($user, $booking);

@@ -19,6 +19,12 @@ return [
     // RN-18: automatic release of the payment after the end or the interruption, in hours.
     'release_hours' => 72,
 
+    // RF-27: a review can be changed for this many hours.
+    'review_edit_hours' => 24,
+
+    // RN-21: longest review comment.
+    'review_comment_max' => 500,
+
     // RN-05: longest booking, in nights of up to 24 hours.
     'max_nights' => 30,
 
