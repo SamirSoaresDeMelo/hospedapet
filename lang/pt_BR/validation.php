@@ -81,5 +81,9 @@ return [
         'street_number' => 'número',
         'state' => 'estado',
         'capacity' => 'vagas',
+        'offers_food' => 'oferta de ração',
+        'food_description' => 'marca e linha da ração',
+        'food_price_cents' => 'valor da ração',
+        'food_compatibilities' => 'compatibilidade da ração',
     ],
 ];

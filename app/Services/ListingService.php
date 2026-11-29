@@ -116,6 +116,48 @@ class ListingService
     }
 
     /**
+     * RF-09 and RN-08: the food is optional and only for combinations the listing accepts.
+     * Bookings already requested keep the values copied at the request (RN-24). Compatibilities
+     * come as "species.size", and null stops offering food.
+     *
+     * @param  array{description: string, daily_price_cents: int, compatibilities: list<string>}|null  $food
+     *
+     * @throws ValidationException when a compatible combination has no daily rate
+     */
+    public function updateFood(Listing $listing, ?array $food): void
+    {
+        DB::transaction(function () use ($listing, $food): void {
+            $locked = $this->lock($listing);
+            $current = $locked->food;
+
+            if ($food === null) {
+                $current?->compatibilities()->delete();
+                $current?->delete();
+
+                return;
+            }
+
+            $accepted = $locked->rates()->get()->map(fn (ListingRate $rate): string => "{$rate->species->value}.{$rate->size->value}");
+
+            if (array_diff($food['compatibilities'], $accepted->all()) !== []) {
+                throw ValidationException::withMessages(['food_compatibilities' => __('listings.food_manager.not_accepted')]);
+            }
+
+            $saved = $locked->food()->updateOrCreate([], [
+                'description' => $food['description'],
+                'daily_price_cents' => $food['daily_price_cents'],
+            ]);
+
+            $saved->compatibilities()->delete();
+            $saved->compatibilities()->createMany(array_map(function (string $combination): array {
+                [$species, $size] = explode('.', $combination);
+
+                return ['species' => $species, 'size' => $size];
+            }, $food['compatibilities']));
+        });
+    }
+
+    /**
      * Adds the photo after the others. The first one is the cover.
      *
      * @throws ValidationException when the listing already has the maximum of photos (RF-07)
