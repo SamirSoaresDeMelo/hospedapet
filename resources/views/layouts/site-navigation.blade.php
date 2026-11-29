@@ -60,6 +60,7 @@
                         <a href="{{ route('bookings.received') }}" class="{{ $item }}">{{ __('layout.received_bookings') }}</a>
 
                         <p class="{{ $group }}">{{ __('layout.account') }}</p>
+                        <a href="{{ route('wallet') }}" class="{{ $item }}">{{ __('layout.wallet') }}</a>
                         <a href="{{ route('profile.edit') }}" class="{{ $item }}">{{ __('layout.profile') }}</a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf

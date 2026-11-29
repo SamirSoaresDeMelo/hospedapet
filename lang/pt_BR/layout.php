@@ -11,6 +11,7 @@ return [
     'register' => 'Cadastrar-se',
     'dashboard' => 'Painel',
     'profile' => 'Perfil',
+    'wallet' => 'Carteira',
     'my_pets' => 'Meus pets',
     'my_listings' => 'Meus anúncios',
     'search' => 'Buscar hospedagem',
