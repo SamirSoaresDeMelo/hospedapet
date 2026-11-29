@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title' => 'Meus pets',
+    'new' => 'Cadastrar pet',
+    'edit' => 'Editar pet',
+    'edit_action' => 'Editar',
+    'name' => 'Nome',
+    'species' => 'Espécie',
+    'size' => 'Porte',
+    'choose' => 'Selecione',
+    'breed' => 'Raça (opcional)',
+    'age_years' => 'Idade em anos (opcional)',
+    'special_needs' => 'Necessidades especiais (opcional)',
+    'photo' => 'Foto (opcional): JPG, PNG ou WebP, até :size MB',
+    'photo_of' => 'Foto de :name',
+    'remove_photo' => 'Remover a foto atual',
+    'years' => '{0} menos de 1 ano|{1} 1 ano|[2,*] :count anos',
+    'save' => 'Salvar',
+    'back' => 'Voltar',
+    'archive' => 'Arquivar',
+    'confirm_archive' => 'Arquivar este pet? Ele deixa de aparecer na sua lista.',
+    'none' => 'Você ainda não cadastrou pets.',
+    'created' => 'Pet cadastrado.',
+    'updated' => 'Pet atualizado.',
+    'archived' => 'Pet arquivado.',
+];

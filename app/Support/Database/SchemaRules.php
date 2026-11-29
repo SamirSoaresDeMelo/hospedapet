@@ -17,19 +17,28 @@ class SchemaRules
         }
     }
 
+    public static function forbidDelete(string $table): void
+    {
+        self::forbid('DELETE', $table, 'deleted');
+    }
+
     public static function appendOnly(string $table): void
+    {
+        self::forbidDelete($table);
+        self::forbid('UPDATE', $table, 'changed');
+    }
+
+    private static function forbid(string $event, string $table, string $verb): void
     {
         if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
             return;
         }
 
-        foreach (['DELETE' => 'deleted', 'UPDATE' => 'changed'] as $event => $verb) {
-            $name = "{$table}_no_".strtolower($event);
+        $name = "{$table}_no_".strtolower($event);
 
-            DB::unprepared(
-                "CREATE TRIGGER {$name} BEFORE {$event} ON {$table} FOR EACH ROW ".
-                "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '{$table}: rows cannot be {$verb}'",
-            );
-        }
+        DB::unprepared(
+            "CREATE TRIGGER {$name} BEFORE {$event} ON {$table} FOR EACH ROW ".
+            "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '{$table}: rows cannot be {$verb}'",
+        );
     }
 }

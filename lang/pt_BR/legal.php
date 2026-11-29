@@ -11,7 +11,7 @@ return [
         'A plataforma não verifica identidades e não oferece seguro ou garantia entre as partes.',
     ],
     'privacy' => [
-        'Coletamos apenas nome, e-mail, telefone, cidade, bairro e, se você quiser, uma foto.',
+        'Coletamos apenas nome, e-mail, telefone, cidade, bairro e, se você quiser, uma foto. Dos pets que você cadastrar, guardamos os dados informados no cadastro.',
         'O perfil público mostra somente nome, cidade, bairro, foto e reputação.',
         'Você pode excluir a própria conta na página de perfil. Os dados pessoais são anonimizados e o registro do consentimento é mantido.',
         'O tratamento segue a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018).',

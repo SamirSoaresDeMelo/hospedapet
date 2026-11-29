@@ -2,12 +2,17 @@
 
 return [
     'accepted' => 'É preciso aceitar :attribute.',
+    'between' => [
+        'numeric' => 'O campo :attribute deve estar entre :min e :max.',
+    ],
     'boolean' => 'O campo :attribute é inválido.',
     'confirmed' => 'A confirmação de :attribute não confere.',
     'current_password' => 'A senha está incorreta.',
     'digits_between' => 'O campo :attribute deve ter de :min a :max dígitos.',
     'email' => 'Informe um e-mail válido.',
+    'enum' => 'O valor escolhido em :attribute é inválido.',
     'image' => 'O campo :attribute deve ser uma imagem.',
+    'integer' => 'O campo :attribute deve ser um número inteiro.',
     'lowercase' => 'O campo :attribute deve estar em letras minúsculas.',
     'max' => [
         'file' => 'O arquivo em :attribute deve ter no máximo :max KB.',
@@ -42,6 +47,11 @@ return [
         'city' => 'cidade',
         'neighborhood' => 'bairro',
         'photo' => 'foto',
+        'species' => 'espécie',
+        'size' => 'porte',
+        'breed' => 'raça',
+        'age_years' => 'idade',
+        'special_needs' => 'necessidades especiais',
         'terms' => 'os termos',
     ],
 ];

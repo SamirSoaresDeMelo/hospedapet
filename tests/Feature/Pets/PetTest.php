@@ -1,0 +1,145 @@
+<?php
+
+use App\Enums\PetSize;
+use App\Enums\PetSpecies;
+use App\Models\Pet;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+
+function petPayload(array $overrides = []): array
+{
+    return array_replace([
+        'name' => 'Thor',
+        'species' => 'dog',
+        'size' => 'medium',
+        'breed' => 'Vira-lata',
+        'age_years' => 4,
+        'special_needs' => 'Alergia a frango.',
+    ], $overrides);
+}
+
+beforeEach(function () {
+    Storage::fake('public');
+    $this->owner = User::factory()->create();
+});
+
+it('registers a pet with all its data and a photo', function () {
+    $this->actingAs($this->owner)
+        ->post(route('pets.store'), petPayload(['photo' => UploadedFile::fake()->image('thor.jpg')]))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('pets.index'));
+
+    $pet = Pet::sole();
+
+    expect($pet->user_id)->toEqual($this->owner->id)
+        ->and($pet->species)->toBe(PetSpecies::Dog)
+        ->and($pet->size)->toBe(PetSize::Medium)
+        ->and($pet->age_years)->toEqual(4)
+        ->and($pet->special_needs)->toBe('Alergia a frango.');
+    Storage::disk('public')->assertExists($pet->photo_path);
+
+    $this->get(route('pets.index'))->assertOk()->assertSee('Thor')->assertSee('Vira-lata')->assertSee('Alergia a frango.');
+});
+
+it('needs only name, species and size', function () {
+    $this->actingAs($this->owner)
+        ->post(route('pets.store'), ['name' => 'Mia', 'species' => 'cat', 'size' => 'small'])
+        ->assertSessionHasNoErrors();
+
+    expect(Pet::sole()->photo_path)->toBeNull();
+});
+
+it('refuses invalid pet data', function (array $overrides, string $field) {
+    $this->actingAs($this->owner)
+        ->post(route('pets.store'), petPayload($overrides))
+        ->assertSessionHasErrors($field);
+
+    $this->assertDatabaseCount('pets', 0);
+})->with([
+    'no name' => [['name' => ''], 'name'],
+    'no species' => [['species' => ''], 'species'],
+    'unknown species' => [['species' => 'fish'], 'species'],
+    'no size' => [['size' => ''], 'size'],
+    'unknown size' => [['size' => 'huge'], 'size'],
+    'negative age' => [['age_years' => -1], 'age_years'],
+    'special needs too long' => [['special_needs' => str_repeat('a', 501)], 'special_needs'],
+]);
+
+it('accepts only images of up to 5 MB as pet photo', function (Closure $file) {
+    $this->actingAs($this->owner)
+        ->post(route('pets.store'), petPayload(['photo' => $file()]))
+        ->assertSessionHasErrors('photo');
+
+    expect(Storage::disk('public')->allFiles())->toBeEmpty();
+})->with([
+    'not an image' => [fn () => UploadedFile::fake()->create('document.pdf', 10, 'application/pdf')],
+    'larger than 5 MB' => [fn () => UploadedFile::fake()->image('big.jpg')->size(5121)],
+]);
+
+it('edits a pet, replacing and removing the photo', function () {
+    $this->actingAs($this->owner)->post(route('pets.store'), petPayload(['photo' => UploadedFile::fake()->image('a.jpg')]));
+    $pet = Pet::sole();
+    $first = $pet->photo_path;
+
+    $this->put(route('pets.update', $pet), petPayload(['name' => 'Thor II', 'photo' => UploadedFile::fake()->image('b.png')]))
+        ->assertSessionHasNoErrors();
+    $second = $pet->refresh()->photo_path;
+
+    expect($pet->name)->toBe('Thor II');
+    Storage::disk('public')->assertMissing($first);
+
+    $this->put(route('pets.update', $pet), petPayload(['remove_photo' => '1']));
+
+    expect($pet->refresh()->photo_path)->toBeNull();
+    Storage::disk('public')->assertMissing($second);
+});
+
+it('archives a pet without deleting it (RN-23)', function () {
+    $pet = Pet::factory()->create(['user_id' => $this->owner->id, 'name' => 'Rex']);
+
+    $this->actingAs($this->owner)->post(route('pets.archive', $pet))->assertSessionHasNoErrors();
+
+    expect($pet->refresh()->archived_at)->not->toBeNull();
+    $this->assertDatabaseCount('pets', 1);
+    $this->get(route('pets.index'))->assertDontSee('Rex');
+    $this->get(route('pets.edit', $pet))->assertForbidden();
+});
+
+it('keeps other users away from a pet (RNF-04)', function () {
+    $pet = Pet::factory()->create(['name' => 'Alheio']);
+
+    $this->actingAs($this->owner);
+    $this->get(route('pets.index'))->assertDontSee('Alheio');
+    $this->get(route('pets.edit', $pet))->assertForbidden();
+    $this->put(route('pets.update', $pet), petPayload())->assertForbidden();
+    $this->post(route('pets.archive', $pet))->assertForbidden();
+
+    expect($pet->refresh()->name)->toBe('Alheio')
+        ->and($pet->archived_at)->toBeNull();
+});
+
+it('ignores an owner sent by the form', function () {
+    $other = User::factory()->create();
+
+    $this->actingAs($this->owner)->post(route('pets.store'), petPayload(['user_id' => $other->id]));
+
+    expect(Pet::sole()->user_id)->toEqual($this->owner->id);
+});
+
+it('requires authentication', function () {
+    $this->get(route('pets.index'))->assertRedirect(route('login'));
+    $this->post(route('pets.store'), petPayload())->assertRedirect(route('login'));
+});
+
+it('archives the pets and removes their photos when the account is closed (RF-05)', function () {
+    $this->actingAs($this->owner)->post(route('pets.store'), petPayload(['photo' => UploadedFile::fake()->image('thor.jpg')]));
+    $path = Pet::sole()->photo_path;
+
+    $this->delete(route('profile.destroy'), ['password' => 'password'])->assertSessionHasNoErrors();
+
+    expect(Pet::sole()->archived_at)->not->toBeNull()
+        ->and(Pet::sole()->photo_path)->toBeNull()
+        ->and(Pet::sole()->special_needs)->toBeNull();
+    Storage::disk('public')->assertMissing($path);
+});

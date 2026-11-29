@@ -11,6 +11,7 @@ return [
     'register' => 'Cadastrar-se',
     'dashboard' => 'Painel',
     'profile' => 'Perfil',
+    'my_pets' => 'Meus pets',
     'log_out' => 'Sair',
 
     'footer' => [
