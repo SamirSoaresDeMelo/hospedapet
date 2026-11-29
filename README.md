@@ -186,6 +186,14 @@ php artisan test --filter=Booking
 ./vendor/bin/pint --test    # verificação de estilo
 ```
 
+A suíte roda em SQLite na memória. O teste de confirmações simultâneas para a última vaga (RNF-05) precisa de MySQL, em um banco cujo nome termine em `_test`, que é recriado a cada execução. No PowerShell:
+
+```powershell
+$env:DB_CONNECTION='mysql'; $env:DB_DATABASE='hospedapet_test'
+php artisan test --testsuite=Concurrency
+$env:DB_CONNECTION=$null; $env:DB_DATABASE=$null
+```
+
 Ações centrais e regras de negócio têm testes obrigatórios. Veja a [política de testes](CONTRIBUTING.md#testes).
 
 ---
