@@ -121,6 +121,18 @@ class Booking extends Model
     }
 
     /**
+     * RN-12: the pet owner pays an accepted booking before its deadline and the check in.
+     */
+    public function canBePaidBy(User $user): bool
+    {
+        $deadline = $this->payment_due_at ?? $this->starts_at;
+
+        return $this->isPetOwner($user)
+            && $this->status === BookingStatus::Accepted
+            && now() < $deadline->min($this->starts_at);
+    }
+
+    /**
      * RF-16: the pet owner may give up before paying, the host only after accepting.
      */
     public function canBeWithdrawnBy(User $user): bool
