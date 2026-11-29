@@ -4,6 +4,7 @@ use App\Enums\BookingStatus;
 use App\Exceptions\NotEnoughSlotsException;
 use App\Models\Booking;
 use App\Models\Listing;
+use App\Services\BookingCancellationService;
 use App\Services\CapacityService;
 use Carbon\CarbonImmutable;
 
@@ -87,6 +88,34 @@ it('frees the slots as soon as a stay is cancelled or interrupted', function (Bo
 
     expect($this->capacity->isAvailable($this->listing, at('10 10:00'), at('12 10:00'), 3))->toBeTrue();
 })->with([BookingStatus::Cancelled, BookingStatus::Interrupted]);
+
+it('frees a blocked period at the instant it ends', function () {
+    $this->listing->unavailablePeriods()->create(['starts_at' => at('10 00:00'), 'ends_at' => at('11 00:00')]);
+
+    expect($this->capacity->isAvailable($this->listing, at('11 00:00'), at('12 00:00'), 3))->toBeTrue()
+        ->and($this->capacity->isAvailable($this->listing, at('10 23:59'), at('12 00:00'), 1))->toBeFalse();
+});
+
+it('does not count the stays of another listing', function () {
+    stay(Listing::factory()->create(), '10 10:00', '12 10:00', 3);
+
+    expect($this->capacity->peakOccupancy($this->listing, at('10 10:00'), at('12 10:00')))->toBe(0);
+});
+
+it('frees the slots at the moment of a cancellation or of an interruption (RN-03)', function (BookingStatus $status, string $action) {
+    $booking = stay($this->listing, '10 10:00', '12 10:00', 3, $status);
+    $booking->forceFill(['base_amount_cents' => 45000, 'price_cents' => 47250])->save();
+    $this->travelTo($status === BookingStatus::InProgress ? at('11 10:00') : at('05 10:00'));
+
+    expect($this->capacity->isAvailable($this->listing, at('11 12:00'), at('12 00:00'), 1))->toBeFalse();
+
+    app(BookingCancellationService::class)->{$action}($booking, $booking->petOwner);
+
+    expect($this->capacity->isAvailable($this->listing, at('11 12:00'), at('12 00:00'), 3))->toBeTrue();
+})->with([
+    'cancellation' => [BookingStatus::Confirmed, 'cancel'],
+    'interruption' => [BookingStatus::InProgress, 'interruptByPetOwner'],
+]);
 
 it('confirms a booking while there is room', function () {
     stay($this->listing, '10 10:00', '12 10:00', 2);
