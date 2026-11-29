@@ -131,6 +131,18 @@ return [
         'reordered' => 'Ordem das fotos atualizada.',
     ],
 
+    'rate_manager' => [
+        'title' => 'Diárias por espécie e porte',
+        'hint' => 'Informe quanto você recebe por pet por diária. Deixe em branco o que você não aceita. O tutor vê o valor com a taxa de serviço de :fee%.',
+        'not_accepted' => 'Não aceito',
+        'owner_sees' => 'O tutor vê',
+        'save' => 'Salvar diárias',
+        'saved' => 'Diárias atualizadas.',
+        'attribute' => 'diária de :species de porte :size',
+        'at_least_one' => 'Informe a diária de pelo menos uma combinação de espécie e porte.',
+        'used_by_stays' => 'Há estadias confirmadas com :species de porte :size: essa diária não pode ser removida.',
+    ],
+
     'status_actions' => [
         'title' => 'Publicação',
         'explain_draft' => 'O anúncio ainda não aparece na busca.',
@@ -157,6 +169,7 @@ return [
     'last_photo_required' => 'Um anúncio publicado ou pausado precisa de pelo menos uma foto.',
     'photo_order_outdated' => 'As fotos mudaram enquanto você as reorganizava. Recarregue a página e tente de novo.',
     'photo_required_to_publish' => 'Adicione pelo menos uma foto para publicar o anúncio.',
+    'rate_required_to_publish' => 'Informe pelo menos uma diária para publicar o anúncio.',
     'archive_blocked_by_stays' => 'O anúncio tem estadias confirmadas ou em andamento. Ele poderá ser arquivado quando elas terminarem; até lá, você pode pausá-lo.',
     'status_change_not_allowed' => 'Essa ação não está disponível para o anúncio no estado atual. Recarregue a página.',
 ];

@@ -3,6 +3,7 @@
 
     $status = $listing->status;
     $hasPhotos = $listing->photos->isNotEmpty();
+    $hasRates = $listing->rates->isNotEmpty();
 
     // RF-11: only the changes allowed from the current status are offered. Pausing and archiving
     // ask for confirmation first (RNF-02); archiving cannot be undone.
@@ -31,20 +32,24 @@
             @foreach ($actions as $action)
                 @php
                     $variant = $action['target'] === ListingStatus::Archived ? 'tertiary' : 'primary';
-                    $needsPhoto = $action['target'] === ListingStatus::Published && ! $hasPhotos;
+                    $publishing = $action['target'] === ListingStatus::Published;
+                    $missing = collect([
+                        'photo_required_to_publish' => $publishing && ! $hasPhotos,
+                        'rate_required_to_publish' => $publishing && ! $hasRates,
+                    ])->filter()->keys();
                 @endphp
 
                 @if ($action['confirm'] === null)
                     <form method="POST" action="{{ route($action['route'], $listing) }}">
                         @csrf
-                        <x-button type="submit" :variant="$variant" class="px-8 disabled:cursor-not-allowed disabled:opacity-50" :disabled="$needsPhoto">
+                        <x-button type="submit" :variant="$variant" class="px-8 disabled:cursor-not-allowed disabled:opacity-50" :disabled="$missing->isNotEmpty()">
                             {{ __("listings.status_actions.{$action['label']}") }}
                         </x-button>
                     </form>
 
-                    @if ($needsPhoto)
-                        <p class="text-sm text-neutral-600">{{ __('listings.photo_required_to_publish') }}</p>
-                    @endif
+                    @foreach ($missing as $requirement)
+                        <p class="text-sm text-neutral-600">{{ __("listings.{$requirement}") }}</p>
+                    @endforeach
                 @else
                     <x-button :variant="$variant" class="px-8" x-data="" x-on:click.prevent="$dispatch('open-modal', 'confirm-listing-{{ $action['confirm'] }}')">
                         {{ __("listings.status_actions.{$action['label']}") }}
