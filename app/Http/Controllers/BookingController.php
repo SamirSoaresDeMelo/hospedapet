@@ -35,7 +35,7 @@ class BookingController extends Controller
         Gate::authorize('view', $booking);
 
         return view('bookings.show', [
-            'booking' => $booking->load(['listing.food', 'petOwner', 'host', 'pets', 'petShop', 'events.actor', 'walletEntries']),
+            'booking' => $booking->load(['listing.food', 'petOwner', 'host', 'pets', 'petShop', 'review', 'events.actor', 'walletEntries']),
             'role' => $booking->roleOf($request->user()),
         ]);
     }

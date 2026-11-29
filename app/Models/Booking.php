@@ -59,6 +59,14 @@ class Booking extends Model
     }
 
     /**
+     * @return HasOne<Review, $this>
+     */
+    public function review(): HasOne
+    {
+        return $this->hasOne(Review::class);
+    }
+
+    /**
      * @return HasOne<BookingPetShop, $this>
      */
     public function petShop(): HasOne
@@ -131,6 +139,14 @@ class Booking extends Model
         return $this->isPetOwner($user)
             && $this->status === BookingStatus::Accepted
             && now() < $deadline->min($this->starts_at);
+    }
+
+    /**
+     * RN-21: only the pet owner reviews, after the stay ended or was interrupted.
+     */
+    public function canBeReviewedBy(User $user): bool
+    {
+        return $this->isPetOwner($user) && in_array($this->status, [BookingStatus::Completed, BookingStatus::Interrupted], true);
     }
 
     /**

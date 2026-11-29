@@ -16,6 +16,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicProfileController;
 use App\Http\Controllers\PublishListingController;
 use App\Http\Controllers\ReorderListingPhotosController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\UnavailablePeriodController;
 use App\Http\Controllers\UpdateListingFoodController;
@@ -131,6 +132,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/pay', 'pay')->name('pay');
         Route::get('/confirmed', 'confirmed')->name('confirmed');
     });
+
+    Route::get('/bookings/{booking}/review', [ReviewController::class, 'edit'])->name('bookings.review.edit');
+    Route::put('/bookings/{booking}/review', [ReviewController::class, 'update'])->name('bookings.review.update');
 
     Route::post('/bookings/{booking}/return', ConfirmReturnController::class)->middleware($noStore)->name('bookings.return');
 
