@@ -240,3 +240,36 @@ it('links the listing page to the request with the period of the search', functi
         ->assertSee('Thor')
         ->assertSee('Mel');
 });
+
+it('shows both parties what was requested', function () {
+    $listing = ersListing(['street' => 'Rua das Acácias', 'street_number' => '448']);
+    $this->actingAs($this->owner)->post(route('bookings.request.store', $listing), requestPayload($this->medium, $this->small, [
+        'has_pet_shop' => '1',
+        'pet_shop' => ['name' => 'Pet Feliz', 'address' => 'Av. Brasil, 1', 'scheduled_at' => '11/12/2026 14:00', 'service' => 'Banho', 'payment_method' => 'prepaid'],
+    ]));
+    $booking = Booking::sole();
+
+    foreach ([$this->owner, $listing->host] as $party) {
+        $this->actingAs($party)->get(route('bookings.show', $booking))
+            ->assertOk()
+            ->assertSee('O anfitrião responde até 03/12/2026 09:00.')
+            ->assertSeeInOrder(['Thor', 'Ração do anfitrião: Golden', 'Vermífugo, 1 comprimido às 8h', 'Mel', 'Leva a própria ração'])
+            ->assertSeeInOrder(['Pet Feliz', 'Banho', '11/12/2026 14:00', 'Já pago ao petshop'])
+            ->assertSeeInOrder(['Diárias e ração', 'R$&nbsp;450,00', 'Taxa de serviço (5%)', 'R$&nbsp;22,50'], escape: false);
+    }
+});
+
+it('shows the full address to the pet owner only after the payment (RN-22)', function (BookingStatus $status, bool $revealed) {
+    $listing = ersListing(['street' => 'Rua das Acácias', 'street_number' => '448']);
+    $booking = Booking::factory()->for($listing)->status($status)->withPets()->create(['pet_owner_id' => $this->owner->id]);
+
+    $response = $this->actingAs($this->owner)->get(route('bookings.show', $booking))->assertOk();
+
+    $revealed ? $response->assertSee('Rua das Acácias, 448') : $response->assertDontSee('Rua das Acácias');
+})->with([
+    'requested' => [BookingStatus::Requested, false],
+    'accepted' => [BookingStatus::Accepted, false],
+    'confirmed' => [BookingStatus::Confirmed, true],
+    'in progress' => [BookingStatus::InProgress, true],
+    'completed' => [BookingStatus::Completed, false],
+]);

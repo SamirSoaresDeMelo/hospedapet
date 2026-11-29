@@ -133,6 +133,14 @@ class Booking extends Model
         return $this->status === BookingStatus::InProgress && $this->ends_at->isFuture();
     }
 
+    /**
+     * RN-22: the pet owner sees the full address only with the stay confirmed or under way.
+     */
+    public function revealsAddress(): bool
+    {
+        return $this->status->occupiesSlots();
+    }
+
     public function hasPendingInterruption(): bool
     {
         return $this->interruption_requested_at !== null && $this->canBeInterrupted();

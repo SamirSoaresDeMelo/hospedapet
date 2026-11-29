@@ -45,6 +45,13 @@ return [
         'host' => 'Voltar para reservas recebidas',
     ],
     'history' => 'Histórico',
+    'amounts' => 'Valores',
+    'address' => 'Endereço',
+    'address_after_payment' => 'O endereço completo aparece depois do pagamento.',
+    'response_due' => 'O anfitrião responde até :date.',
+    'uses_host_food' => 'Ração do anfitrião: :description',
+    'brings_own_food' => 'Leva a própria ração',
+    'medication' => 'Remédios',
     'wallet' => 'Lançamentos na carteira simulada',
 
     'total' => 'Valor da reserva',
@@ -127,6 +134,7 @@ return [
 
     'pet_shop' => [
         'title' => 'Petshop (opcional)',
+        'title_short' => 'Petshop',
         'hint' => 'Registre se você quer que o anfitrião leve o pet a um petshop. Nenhum valor de petshop passa pela plataforma.',
         'wanted' => 'Quero registrar um petshop',
         'name' => 'Nome do petshop',
