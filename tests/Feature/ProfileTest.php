@@ -108,6 +108,20 @@ test('profile photo can be uploaded, replaced and removed', function () {
     Storage::disk('public')->assertMissing($second);
 });
 
+test('deleting the account removes the profile photo', function () {
+    Storage::fake('public');
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->patch('/profile', ['name' => $user->name, 'email' => $user->email, 'photo' => UploadedFile::fake()->image('me.jpg')]);
+    $photo = $user->refresh()->photo_path;
+
+    $this->delete('/profile', ['password' => 'password'])->assertRedirect('/');
+
+    expect($user->refresh()->photo_path)->toBeNull();
+    Storage::disk('public')->assertMissing($photo);
+});
+
 test('only images up to 5 MB are accepted as profile photo', function (Closure $file) {
     Storage::fake('public');
     $user = User::factory()->create();
