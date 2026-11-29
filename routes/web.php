@@ -143,6 +143,7 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/search', SearchController::class)->name('listings.search');
+Route::get('/listings/{listing}', [ListingController::class, 'show'])->whereNumber('listing')->name('listings.show');
 
 Route::view('/terms', 'legal.terms')->name('legal.terms');
 Route::view('/privacy', 'legal.privacy')->name('legal.privacy');

@@ -70,6 +70,7 @@ return [
     'is_superhost' => ':name é superhost',
     'superhost_description' => 'Superhosts são anfitriões experientes, com ótimas avaliações e que se empenham em oferecer estadias incríveis para os hóspedes.',
     'host_info' => 'Informações do anfitrião',
+    'host_profile' => 'Ver o perfil do anfitrião',
     'response_rate' => 'Taxa de resposta: :rate',
     'response_time' => 'Responde em até :time',
 
@@ -85,6 +86,7 @@ return [
         'new' => 'Criar anúncio',
         'edit' => 'Editar anúncio',
         'edit_action' => 'Editar',
+        'view_action' => 'Ver anúncio',
         'none' => 'Você ainda não criou anúncios.',
         'none_hint' => 'Cadastre o seu espaço, adicione fotos e publique para receber pets de outros tutores.',
         'cover_of' => 'Capa do anúncio :title',

@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\PetSpecies;
+use App\Models\Listing;
+use App\Models\ListingFoodCompatibility;
+use App\Models\ListingPhoto;
+use App\Models\ListingRate;
+
+/**
+ * The data of the public listing page (RF-13), in the shape its Blade partials read.
+ *
+ * Only the neighborhood, the city and the state are public (RN-22). Every price includes the
+ * service fee (RN-07).
+ */
+class ListingPage
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public static function from(Listing $listing): array
+    {
+        $listing->loadMissing(['host', 'photos', 'rates', 'food.compatibilities']);
+
+        $rates = $listing->rates
+            ->sortBy(fn (ListingRate $rate): string => array_search($rate->species, PetSpecies::cases(), true).$rate->size->value)
+            ->values();
+
+        return [
+            'id' => $listing->id,
+            'title' => $listing->title,
+            'description' => $listing->description,
+            'neighborhood' => $listing->neighborhood,
+            'city' => $listing->city,
+            'state' => $listing->state,
+            'photos' => $listing->photos->map(fn (ListingPhoto $photo): string => $photo->url())->all(),
+            'accepted_pets' => [
+                trans_choice('listings.manage.capacity', $listing->capacity),
+                ...$rates->map(fn (ListingRate $rate): string => $rate->species->label())->unique()->values()->all(),
+            ],
+            'daily_rates' => $rates->map(fn (ListingRate $rate): array => [
+                'species' => $rate->species->value,
+                'size' => $rate->size->value,
+                'price_cents' => Money::withServiceFee($rate->daily_rate_cents),
+            ])->all(),
+            'food' => $listing->food === null ? null : [
+                'description' => $listing->food->description,
+                'price_cents' => Money::withServiceFee($listing->food->daily_price_cents),
+                'compatible' => $listing->food->compatibilities->map(fn (ListingFoodCompatibility $item): array => [
+                    'species' => $item->species->value,
+                    'size' => $item->size->value,
+                ])->all(),
+            ],
+            'calendar' => [
+                'month' => now()->format('Y-m'),
+                'check_in' => null,
+                'check_out' => null,
+                'min_date' => now()->toDateString(),
+            ],
+            'rating' => null,
+            'reviews_count' => 0,
+            'reviews' => [],
+            'host' => [
+                'id' => $listing->host->id,
+                'name' => $listing->host->name,
+                'photo' => $listing->host->photoUrl(),
+                'rating' => null,
+                'reviews_count' => 0,
+                'months_hosting' => (int) $listing->host->created_at->diffInMonths(now()),
+            ],
+        ];
+    }
+}

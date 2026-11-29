@@ -8,10 +8,10 @@
     <div class="flex flex-col gap-12 lg:flex-row lg:items-start lg:gap-[104px]">
         <div class="flex flex-col items-center gap-10 overflow-clip rounded-xl bg-neutral-50 px-6 py-[31px] shadow-elevation-3 sm:flex-row sm:gap-[100px] sm:self-start sm:pl-20 sm:pr-3">
             <div class="flex w-[126px] flex-col items-center">
-                <img src="{{ asset('images/placeholders/avatar-host.svg') }}" alt="{{ __('listings.verified_host') }}" class="size-[100px]">
+                <img src="{{ $host['photo'] ?? asset('images/placeholders/avatar-host.svg') }}" alt="" class="size-[100px] rounded-full object-cover">
                 <div class="flex w-full flex-col items-center gap-1">
                     <p class="w-full text-center text-[40px] font-medium text-ink-surface leading-[normal]">{{ $host['name'] }}</p>
-                    @if ($host['is_superhost'])
+                    @if ($host['is_superhost'] ?? false)
                         <p class="flex w-full items-center gap-[7px] text-xl font-medium text-neutral-500 leading-[normal]">
                             <img src="{{ asset('images/icons/award.svg') }}" alt="" class="size-4">
                             {{ __('listings.superhost') }}
@@ -44,20 +44,26 @@
         </div>
 
         <div class="flex flex-col items-start gap-[41px] lg:w-[628px]">
-            @if ($host['is_superhost'])
+            @if ($host['is_superhost'] ?? false)
                 <div class="flex flex-col gap-3.5">
                     <h3 class="text-lg font-medium text-ink-surface leading-[normal]">{{ __('listings.is_superhost', ['name' => $host['name']]) }}</h3>
                     <p class="text-base text-ink leading-[normal]">{{ __('listings.superhost_description') }}</p>
                 </div>
             @endif
 
-            <div class="flex flex-col gap-3.5">
-                <h3 class="text-lg font-medium text-ink-surface leading-[normal]">{{ __('listings.host_info') }}</h3>
-                <div class="flex flex-col gap-1 text-base text-ink leading-[normal]">
-                    <p>{{ __('listings.response_rate', ['rate' => $host['response_rate']]) }}</p>
-                    <p>{{ __('listings.response_time', ['time' => $host['response_time']]) }}</p>
+            @isset($host['response_rate'])
+                <div class="flex flex-col gap-3.5">
+                    <h3 class="text-lg font-medium text-ink-surface leading-[normal]">{{ __('listings.host_info') }}</h3>
+                    <div class="flex flex-col gap-1 text-base text-ink leading-[normal]">
+                        <p>{{ __('listings.response_rate', ['rate' => $host['response_rate']]) }}</p>
+                        <p>{{ __('listings.response_time', ['time' => $host['response_time']]) }}</p>
+                    </div>
                 </div>
-            </div>
+            @endisset
+
+            @isset($host['id'])
+                <a href="{{ route('users.show', $host['id']) }}" class="text-base font-medium text-ink-surface underline">{{ __('listings.host_profile') }}</a>
+            @endisset
         </div>
     </div>
 </section>

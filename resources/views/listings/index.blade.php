@@ -41,9 +41,12 @@
                             · {{ trans_choice('listings.manage.photo_count', $listing->photos->count()) }}
                         </p>
 
-                        @can('manage', $listing)
-                            <a href="{{ route('listings.edit', $listing) }}" class="mt-auto self-start pt-3 font-semibold text-ink-surface underline">{{ __('listings.manage.edit_action') }}</a>
-                        @endcan
+                        <div class="mt-auto flex flex-wrap gap-4 pt-3">
+                            @can('manage', $listing)
+                                <a href="{{ route('listings.edit', $listing) }}" class="font-semibold text-ink-surface underline">{{ __('listings.manage.edit_action') }}</a>
+                            @endcan
+                            <a href="{{ route('listings.show', $listing) }}" class="font-semibold text-ink-surface underline">{{ __('listings.manage.view_action') }}</a>
+                        </div>
                     </div>
                 </li>
             @endforeach

@@ -12,7 +12,7 @@
             <img src="{{ asset('images/icons/dot.svg') }}" alt="" class="size-1.5">
             <span class="font-medium text-ink-surface">{{ __('listings.reviews_count', ['count' => $listing['reviews_count']]) }}</span>
         @endif
-        @if ($listing['host']['is_superhost'])
+        @if ($listing['host']['is_superhost'] ?? false)
             <img src="{{ asset('images/icons/dot.svg') }}" alt="" class="size-1.5">
             <span class="text-neutral-600">{{ __('listings.superhost') }}</span>
         @endif
