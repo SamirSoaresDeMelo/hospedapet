@@ -4,6 +4,7 @@
     $user = auth()->user();
     $isHost = $booking->isHost($user);
     $canAnswer = $booking->canBeAnsweredBy($user);
+    $canPay = $booking->canBePaidBy($user);
     $canWithdraw = $booking->canBeWithdrawnBy($user);
     $canCancel = $booking->canBeCancelled();
     $pending = $booking->hasPendingInterruption();
@@ -79,9 +80,14 @@
         </x-card>
     @endif
 
-    @if ($canAnswer || $canWithdraw || $canCancel || $canInterrupt || $canRequest)
+    @if ($canPay || $canAnswer || $canWithdraw || $canCancel || $canInterrupt || $canRequest)
         <x-card>
             <h2 class="text-xl font-semibold text-ink-surface">{{ __('bookings.your_actions') }}</h2>
+            @if ($canPay)
+                <p class="font-medium text-primary">{{ __('bookings.payment.due', ['date' => $booking->payment_due_at?->min($booking->starts_at)->format('d/m/Y H:i') ?? $booking->starts_at->format('d/m/Y H:i')]) }}</p>
+                <a href="{{ route('bookings.pay.confirm', $booking) }}" class="inline-flex h-[47px] items-center justify-center self-start rounded-lg bg-primary px-8 font-body text-lg font-semibold text-neutral-0 hover:bg-primary/90">{{ __('bookings.payment.pay') }}</a>
+            @endif
+
             @if ($canAnswer)
                 <p class="text-sm text-neutral-600">{{ __('bookings.answer.help') }}</p>
                 <form method="POST" action="{{ route('bookings.accept', $booking) }}">

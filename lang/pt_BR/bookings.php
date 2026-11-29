@@ -46,6 +46,23 @@ return [
     ],
     'history' => 'Histórico',
     'amounts' => 'Valores',
+    'payment' => [
+        'title' => 'Pagamento simulado',
+        'pay' => 'Pagar a reserva',
+        'button' => 'Confirmar pagamento simulado',
+        'due' => 'Pague até :date para garantir as vagas.',
+        'warning' => 'O pagamento é simulado: nenhum dinheiro é movimentado. O valor fica retido pela plataforma até a devolução do pet. As vagas são conferidas no momento do pagamento.',
+        'no_room' => 'Não há mais vagas para esse período: o pagamento não foi feito. A reserva continua aceita até expirar, ou você pode desistir dela.',
+    ],
+    'confirmed' => [
+        'title' => 'Sua reserva foi confirmada!',
+        'check_in' => 'Check-in',
+        'check_out' => 'Check-out',
+        'until' => 'Até as :time',
+        'code' => 'Código de reserva',
+        'details' => 'Ver detalhes',
+        'continue' => 'Continuar',
+    ],
     'answer' => [
         'help' => 'Ao aceitar, o tutor tem até 24 horas para pagar. As vagas só ficam garantidas com o pagamento.',
         'accept' => 'Aceitar solicitação',

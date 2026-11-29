@@ -24,6 +24,14 @@ class BookingPolicy
         return $booking->isHost($user);
     }
 
+    /**
+     * RF-17: only the pet owner pays.
+     */
+    public function pay(User $user, Booking $booking): bool
+    {
+        return $booking->isPetOwner($user);
+    }
+
     public function withdraw(User $user, Booking $booking): bool
     {
         return $this->view($user, $booking);

@@ -6,6 +6,7 @@ use App\Enums\BookingStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Booking;
 use App\Models\User;
+use Closure;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -41,9 +42,9 @@ class BookingResponseService
     }
 
     /**
-     * @param  \Closure(Booking): void  $action
+     * @param  Closure(Booking): void  $action
      */
-    private function answer(Booking $booking, User $host, \Closure $action): void
+    private function answer(Booking $booking, User $host, Closure $action): void
     {
         DB::transaction(function () use ($booking, $host, $action): void {
             $locked = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();

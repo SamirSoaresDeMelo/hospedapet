@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Booking;
 use App\Services\BookingResponseService;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -36,7 +37,7 @@ class BookingResponseController extends Controller
      * An answer no longer possible, for example after the deadline, takes the host to the booking
      * with the reason.
      */
-    private function attempt(Booking $booking, string $message, \Closure $action): RedirectResponse
+    private function attempt(Booking $booking, string $message, Closure $action): RedirectResponse
     {
         try {
             $action();
