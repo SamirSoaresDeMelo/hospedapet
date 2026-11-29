@@ -51,6 +51,13 @@
                 </h2>
                 <p class="text-sm text-neutral-600">{{ $listing->neighborhood }}, {{ $listing->city }}, {{ $listing->state }}</p>
                 <p class="text-sm text-neutral-600">{{ trans_choice('search.capacity', $listing->capacity) }}</p>
+                {{-- RF-28: one decimal place, or "Novo" without reviews. --}}
+                <p class="text-sm font-medium text-ink-surface">
+                    ★ {{ $listing->reviews_count > 0 ? number_format(round($listing->reviews_avg_rating, 1), 1, ',', '') : __('listings.new') }}
+                    @if ($listing->reviews_count > 0)
+                        <span class="font-normal text-neutral-600">({{ $listing->reviews_count }})</span>
+                    @endif
+                </p>
                 @if ($listing->food)
                     <p class="text-sm text-secondary">{{ __('search.offers_food') }}</p>
                 @endif

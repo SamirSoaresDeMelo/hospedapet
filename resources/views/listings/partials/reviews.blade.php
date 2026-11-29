@@ -40,16 +40,23 @@
                             </p>
                         </div>
                     </div>
+                    @isset($review['rating'])
+                        <p class="text-sm text-honey" aria-label="{{ trans_choice('reviews.stars', $review['rating']) }}">{{ str_repeat('★', $review['rating']) }}{{ str_repeat('☆', 5 - $review['rating']) }}</p>
+                    @endisset
+                    @if (filled($review['body']))
                     <p class="font-sf text-sm text-ink leading-[normal]" :class="expanded || 'line-clamp-3'">{{ $review['body'] }}</p>
                     <button type="button" class="text-sm font-medium text-ink-surface hover:underline leading-[normal]" @click="expanded = ! expanded" x-text="expanded ? @js(__('listings.show_less')) : @js(__('listings.show_more'))">
                         {{ __('listings.show_more') }}
                     </button>
+                    @endif
                 </article>
             @endforeach
 
-            <x-button variant="tertiary" class="justify-self-start">
-                {{ __('listings.show_all_reviews', ['count' => $listing['reviews_count']]) }}
-            </x-button>
+            @if ($listing['reviews_count'] > count($listing['reviews']))
+                <x-button variant="tertiary" class="justify-self-start">
+                    {{ __('listings.show_all_reviews', ['count' => $listing['reviews_count']]) }}
+                </x-button>
+            @endif
         </div>
     @else
         <p class="text-lg text-ink leading-[normal]">{{ __('listings.no_reviews_yet') }}</p>

@@ -10,7 +10,12 @@
             <p class="text-lg">{{ collect([$neighborhood, $city])->filter()->join(', ') }}</p>
         @endif
 
-        {{-- Reputation comes from reviews, which do not exist yet: a profile without them shows "Novo". --}}
-        <p class="text-neutral-600">{{ __('account.reputation') }}: <strong>{{ __('listings.new') }}</strong></p>
+        {{-- RF-28: as a host; a profile without reviews shows "Novo". --}}
+        <p class="text-neutral-600">
+            {{ __('account.reputation') }}: <strong>★ {{ $reputation->label() }}</strong>
+            @if ($reputation->count > 0)
+                · {{ __('listings.reviews_count', ['count' => $reputation->count]) }}
+            @endif
+        </p>
     </x-card>
 </x-page>
