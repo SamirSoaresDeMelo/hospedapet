@@ -4,8 +4,11 @@ namespace App\Services;
 
 use App\Enums\BookingStatus;
 use App\Enums\ListingStatus;
+use App\Enums\PetSize;
+use App\Enums\PetSpecies;
 use App\Models\Listing;
 use App\Models\ListingPhoto;
+use App\Models\ListingRate;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\UploadedFile;
@@ -62,6 +65,54 @@ class ListingService
         });
 
         $listing->refresh();
+    }
+
+    /**
+     * RF-08: replaces the table of daily rates. A combination left out stops being accepted,
+     * and the food offered stops being compatible with it (RF-09).
+     *
+     * @param  array<string, array<string, int|null>>  $rates  cents by species and size; null removes the rate
+     *
+     * @throws ValidationException when no rate is left or a removed one is used by a confirmed stay (RN-23)
+     */
+    public function updateRates(Listing $listing, array $rates): void
+    {
+        $kept = collect($rates)
+            ->flatMap(fn (array $bySize, string $species) => collect($bySize)
+                ->filter(fn (?int $cents): bool => $cents !== null)
+                ->map(fn (int $cents, string $size): array => ['species' => $species, 'size' => $size, 'daily_rate_cents' => $cents])
+                ->values())
+            ->keyBy(fn (array $rate): string => "{$rate['species']}.{$rate['size']}");
+
+        if ($kept->isEmpty()) {
+            throw ValidationException::withMessages(['rates' => __('listings.rate_manager.at_least_one')]);
+        }
+
+        DB::transaction(function () use ($listing, $kept): void {
+            $locked = $this->lock($listing);
+            $removed = $locked->rates()->get()->reject(
+                fn (ListingRate $rate): bool => $kept->has("{$rate->species->value}.{$rate->size->value}"),
+            );
+
+            foreach ($removed as $rate) {
+                if ($this->hasStaysAheadFor($locked, $rate->species, $rate->size)) {
+                    throw ValidationException::withMessages(['rates' => __('listings.rate_manager.used_by_stays', [
+                        'species' => $rate->species->label(),
+                        'size' => $rate->size->label(),
+                    ])]);
+                }
+
+                $rate->delete();
+                $locked->food?->compatibilities()->where(['species' => $rate->species, 'size' => $rate->size])->delete();
+            }
+
+            foreach ($kept as $rate) {
+                $locked->rates()->updateOrCreate(
+                    ['species' => $rate['species'], 'size' => $rate['size']],
+                    ['daily_rate_cents' => $rate['daily_rate_cents']],
+                );
+            }
+        });
     }
 
     /**
@@ -203,6 +254,18 @@ class ListingService
         });
 
         $listing->refresh();
+    }
+
+    /**
+     * RN-23: a confirmed or running stay with a pet of that species and size.
+     */
+    private function hasStaysAheadFor(Listing $listing, PetSpecies $species, PetSize $size): bool
+    {
+        return $listing->bookings()
+            ->whereIn('status', BookingStatus::occupyingSlots())
+            ->where('ends_at', '>', now())
+            ->whereHas('pets', fn ($pets) => $pets->where('species', $species)->where('size', $size))
+            ->exists();
     }
 
     private function lock(Listing $listing): Listing

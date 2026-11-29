@@ -131,6 +131,18 @@ return [
         'reordered' => 'Ordem das fotos atualizada.',
     ],
 
+    'rate_manager' => [
+        'title' => 'Diárias por espécie e porte',
+        'hint' => 'Informe quanto você recebe por pet por diária. Deixe em branco o que você não aceita. O tutor vê o valor com a taxa de serviço de :fee%.',
+        'not_accepted' => 'Não aceito',
+        'owner_sees' => 'O tutor vê',
+        'save' => 'Salvar diárias',
+        'saved' => 'Diárias atualizadas.',
+        'attribute' => 'diária de :species de porte :size',
+        'at_least_one' => 'Informe a diária de pelo menos uma combinação de espécie e porte.',
+        'used_by_stays' => 'Há estadias confirmadas com :species de porte :size: essa diária não pode ser removida.',
+    ],
+
     'status_actions' => [
         'title' => 'Publicação',
         'explain_draft' => 'O anúncio ainda não aparece na busca.',

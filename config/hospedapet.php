@@ -21,6 +21,9 @@ return [
 
     'max_capacity' => 50,
 
+    // RF-08: upper bound of a daily rate typed by the host (R$ 10.000,00).
+    'max_daily_rate_cents' => 1_000_000,
+
     'search_page_size' => 12,
 
     // RNF-04: uploads are images of up to 5 MB.
