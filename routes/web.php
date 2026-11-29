@@ -10,6 +10,7 @@ use App\Http\Controllers\ConfirmReturnController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingPhotoController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PauseListingController;
 use App\Http\Controllers\PetController;
 use App\Http\Controllers\ProfileController;
@@ -132,6 +133,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/pay', 'pay')->name('pay');
         Route::get('/confirmed', 'confirmed')->name('confirmed');
     });
+
+    Route::post('/bookings/{booking}/messages', [MessageController::class, 'store'])->middleware('throttle:30,1')->name('bookings.messages.store');
 
     Route::get('/bookings/{booking}/review', [ReviewController::class, 'edit'])->name('bookings.review.edit');
     Route::put('/bookings/{booking}/review', [ReviewController::class, 'update'])->name('bookings.review.update');

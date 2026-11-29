@@ -34,8 +34,11 @@ class BookingController extends Controller
     {
         Gate::authorize('view', $booking);
 
+        // RF-25: opening the booking reads the messages of the other party.
+        $booking->messages()->where('author_id', '!=', $request->user()->id)->whereNull('read_at')->update(['read_at' => now()]);
+
         return view('bookings.show', [
-            'booking' => $booking->load(['listing.food', 'petOwner', 'host', 'pets', 'petShop', 'review', 'events.actor', 'walletEntries']),
+            'booking' => $booking->load(['listing.food', 'petOwner', 'host', 'pets', 'petShop', 'review', 'messages.author', 'events.actor', 'walletEntries']),
             'role' => $booking->roleOf($request->user()),
         ]);
     }
