@@ -166,6 +166,31 @@
         </x-card>
     @endif
 
+    <x-card id="messages">
+        <h2 class="text-xl font-semibold text-ink-surface">{{ __('messages.title') }}</h2>
+        <p class="text-sm text-neutral-600">{{ __('messages.hint') }}</p>
+
+        @if ($booking->messages->isEmpty())
+            <p class="text-ink">{{ __('messages.none') }}</p>
+        @else
+            <ol class="flex flex-col gap-3">
+                @foreach ($booking->messages as $message)
+                    @php($mine = $message->author_id === $user->id)
+                    <li @class(['flex flex-col gap-1 rounded-lg px-4 py-3 sm:max-w-[80%]', 'self-end bg-primary-light' => $mine, 'self-start bg-neutral-0' => ! $mine])>
+                        <p class="text-xs text-neutral-600">{{ $mine ? __('bookings.you') : $message->author->name }} · {{ $message->created_at->format('d/m/Y H:i') }}</p>
+                        <p class="whitespace-pre-line break-words text-ink">{{ $message->body }}</p>
+                    </li>
+                @endforeach
+            </ol>
+        @endif
+
+        <form method="POST" action="{{ route('bookings.messages.store', $booking) }}" class="flex flex-col gap-3">
+            @csrf
+            <x-field type="textarea" name="body" :label="__('messages.body')" :placeholder="__('messages.placeholder')" maxlength="2000" rows="3" required />
+            <x-button type="submit" variant="secondary" class="self-end px-6">{{ __('messages.send') }}</x-button>
+        </form>
+    </x-card>
+
     @if ($booking->walletEntries->isNotEmpty())
         <x-card>
             <h2 class="text-xl font-semibold text-ink-surface">{{ __('bookings.wallet') }}</h2>

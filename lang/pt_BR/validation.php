@@ -87,6 +87,7 @@ return [
         'food_compatibilities' => 'compatibilidade da ração',
         'food.*' => 'ração',
         'rating' => 'nota',
+        'body' => 'mensagem',
         'comment' => 'comentário',
         'medication.*' => 'remédios',
         'pet_shop.name' => 'nome do petshop',

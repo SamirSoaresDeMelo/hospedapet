@@ -59,6 +59,14 @@ class Booking extends Model
     }
 
     /**
+     * @return HasMany<Message, $this>
+     */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class)->orderBy('created_at')->orderBy('id');
+    }
+
+    /**
      * @return HasOne<Review, $this>
      */
     public function review(): HasOne
