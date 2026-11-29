@@ -12,6 +12,10 @@ return [
     // RN-07: added to every price shown to a pet owner.
     'service_fee_percent' => 5,
 
+    // RN-11 and RN-12: deadlines of the host to answer and of the pet owner to pay, in hours.
+    'response_hours' => 48,
+    'payment_hours' => 24,
+
     // RN-05: longest booking, in nights of up to 24 hours.
     'max_nights' => 30,
 

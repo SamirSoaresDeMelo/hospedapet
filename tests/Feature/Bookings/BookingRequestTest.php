@@ -1,0 +1,242 @@
+<?php
+
+use App\Enums\BookingStatus;
+use App\Enums\PetShopPaymentMethod;
+use App\Enums\PetSize;
+use App\Enums\PetSpecies;
+use App\Models\Booking;
+use App\Models\Listing;
+use App\Models\Pet;
+use App\Models\User;
+
+/**
+ * ERS section 4.3: medium dog at R$ 80,00, small dog at R$ 60,00 and food at R$ 10,00 for the medium one.
+ */
+function ersListing(array $attributes = []): Listing
+{
+    $listing = Listing::factory()->create(['capacity' => 2, ...$attributes]);
+    $listing->rates()->create(['species' => PetSpecies::Dog, 'size' => PetSize::Medium, 'daily_rate_cents' => 8000]);
+    $food = $listing->food()->create(['description' => 'Golden', 'daily_price_cents' => 1000]);
+    $food->compatibilities()->create(['species' => PetSpecies::Dog, 'size' => PetSize::Medium]);
+
+    return $listing;
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function requestPayload(Pet $medium, Pet $small, array $overrides = []): array
+{
+    return array_replace([
+        'starts_at' => '10/12/2026 10:00',
+        'ends_at' => '13/12/2026 10:00',
+        'pets' => [$medium->id, $small->id],
+        'food' => [$medium->id => 'host'],
+        'medication' => [$medium->id => 'Vermífugo, 1 comprimido às 8h', $small->id => ''],
+        'has_pet_shop' => '0',
+    ], $overrides);
+}
+
+beforeEach(function () {
+    $this->travelTo(now()->setDate(2026, 12, 1)->setTime(9, 0));
+    $this->owner = User::factory()->create();
+    $this->medium = Pet::factory()->create(['user_id' => $this->owner->id, 'name' => 'Thor', 'size' => PetSize::Medium]);
+    $this->small = Pet::factory()->create(['user_id' => $this->owner->id, 'name' => 'Mel', 'size' => PetSize::Small]);
+});
+
+it('asks visitors to log in before requesting', function () {
+    $this->get(route('bookings.request.create', ersListing()))->assertRedirect(route('login'));
+});
+
+it('shows the summary of the ERS example before sending (RF-14, RN-06, RN-07)', function () {
+    $listing = ersListing();
+
+    $this->actingAs($this->owner)
+        ->post(route('bookings.request.review', $listing), requestPayload($this->medium, $this->small))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('bookings.request.create', $listing));
+
+    $this->get(route('bookings.request.create', $listing))
+        ->assertOk()
+        ->assertSeeInOrder(['Thor', 'R$&nbsp;240,00', 'Ração de Thor', 'R$&nbsp;30,00', 'Mel', 'R$&nbsp;180,00'], escape: false)
+        ->assertSeeInOrder(['Diárias e ração', 'R$&nbsp;450,00', 'Taxa de serviço (5%)', 'R$&nbsp;22,50', 'Total', 'R$&nbsp;472,50'], escape: false)
+        ->assertSee(__('bookings.request.send'));
+
+    expect(Booking::count())->toBe(0);
+});
+
+it('sends the request with the values copied from the listing (RF-14, RN-24)', function () {
+    $listing = ersListing();
+
+    $response = $this->actingAs($this->owner)
+        ->post(route('bookings.request.store', $listing), requestPayload($this->medium, $this->small));
+
+    $booking = Booking::sole();
+    $response->assertSessionHasNoErrors()->assertRedirect(route('bookings.show', $booking));
+
+    expect($booking->status)->toBe(BookingStatus::Requested)
+        ->and($booking->pet_owner_id)->toBe($this->owner->id)
+        ->and($booking->host_id)->toBe($listing->user_id)
+        ->and($booking->starts_at->format('Y-m-d H:i'))->toBe('2026-12-10 10:00')
+        ->and($booking->nights)->toBe(3)
+        ->and($booking->base_amount_cents)->toBe(45000)
+        ->and($booking->price_cents)->toBe(47250)
+        ->and($booking->service_fee_percent)->toBe(5)
+        ->and($booking->response_due_at->format('Y-m-d H:i'))->toBe('2026-12-03 09:00');
+
+    $thor = $booking->pets->firstWhere('id', $this->medium->id)->pivot;
+    $mel = $booking->pets->firstWhere('id', $this->small->id)->pivot;
+    expect([$thor->species, $thor->size, $thor->daily_rate_cents, $thor->uses_host_food, $thor->food_daily_price_cents, $thor->medication_instructions])
+        ->toBe([PetSpecies::Dog, PetSize::Medium, 8000, true, 1000, 'Vermífugo, 1 comprimido às 8h'])
+        ->and([$mel->daily_rate_cents, $mel->uses_host_food, $mel->food_daily_price_cents, $mel->medication_instructions])
+        ->toBe([6000, false, null, null]);
+
+    // RF-22: the request opens the history.
+    $event = $booking->events()->sole();
+    expect($event->from_status)->toBeNull()
+        ->and($event->to_status)->toBe(BookingStatus::Requested)
+        ->and($event->actor_id)->toBe($this->owner->id);
+
+    // RN-24: a later change in the listing does not affect the booking.
+    $listing->rates()->update(['daily_rate_cents' => 99900]);
+    expect($booking->refresh()->price_cents)->toBe(47250);
+});
+
+it('gives the host until the check in when it comes before 48 hours (RN-11)', function () {
+    $listing = ersListing();
+
+    $this->actingAs($this->owner)->post(route('bookings.request.store', $listing), requestPayload($this->medium, $this->small, [
+        'starts_at' => '02/12/2026 08:00',
+        'ends_at' => '03/12/2026 08:00',
+    ]))->assertSessionHasNoErrors();
+
+    expect(Booking::sole()->response_due_at->format('Y-m-d H:i'))->toBe('2026-12-02 08:00');
+});
+
+it('records the pet shop wished by the pet owner (RN-10)', function () {
+    $listing = ersListing();
+
+    $this->actingAs($this->owner)->post(route('bookings.request.store', $listing), requestPayload($this->medium, $this->small, [
+        'has_pet_shop' => '1',
+        'pet_shop' => [
+            'name' => 'Pet Feliz',
+            'address' => 'Av. Deputado Esteves Rodrigues, 100',
+            'scheduled_at' => '11/12/2026 14:00',
+            'service' => 'Banho e tosa',
+            'payment_method' => 'in_hand',
+        ],
+    ]))->assertSessionHasNoErrors();
+
+    $petShop = Booking::sole()->petShop;
+    expect($petShop->name)->toBe('Pet Feliz')
+        ->and($petShop->scheduled_at->format('Y-m-d H:i'))->toBe('2026-12-11 14:00')
+        ->and($petShop->payment_method)->toBe(PetShopPaymentMethod::InHand);
+});
+
+it('refuses a pet shop outside the stay', function () {
+    $this->actingAs($this->owner)->post(route('bookings.request.store', ersListing()), requestPayload($this->medium, $this->small, [
+        'has_pet_shop' => '1',
+        'pet_shop' => ['name' => 'Pet Feliz', 'address' => 'Av. Brasil, 1', 'scheduled_at' => '20/12/2026 14:00', 'service' => 'Banho', 'payment_method' => 'prepaid'],
+    ]))->assertSessionHasErrors(['pet_shop.scheduled_at' => __('bookings.request.pet_shop_outside_stay')]);
+
+    expect(Booking::count())->toBe(0);
+});
+
+it('refuses a request that breaks a booking rule', function (Closure $arrange, string $message) {
+    $listing = ersListing();
+    [$payload, $field] = $arrange->call($this, $listing);
+
+    $this->actingAs($this->owner)
+        ->post(route('bookings.request.store', $listing), $payload)
+        ->assertSessionHasErrors([$field => $message]);
+
+    expect(Booking::where('pet_owner_id', $this->owner->id)->count())->toBe(0);
+})->with([
+    'pet of a species without rate (RN-04)' => [function () {
+        $cat = Pet::factory()->create(['user_id' => $this->owner->id, 'name' => 'Mia', 'species' => PetSpecies::Cat]);
+
+        return [requestPayload($this->medium, $cat), "pets.{$cat->id}"];
+    }, 'Este anúncio não aceita a espécie e o porte de Mia.'],
+    'compatible pet without a food choice (RN-08)' => [
+        fn () => [requestPayload($this->medium, $this->small, ['food' => []]), "food.{$this->medium->id}"],
+        'Escolha a ração de Thor: a do anfitrião ou a própria.',
+    ],
+    'host food for an incompatible pet (RN-08)' => [
+        fn () => [requestPayload($this->medium, $this->small, ['food' => [$this->medium->id => 'own', $this->small->id => 'host']]), "pets.{$this->small->id}"],
+        'A ração do anfitrião não é compatível com Mel: ele precisa levar a própria ração.',
+    ],
+    'more pets than slots (RN-03)' => [function (Listing $listing) {
+        $listing->update(['capacity' => 1]);
+
+        return [requestPayload($this->medium, $this->small), 'pets'];
+    }, 'Este anúncio hospeda no máximo 1 pet.'],
+    'blocked period (RF-10)' => [function (Listing $listing) {
+        $listing->unavailablePeriods()->create(['starts_at' => '2026-12-12 00:00', 'ends_at' => '2026-12-20 00:00']);
+
+        return [requestPayload($this->medium, $this->small), 'starts_at'];
+    }, 'O anfitrião marcou parte desse período como indisponível.'],
+    'no room for the period (RN-03)' => [function (Listing $listing) {
+        Booking::factory()->for($listing)->status(BookingStatus::Confirmed)->withPets()->create([
+            'starts_at' => '2026-12-11 10:00', 'ends_at' => '2026-12-12 10:00',
+        ]);
+
+        return [requestPayload($this->medium, $this->small), 'starts_at'];
+    }, 'Não há vagas para esses pets em todo o período. Escolha outras datas.'],
+    'longer than 30 nights (RN-05)' => [
+        fn () => [requestPayload($this->medium, $this->small, ['ends_at' => '10/01/2027 10:01']), 'ends_at'],
+        'A reserva pode ter no máximo 30 diárias.',
+    ],
+    'check in in the past (RN-05)' => [
+        fn () => [requestPayload($this->medium, $this->small, ['starts_at' => '30/11/2026 10:00']), 'starts_at'],
+        'A entrada deve ser futura.',
+    ],
+]);
+
+it('refuses pets of another user or archived', function (Closure $makePet) {
+    $listing = ersListing();
+    $pet = $makePet->call($this);
+
+    $this->actingAs($this->owner)
+        ->post(route('bookings.request.store', $listing), requestPayload($this->medium, $pet, ['food' => [$this->medium->id => 'own']]))
+        ->assertSessionHasErrors('pets.1');
+
+    expect(Booking::count())->toBe(0);
+})->with([
+    'of another user' => [fn () => Pet::factory()->create()],
+    'archived' => [fn () => Pet::factory()->create(['user_id' => $this->owner->id, 'archived_at' => now()])],
+]);
+
+it('does not let the host book the own listing (RN-01)', function () {
+    $listing = ersListing(['user_id' => $this->owner->id]);
+
+    $this->actingAs($this->owner)->get(route('bookings.request.create', $listing))->assertForbidden();
+    $this->post(route('bookings.request.store', $listing), requestPayload($this->medium, $this->small))
+        ->assertSessionHasErrors(['listing' => __('bookings.request.own_listing')]);
+    $this->get(route('listings.show', $listing))
+        ->assertSee(__('listings.own_listing'))
+        ->assertDontSee(route('bookings.request.create', $listing));
+
+    expect(Booking::count())->toBe(0);
+});
+
+it('does not take requests for a listing that is not published', function () {
+    $listing = ersListing(['status' => 'paused']);
+
+    $this->actingAs($this->owner)->get(route('bookings.request.create', $listing))->assertNotFound();
+    $this->post(route('bookings.request.store', $listing), requestPayload($this->medium, $this->small))->assertNotFound();
+});
+
+it('links the listing page to the request with the period of the search', function () {
+    $listing = ersListing();
+    $period = ['starts_at' => '10/12/2026 10:00', 'ends_at' => '13/12/2026 10:00'];
+
+    $this->actingAs($this->owner)
+        ->get(route('listings.show', ['listing' => $listing, ...$period]))
+        ->assertSee(route('bookings.request.create', ['listing' => $listing, ...$period]));
+
+    $this->get(route('bookings.request.create', ['listing' => $listing, ...$period]))
+        ->assertOk()
+        ->assertSee('value="10/12/2026 10:00"', escape: false)
+        ->assertSee('Thor')
+        ->assertSee('Mel');
+});

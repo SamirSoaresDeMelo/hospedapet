@@ -50,6 +50,7 @@ return [
     'per_night' => 'noite',
     'book' => 'Reservar',
     'not_charged_yet' => 'Você ainda não será cobrado',
+    'own_listing' => 'Este é o seu anúncio.',
 
     'rating_categories' => [
         'cleanliness' => 'Limpeza',

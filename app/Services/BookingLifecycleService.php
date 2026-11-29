@@ -27,6 +27,14 @@ class BookingLifecycleService
     }
 
     /**
+     * RF-22: the first event of the history, when the pet owner sends the request.
+     */
+    public function open(Booking $booking, User $petOwner): void
+    {
+        $this->record($booking, null, $petOwner, null);
+    }
+
+    /**
      * Records something that happened without changing the status, such as an interruption request.
      */
     public function note(Booking $booking, User $actor, string $reason): void
@@ -34,7 +42,7 @@ class BookingLifecycleService
         $this->record($booking, $booking->status, $actor, $reason);
     }
 
-    private function record(Booking $booking, BookingStatus $from, ?User $actor, ?string $reason): void
+    private function record(Booking $booking, ?BookingStatus $from, ?User $actor, ?string $reason): void
     {
         $booking->events()->create([
             'from_status' => $from,
