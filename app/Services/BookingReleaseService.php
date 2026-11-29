@@ -6,6 +6,7 @@ use App\Enums\BookingStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Booking;
 use App\Models\User;
+use App\Notifications\PaymentReleased;
 use App\Support\Shares;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,7 @@ class BookingReleaseService
         private readonly BookingLifecycleService $lifecycle,
         private readonly SettlementCalculator $calculator,
         private readonly WalletService $wallet,
+        private readonly BookingNotifier $notifier,
     ) {}
 
     /**
@@ -78,6 +80,7 @@ class BookingReleaseService
             $booking->save();
 
             $this->lifecycle->note($booking, $actor, __($presumed ? 'bookings.history_notes.released_presumed' : 'bookings.history_notes.released'));
+            $this->notifier->notify($booking, new PaymentReleased($booking), 'both');
 
             return true;
         });

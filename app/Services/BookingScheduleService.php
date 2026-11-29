@@ -4,6 +4,9 @@ namespace App\Services;
 
 use App\Enums\BookingStatus;
 use App\Models\Booking;
+use App\Notifications\BookingExpired;
+use App\Notifications\StayCompleted;
+use App\Notifications\StayStarted;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +20,7 @@ class BookingScheduleService
     public function __construct(
         private readonly BookingLifecycleService $lifecycle,
         private readonly SettlementCalculator $calculator,
+        private readonly BookingNotifier $notifier,
     ) {}
 
     /**
@@ -30,7 +34,7 @@ class BookingScheduleService
                 ->orWhere('starts_at', '<=', now())),
             fn (Booking $booking): bool => $booking->status === BookingStatus::Requested
                 && ($booking->response_due_at?->lte(now()) || $booking->starts_at->lte(now())),
-            fn (Booking $booking) => $this->lifecycle->transition($booking, BookingStatus::Expired, null, __('bookings.history_notes.response_expired')),
+            fn (Booking $booking) => $this->expire($booking, __('bookings.history_notes.response_expired')),
         );
     }
 
@@ -45,7 +49,7 @@ class BookingScheduleService
                 ->orWhere('starts_at', '<=', now())),
             fn (Booking $booking): bool => $booking->status === BookingStatus::Accepted
                 && ($booking->payment_due_at?->lte(now()) || $booking->starts_at->lte(now())),
-            fn (Booking $booking) => $this->lifecycle->transition($booking, BookingStatus::Expired, null, __('bookings.history_notes.payment_expired')),
+            fn (Booking $booking) => $this->expire($booking, __('bookings.history_notes.payment_expired')),
         );
     }
 
@@ -57,7 +61,10 @@ class BookingScheduleService
         return $this->apply(
             fn (Builder $query) => $query->where('status', BookingStatus::Confirmed)->where('starts_at', '<=', now()),
             fn (Booking $booking): bool => $booking->status === BookingStatus::Confirmed && $booking->starts_at->lte(now()),
-            fn (Booking $booking) => $this->lifecycle->transition($booking, BookingStatus::InProgress, null),
+            function (Booking $booking): void {
+                $this->lifecycle->transition($booking, BookingStatus::InProgress, null);
+                $this->notifier->notify($booking, new StayStarted($booking), 'both');
+            },
         );
     }
 
@@ -83,8 +90,15 @@ class BookingScheduleService
                 $booking->interruption_reason = null;
 
                 $this->lifecycle->transition($booking, BookingStatus::Completed, null);
+                $this->notifier->notify($booking, new StayCompleted($booking), 'both');
             },
         );
+    }
+
+    private function expire(Booking $booking, string $reason): void
+    {
+        $this->lifecycle->transition($booking, BookingStatus::Expired, null, $reason);
+        $this->notifier->notify($booking, new BookingExpired($booking), 'both');
     }
 
     /**

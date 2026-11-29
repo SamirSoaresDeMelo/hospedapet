@@ -6,6 +6,7 @@ use App\Enums\ListingStatus;
 use App\Models\Booking;
 use App\Models\Listing;
 use App\Models\User;
+use App\Notifications\BookingRequested;
 use App\Support\BookingRequestData;
 use App\Support\Quote;
 use App\Support\QuoteLine;
@@ -22,6 +23,7 @@ class BookingRequestService
         private readonly PricingService $pricing,
         private readonly CapacityService $capacity,
         private readonly BookingLifecycleService $lifecycle,
+        private readonly BookingNotifier $notifier,
     ) {}
 
     /**
@@ -117,6 +119,7 @@ class BookingRequestService
             }
 
             $this->lifecycle->open($booking, $petOwner);
+            $this->notifier->notify($booking, new BookingRequested($booking), 'host');
 
             return $booking;
         });

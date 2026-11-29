@@ -7,6 +7,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Exceptions\NotEnoughSlotsException;
 use App\Models\Booking;
 use App\Models\User;
+use App\Notifications\BookingConfirmed;
 use LogicException;
 
 /**
@@ -19,6 +20,7 @@ class BookingPaymentService
         private readonly CapacityService $capacity,
         private readonly BookingLifecycleService $lifecycle,
         private readonly WalletService $wallet,
+        private readonly BookingNotifier $notifier,
     ) {}
 
     /**
@@ -38,6 +40,7 @@ class BookingPaymentService
 
                 $this->lifecycle->transition($locked, BookingStatus::Confirmed, $petOwner);
                 $this->wallet->hold($locked);
+                $this->notifier->notify($locked, new BookingConfirmed($locked), 'both');
             });
         } catch (NotEnoughSlotsException) {
             throw new BusinessRuleException('bookings.payment.no_room');
