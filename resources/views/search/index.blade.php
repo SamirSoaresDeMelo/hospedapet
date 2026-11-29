@@ -46,7 +46,9 @@
         @foreach ($results as $listing)
             {{-- Only city and neighborhood are public (RN-22). --}}
             <li class="flex flex-col gap-1 rounded-xl bg-neutral-50 p-4 shadow-elevation-3">
-                <h2 class="break-words text-lg font-semibold text-ink-surface">{{ $listing->title }}</h2>
+                <h2 class="break-words text-lg font-semibold text-ink-surface">
+                    <a href="{{ route('listings.show', $listing) }}" class="hover:underline">{{ $listing->title }}</a>
+                </h2>
                 <p class="text-sm text-neutral-600">{{ $listing->neighborhood }}, {{ $listing->city }}, {{ $listing->state }}</p>
                 <p class="text-sm text-neutral-600">{{ trans_choice('search.capacity', $listing->capacity) }}</p>
                 @if ($listing->food)

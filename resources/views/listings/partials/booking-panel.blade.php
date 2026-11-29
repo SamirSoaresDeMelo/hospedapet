@@ -1,5 +1,5 @@
 <div class="flex flex-col gap-[22px]">
-    @if ($listing['is_rare_find'])
+    @if ($listing['is_rare_find'] ?? false)
         <div class="flex items-start gap-2 rounded-xl bg-neutral-50 p-6">
             <p class="min-w-0 flex-1 text-lg leading-[normal]">
                 <span class="font-semibold text-ink-surface">{{ __('listings.rare_find_title') }}</span>

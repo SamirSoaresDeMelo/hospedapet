@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SaveListingRequest;
 use App\Models\Listing;
 use App\Services\ListingService;
+use App\Support\ListingPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -20,6 +21,17 @@ class ListingController extends Controller
         return view('listings.index', [
             'listings' => $request->user()->listings()->with('photos')->latest('id')->get(),
         ]);
+    }
+
+    /**
+     * RF-13: the public page. A listing that is not published answers 404 to anyone but the host,
+     * so its existence is not revealed.
+     */
+    public function show(Listing $listing): View
+    {
+        abort_unless(Gate::allows('view', $listing), 404);
+
+        return view('listings.show', ['listing' => ListingPage::from($listing)]);
     }
 
     public function create(): View

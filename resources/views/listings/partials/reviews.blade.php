@@ -14,7 +14,7 @@
 
     @if ($hasReviews)
         <dl class="flex flex-col gap-2 font-sf text-ink">
-            @foreach ($listing['rating_breakdown'] as $category => $score)
+            @foreach ($listing['rating_breakdown'] ?? [] as $category => $score)
                 <div class="flex items-center">
                     <dt class="w-[174px] text-sm leading-[normal]">{{ __("listings.rating_categories.{$category}") }}</dt>
                     <dd class="flex items-center gap-3">
