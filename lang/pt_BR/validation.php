@@ -85,5 +85,12 @@ return [
         'food_description' => 'marca e linha da ração',
         'food_price_cents' => 'valor da ração',
         'food_compatibilities' => 'compatibilidade da ração',
+        'food.*' => 'ração',
+        'medication.*' => 'remédios',
+        'pet_shop.name' => 'nome do petshop',
+        'pet_shop.address' => 'endereço do petshop',
+        'pet_shop.scheduled_at' => 'data e horário do petshop',
+        'pet_shop.service' => 'serviço do petshop',
+        'pet_shop.payment_method' => 'pagamento do petshop',
     ],
 ];

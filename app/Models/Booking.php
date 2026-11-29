@@ -10,11 +10,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * The status is changed only through BookingLifecycleService, which records the history.
  */
-#[Fillable(['listing_id', 'pet_owner_id', 'host_id', 'starts_at', 'ends_at', 'base_amount_cents', 'price_cents', 'service_fee_percent'])]
+#[Fillable(['listing_id', 'pet_owner_id', 'host_id', 'starts_at', 'ends_at', 'base_amount_cents', 'price_cents', 'service_fee_percent', 'nights', 'response_due_at'])]
 class Booking extends Model
 {
     /** @use HasFactory<BookingFactory> */
@@ -51,7 +52,17 @@ class Booking extends Model
      */
     public function pets(): BelongsToMany
     {
-        return $this->belongsToMany(Pet::class, 'booking_pets');
+        return $this->belongsToMany(Pet::class, 'booking_pets')
+            ->using(BookingPet::class)
+            ->withPivot(['id', 'species', 'size', 'daily_rate_cents', 'uses_host_food', 'food_daily_price_cents', 'medication_instructions']);
+    }
+
+    /**
+     * @return HasOne<BookingPetShop, $this>
+     */
+    public function petShop(): HasOne
+    {
+        return $this->hasOne(BookingPetShop::class);
     }
 
     /**
@@ -122,6 +133,14 @@ class Booking extends Model
         return $this->status === BookingStatus::InProgress && $this->ends_at->isFuture();
     }
 
+    /**
+     * RN-22: the pet owner sees the full address only with the stay confirmed or under way.
+     */
+    public function revealsAddress(): bool
+    {
+        return $this->status->occupiesSlots();
+    }
+
     public function hasPendingInterruption(): bool
     {
         return $this->interruption_requested_at !== null && $this->canBeInterrupted();
@@ -135,6 +154,8 @@ class Booking extends Model
             'host_id' => 'integer',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
+            'response_due_at' => 'datetime',
+            'nights' => 'integer',
             'interruption_requested_at' => 'datetime',
             'interrupted_at' => 'datetime',
             'base_amount_cents' => 'integer',

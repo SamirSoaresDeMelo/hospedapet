@@ -34,13 +34,19 @@
         </div>
     </x-card>
 
-    <x-card>
-        <h2 class="text-xl font-semibold text-ink-surface">{{ __('bookings.details') }}</h2>
-        <p class="break-words text-lg font-semibold">{{ $booking->listing->title }}</p>
-        <p>{{ __('bookings.period') }}: {{ $booking->starts_at->format('d/m/Y H:i') }} – {{ $booking->ends_at->format('d/m/Y H:i') }}</p>
-        <p>{{ __('bookings.pets') }}: {{ $booking->pets->pluck('name')->join(', ') }}</p>
+    @include('bookings.partials.request-details')
 
-        @if ($booking->price_cents !== null)
+    <x-card>
+        <h2 class="text-xl font-semibold text-ink-surface">{{ __('bookings.amounts') }}</h2>
+
+        @if ($booking->price_cents === null)
+            <p class="text-neutral-600">{{ __('bookings.without_amounts') }}</p>
+        @else
+            @if ($booking->base_amount_cents !== null)
+                <p>{{ __('bookings.request.base') }}: <x-money :cents="$booking->base_amount_cents" /></p>
+                <p>{{ __('bookings.request.service_fee', ['percent' => $booking->service_fee_percent]) }}: <x-money :cents="$booking->price_cents - $booking->base_amount_cents" /></p>
+            @endif
+
             @if ($booking->refund_cents === null)
                 <p>{{ __('bookings.total') }}: <x-money :cents="$booking->price_cents" class="font-semibold" /></p>
             @else

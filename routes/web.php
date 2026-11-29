@@ -3,6 +3,7 @@
 use App\Http\Controllers\ArchiveListingController;
 use App\Http\Controllers\BookingCancellationController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\BookingRequestController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingPhotoController;
@@ -129,6 +130,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/interruption/accept', 'confirmAccept')->name('interruption.confirm');
         Route::post('/interruption/accept', 'accept')->name('interruption.accept');
         Route::post('/interruption/refuse', 'refuse')->name('interruption.refuse');
+    });
+
+    Route::controller(BookingRequestController::class)->prefix('/listings/{listing}/book')->name('bookings.request.')->whereNumber('listing')->group(function () {
+        Route::get('/', 'create')->name('create');
+        Route::post('/review', 'review')->name('review');
+        Route::post('/', 'store')->name('store');
     });
 
     Route::resource('listings', ListingController::class)->only(['index', 'create', 'store', 'edit', 'update']);

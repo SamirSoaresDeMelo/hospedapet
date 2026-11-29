@@ -33,7 +33,13 @@
         </div>
 
         <div class="flex flex-col items-center gap-4">
-            <x-button class="w-full">{{ __('listings.book') }}</x-button>
+            @if (! array_key_exists('book_url', $listing))
+                <x-button class="w-full">{{ __('listings.book') }}</x-button>
+            @elseif ($listing['book_url'] !== null)
+                <a href="{{ $listing['book_url'] }}" class="inline-flex h-[47px] w-full items-center justify-center rounded-lg bg-primary font-body text-lg font-semibold text-neutral-0 hover:bg-primary/90">{{ __('listings.book') }}</a>
+            @else
+                <p class="text-center text-base text-ink">{{ __('listings.own_listing') }}</p>
+            @endif
             <p class="text-center text-[15px] text-neutral-600 leading-[normal]">{{ __('listings.not_charged_yet') }}</p>
         </div>
     </div>

@@ -27,11 +27,18 @@ class ListingController extends Controller
      * RF-13: the public page. A listing that is not published answers 404 to anyone but the host,
      * so its existence is not revealed.
      */
-    public function show(Listing $listing): View
+    public function show(Request $request, Listing $listing): View
     {
         abort_unless(Gate::allows('view', $listing), 404);
 
-        return view('listings.show', ['listing' => ListingPage::from($listing)]);
+        $page = ListingPage::from($listing);
+
+        // RN-01: the host does not book the own listing. The period chosen in the search goes along.
+        $page['book_url'] = (int) $listing->user_id === $request->user()?->id
+            ? null
+            : route('bookings.request.create', ['listing' => $listing, ...$request->only(['starts_at', 'ends_at'])]);
+
+        return view('listings.show', ['listing' => $page]);
     }
 
     public function create(): View

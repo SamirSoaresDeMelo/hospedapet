@@ -43,16 +43,17 @@ class PricingService
 
         foreach ($choices as $index => $choice) {
             $pet = $choice['pet'];
+            $field = 'pets.'.($pet->getKey() ?? $index);
             $rate = $listing->rates->first(fn (ListingRate $rate): bool => $rate->species === $pet->species && $rate->size === $pet->size);
 
             if ($rate === null) {
-                throw ValidationException::withMessages(["pets.{$index}" => __('bookings.request.pet_not_accepted', ['name' => $pet->name])]);
+                throw ValidationException::withMessages([$field => __('bookings.request.pet_not_accepted', ['name' => $pet->name])]);
             }
 
             $usesHostFood = $choice['uses_host_food'];
 
             if ($usesHostFood && ! $food?->isCompatibleWith($pet->species, $pet->size)) {
-                throw ValidationException::withMessages(["pets.{$index}" => __('bookings.request.food_not_compatible', ['name' => $pet->name])]);
+                throw ValidationException::withMessages([$field => __('bookings.request.food_not_compatible', ['name' => $pet->name])]);
             }
 
             $lines[] = new QuoteLine($pet, $rate->daily_rate_cents, $usesHostFood, $usesHostFood ? $food->daily_price_cents : 0, $nights);
