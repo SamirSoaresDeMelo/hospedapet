@@ -343,7 +343,7 @@ class ListingService
         return $listing->bookings()
             ->whereIn('status', BookingStatus::occupyingSlots())
             ->where('ends_at', '>', now())
-            ->whereHas('pets', fn ($pets) => $pets->where('species', $species)->where('size', $size))
+            ->whereHas('pets', fn ($pets) => $pets->where('pets.species', $species)->where('pets.size', $size))
             ->exists();
     }
 
