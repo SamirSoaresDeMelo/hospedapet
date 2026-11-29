@@ -158,6 +158,22 @@ return [
         'not_accepted' => 'A ração só pode ser compatível com combinações de espécie e porte que têm diária no anúncio.',
     ],
 
+    'unavailability' => [
+        'title' => 'Períodos indisponíveis',
+        'hint' => 'Nesses períodos o anúncio não aparece na busca e não recebe solicitações. Um período não pode coincidir com estadias confirmadas.',
+        'none' => 'Nenhum período indisponível marcado.',
+        'period' => 'De :start até :end',
+        'starts_at' => 'Início',
+        'ends_at' => 'Fim',
+        'add' => 'Marcar indisponível',
+        'remove' => 'Liberar',
+        'remove_label' => 'Liberar o período de :start até :end',
+        'added' => 'Período marcado como indisponível.',
+        'removed' => 'Período liberado.',
+        'overlaps_stays' => 'Há estadias confirmadas nesse período. Escolha outras datas.',
+        'overlaps_block' => 'Esse período coincide com outro já marcado como indisponível.',
+    ],
+
     'status_actions' => [
         'title' => 'Publicação',
         'explain_draft' => 'O anúncio ainda não aparece na busca.',

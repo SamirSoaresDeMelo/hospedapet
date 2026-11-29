@@ -9,7 +9,9 @@ use App\Enums\PetSpecies;
 use App\Models\Listing;
 use App\Models\ListingPhoto;
 use App\Models\ListingRate;
+use App\Models\UnavailablePeriod;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -154,6 +156,36 @@ class ListingService
 
                 return ['species' => $species, 'size' => $size];
             }, $food['compatibilities']));
+        });
+    }
+
+    /**
+     * RF-10: the period leaves the search and accepts no booking. Periods are half open, like
+     * stays: a block that ends at 10:00 does not collide with a stay that starts at 10:00.
+     *
+     * @throws ValidationException when it overlaps a confirmed stay (RN-23) or another block
+     */
+    public function blockPeriod(Listing $listing, CarbonInterface $startsAt, CarbonInterface $endsAt): UnavailablePeriod
+    {
+        return DB::transaction(function () use ($listing, $startsAt, $endsAt): UnavailablePeriod {
+            // Same lock as CapacityService::reserve, so no stay is confirmed in the period meanwhile.
+            $locked = $this->lock($listing);
+
+            $hasStays = $locked->bookings()
+                ->whereIn('status', BookingStatus::occupyingSlots())
+                ->where('starts_at', '<', $endsAt)
+                ->where('ends_at', '>', $startsAt)
+                ->exists();
+
+            if ($hasStays) {
+                throw ValidationException::withMessages(['starts_at' => __('listings.unavailability.overlaps_stays')]);
+            }
+
+            if ($this->capacity->isBlocked($locked, $startsAt, $endsAt)) {
+                throw ValidationException::withMessages(['starts_at' => __('listings.unavailability.overlaps_block')]);
+            }
+
+            return $locked->unavailablePeriods()->create(['starts_at' => $startsAt, 'ends_at' => $endsAt]);
         });
     }
 
