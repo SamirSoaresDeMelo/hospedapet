@@ -12,4 +12,5 @@ return [
     'no_photo' => 'Sem foto',
     'reputation' => 'Reputação',
     'view_public_profile' => 'Ver meu perfil público',
+    'anonymized_name' => 'Conta excluída',
 ];

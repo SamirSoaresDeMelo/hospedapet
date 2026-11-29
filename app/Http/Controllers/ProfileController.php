@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\AccountService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -53,19 +54,18 @@ class ProfileController extends Controller
     }
 
     /**
-     * Delete the user's account.
+     * RF-05: closes the account by anonymizing it.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, AccountService $accounts): RedirectResponse
     {
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);
 
-        $user = $request->user();
+        $accounts->anonymize($request->user());
 
-        Auth::logout();
-
-        $user->delete();
+        // Does not rotate the remember token, which was just cleared.
+        Auth::guard('web')->logoutCurrentDevice();
 
         if ($user->photo_path !== null) {
             Storage::disk('public')->delete($user->photo_path);

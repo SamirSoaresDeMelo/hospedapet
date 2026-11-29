@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 test('profile page is displayed', function () {
@@ -66,7 +67,7 @@ test('user can delete their account', function () {
         ->assertRedirect('/');
 
     $this->assertGuest();
-    $this->assertNull($user->fresh());
+    expect($user->fresh()->anonymized_at)->not->toBeNull();
 });
 
 test('correct password must be provided to delete account', function () {
@@ -123,9 +124,14 @@ test('only images up to 5 MB are accepted as profile photo', function (Closure $
     'larger than 5 MB' => [fn () => UploadedFile::fake()->image('big.jpg')->size(5121)],
 ]);
 
-test('deleting the account removes the photo and the consents', function () {
+test('deleting the account anonymizes the personal data and keeps the consents', function () {
     Storage::fake('public');
-    $user = User::factory()->create();
+    $user = User::factory()->create([
+        'email' => 'carol@example.com',
+        'phone' => '38999990000',
+        'city' => 'Montes Claros',
+        'neighborhood' => 'Centro',
+    ]);
     $user->consents()->create(['document' => 'terms', 'version' => '1.0', 'accepted_at' => now()]);
     $this->actingAs($user)->patch('/profile', [
         'name' => $user->name,
@@ -133,12 +139,45 @@ test('deleting the account removes the photo and the consents', function () {
         'photo' => UploadedFile::fake()->image('me.jpg'),
     ]);
     $path = $user->refresh()->photo_path;
+    DB::table('password_reset_tokens')->insert(['email' => $user->email, 'token' => 'x', 'created_at' => now()]);
 
     $this->delete('/profile', ['password' => 'password'])->assertSessionHasNoErrors();
 
-    expect($user->fresh())->toBeNull();
-    $this->assertDatabaseCount('consents', 0);
+    $closed = User::findOrFail($user->id);
+    expect($closed->name)->toBe(__('account.anonymized_name'))
+        ->and($closed->email)->toBe("anonymized-{$user->id}@example.invalid")
+        ->and($closed->only(['phone', 'city', 'neighborhood', 'photo_path', 'remember_token']))
+        ->each->toBeNull();
+    $this->assertDatabaseCount('consents', 1);
+    $this->assertDatabaseCount('password_reset_tokens', 0);
     Storage::disk('public')->assertMissing($path);
+});
+
+test('an anonymized account cannot sign in and has no public profile', function () {
+    $user = User::factory()->create(['email' => 'carol@example.com']);
+    $this->actingAs($user)->delete('/profile', ['password' => 'password']);
+
+    $this->post('/login', ['email' => 'carol@example.com', 'password' => 'password'])->assertSessionHasErrors('email');
+    $this->assertGuest();
+    $this->get(route('users.show', $user))->assertNotFound();
+});
+
+test('the e-mail of a closed account can be used again', function () {
+    $user = User::factory()->create(['email' => 'carol@example.com']);
+    $this->actingAs($user)->delete('/profile', ['password' => 'password']);
+
+    $this->post('/register', [
+        'name' => 'Carol',
+        'email' => 'carol@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'phone' => '38999990000',
+        'city' => 'Montes Claros',
+        'neighborhood' => 'Centro',
+        'terms' => '1',
+    ])->assertSessionHasNoErrors();
+
+    $this->assertAuthenticated();
 });
 
 test('public profile shows only name, location, photo and reputation', function () {
