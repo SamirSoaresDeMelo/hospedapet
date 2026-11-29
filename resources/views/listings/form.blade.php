@@ -59,6 +59,7 @@
     @if ($listing->exists)
         @include('listings.partials.photo-manager')
         @include('listings.partials.rate-manager')
+        @include('listings.partials.food-manager')
         @include('listings.partials.status-actions')
     @endif
 </x-page>
