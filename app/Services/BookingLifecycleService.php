@@ -37,7 +37,7 @@ class BookingLifecycleService
     /**
      * Records something that happened without changing the status, such as an interruption request.
      */
-    public function note(Booking $booking, User $actor, string $reason): void
+    public function note(Booking $booking, ?User $actor, string $reason): void
     {
         $this->record($booking, $booking->status, $actor, $reason);
     }

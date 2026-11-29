@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BookingStatus;
+use Carbon\CarbonInterface;
 use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -133,6 +134,36 @@ class Booking extends Model
     }
 
     /**
+     * RF-21: the pet owner confirms the return of a stay that ended or was interrupted, once.
+     */
+    public function canConfirmReturn(User $user): bool
+    {
+        return $this->isPetOwner($user) && $this->awaitsRelease();
+    }
+
+    public function awaitsRelease(): bool
+    {
+        return in_array($this->status, [BookingStatus::Completed, BookingStatus::Interrupted], true)
+            && $this->released_at === null
+            && $this->price_cents !== null;
+    }
+
+    /**
+     * RN-18: when the payment is released without the confirmation.
+     */
+    public function automaticReleaseAt(): ?CarbonInterface
+    {
+        $end = $this->status === BookingStatus::Interrupted ? $this->interrupted_at : $this->ends_at;
+
+        return $end?->copy()->addHours(config('hospedapet.release_hours'));
+    }
+
+    public function isReleaseOverdue(): bool
+    {
+        return $this->awaitsRelease() && $this->automaticReleaseAt()?->lte(now());
+    }
+
+    /**
      * RF-16: the pet owner may give up before paying, the host only after accepting.
      */
     public function canBeWithdrawnBy(User $user): bool
@@ -181,6 +212,8 @@ class Booking extends Model
             'ends_at' => 'datetime',
             'response_due_at' => 'datetime',
             'payment_due_at' => 'datetime',
+            'released_at' => 'datetime',
+            'return_presumed' => 'boolean',
             'nights' => 'integer',
             'interruption_requested_at' => 'datetime',
             'interrupted_at' => 'datetime',

@@ -6,6 +6,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingPaymentController;
 use App\Http\Controllers\BookingRequestController;
 use App\Http\Controllers\BookingResponseController;
+use App\Http\Controllers\ConfirmReturnController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingPhotoController;
@@ -127,6 +128,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/pay', 'pay')->name('pay');
         Route::get('/confirmed', 'confirmed')->name('confirmed');
     });
+
+    Route::post('/bookings/{booking}/return', ConfirmReturnController::class)->middleware($noStore)->name('bookings.return');
 
     Route::controller(BookingResponseController::class)->prefix('/bookings/{booking}')->name('bookings.')->middleware($noStore)->group(function () {
         Route::post('/accept', 'accept')->name('accept');

@@ -32,6 +32,14 @@ class BookingPolicy
         return $booking->isPetOwner($user);
     }
 
+    /**
+     * RF-21: only the pet owner confirms the return of the pet.
+     */
+    public function confirmReturn(User $user, Booking $booking): bool
+    {
+        return $booking->isPetOwner($user);
+    }
+
     public function withdraw(User $user, Booking $booking): bool
     {
         return $this->view($user, $booking);
