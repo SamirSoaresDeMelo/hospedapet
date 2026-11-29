@@ -7,8 +7,8 @@ use App\Models\Booking;
 use App\Support\Shares;
 
 /**
- * The simulated wallet ledger (RF-24). Entries are never changed (RNF-06) and those of a booking
- * always add up to zero once it is settled: the held price goes out and the shares come in.
+ * The simulated wallet ledger (RF-24). Entries are never changed (RNF-06). Once a booking is
+ * settled its hold entries add up to zero and its shares add up to the price paid (RN-20).
  */
 class WalletService
 {

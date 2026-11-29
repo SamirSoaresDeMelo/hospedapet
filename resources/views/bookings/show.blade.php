@@ -5,6 +5,7 @@
     $isHost = $booking->isHost($user);
     $canAnswer = $booking->canBeAnsweredBy($user);
     $canPay = $booking->canBePaidBy($user);
+    $canConfirmReturn = $booking->canConfirmReturn($user);
     $canWithdraw = $booking->canBeWithdrawnBy($user);
     $canCancel = $booking->canBeCancelled();
     $pending = $booking->hasPendingInterruption();
@@ -60,6 +61,18 @@
         @endif
     </x-card>
 
+    @if ($booking->released_at)
+        <x-card>
+            <h2 class="text-xl font-semibold text-ink-surface">{{ __('bookings.release.title') }}</h2>
+            <p>{{ __($booking->return_presumed ? 'bookings.release.presumed' : 'bookings.release.confirmed', ['date' => $booking->released_at->format('d/m/Y H:i')]) }}</p>
+        </x-card>
+    @elseif ($booking->awaitsRelease() && $isHost)
+        <x-card>
+            <h2 class="text-xl font-semibold text-ink-surface">{{ __('bookings.release.title') }}</h2>
+            <p>{{ __('bookings.release.waiting', ['date' => $booking->automaticReleaseAt()->format('d/m/Y H:i')]) }}</p>
+        </x-card>
+    @endif
+
     @if ($pending)
         <x-card>
             <h2 class="text-xl font-semibold text-ink-surface">{{ __('bookings.pending_interruption') }}</h2>
@@ -80,9 +93,17 @@
         </x-card>
     @endif
 
-    @if ($canPay || $canAnswer || $canWithdraw || $canCancel || $canInterrupt || $canRequest)
+    @if ($canConfirmReturn || $canPay || $canAnswer || $canWithdraw || $canCancel || $canInterrupt || $canRequest)
         <x-card>
             <h2 class="text-xl font-semibold text-ink-surface">{{ __('bookings.your_actions') }}</h2>
+            @if ($canConfirmReturn)
+                <p class="text-sm text-neutral-600">{{ __('bookings.release.help', ['date' => $booking->automaticReleaseAt()->format('d/m/Y H:i')]) }}</p>
+                <form method="POST" action="{{ route('bookings.return', $booking) }}" onsubmit="return confirm(@js(__('bookings.release.confirm')))">
+                    @csrf
+                    <x-button type="submit" variant="secondary" class="px-8">{{ __('bookings.release.button') }}</x-button>
+                </form>
+            @endif
+
             @if ($canPay)
                 <p class="font-medium text-primary">{{ __('bookings.payment.due', ['date' => $booking->payment_due_at?->min($booking->starts_at)->format('d/m/Y H:i') ?? $booking->starts_at->format('d/m/Y H:i')]) }}</p>
                 <a href="{{ route('bookings.pay.confirm', $booking) }}" class="inline-flex h-[47px] items-center justify-center self-start rounded-lg bg-primary px-8 font-body text-lg font-semibold text-neutral-0 hover:bg-primary/90">{{ __('bookings.payment.pay') }}</a>

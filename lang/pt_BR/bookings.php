@@ -46,6 +46,15 @@ return [
     ],
     'history' => 'Histórico',
     'amounts' => 'Valores',
+    'release' => [
+        'title' => 'Liberação do pagamento',
+        'help' => 'Confirme que o seu pet voltou para casa em segurança. Sem a confirmação, o pagamento é liberado automaticamente em :date.',
+        'button' => 'Confirmar devolução do pet',
+        'confirm' => 'Confirmar que o pet foi devolvido em segurança? O pagamento será liberado ao anfitrião.',
+        'confirmed' => 'O tutor confirmou a devolução e o pagamento foi liberado em :date.',
+        'presumed' => 'O pagamento foi liberado automaticamente em :date, com a devolução presumida.',
+        'waiting' => 'Aguardando o tutor confirmar a devolução. Sem a confirmação, o pagamento é liberado automaticamente em :date.',
+    ],
     'payment' => [
         'title' => 'Pagamento simulado',
         'pay' => 'Pagar a reserva',
@@ -127,6 +136,7 @@ return [
         'refused' => 'Pedido recusado. A estadia segue normalmente.',
         'request_accepted' => 'Solicitação aceita. O tutor tem até 24 horas para pagar.',
         'request_declined' => 'Solicitação recusada.',
+        'returned' => 'Devolução confirmada. O pagamento foi liberado ao anfitrião.',
     ],
 
     'history_notes' => [
@@ -136,6 +146,8 @@ return [
         'refused' => 'Tutor recusou o pedido de interrupção',
         'response_expired' => 'O anfitrião não respondeu no prazo',
         'payment_expired' => 'O pagamento não foi feito no prazo',
+        'released' => 'Tutor confirmou a devolução do pet; pagamento liberado',
+        'released_presumed' => 'Pagamento liberado automaticamente; devolução presumida',
     ],
 
     'invalid_action' => 'Esta ação não é mais possível na situação atual da reserva.',
