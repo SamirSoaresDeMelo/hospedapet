@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\Reputation;
 use Illuminate\View\View;
 
 class PublicProfileController extends Controller
@@ -20,6 +21,7 @@ class PublicProfileController extends Controller
             'city' => $user->city,
             'neighborhood' => $user->neighborhood,
             'photoUrl' => $user->photoUrl(),
+            'reputation' => Reputation::ofHost($user->id),
         ]);
     }
 }

@@ -62,6 +62,8 @@ class ListingSearchService
                     ->whereNotIn('id', $this->capacity->listingsWithoutRoom($startsAt, $endsAt, $petCount));
             })
             ->with(['rates' => $matchingRate, 'food'])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
             ->latest('published_at')
             ->latest('id')
             ->paginate(config('hospedapet.search_page_size'))

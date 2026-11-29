@@ -7,6 +7,7 @@ use App\Models\Listing;
 use App\Models\ListingFoodCompatibility;
 use App\Models\ListingPhoto;
 use App\Models\ListingRate;
+use App\Models\Review;
 
 /**
  * The data of the public listing page (RF-13), in the shape its Blade partials read.
@@ -22,6 +23,8 @@ class ListingPage
     public static function from(Listing $listing): array
     {
         $listing->loadMissing(['host', 'photos', 'rates', 'food.compatibilities']);
+        $reputation = Reputation::ofListing($listing->id);
+        $hostReputation = Reputation::ofHost($listing->user_id);
 
         $rates = $listing->rates
             ->sortBy(fn (ListingRate $rate): string => array_search($rate->species, PetSpecies::cases(), true).$rate->size->value)
@@ -58,15 +61,21 @@ class ListingPage
                 'check_out' => null,
                 'min_date' => now()->toDateString(),
             ],
-            'rating' => null,
-            'reviews_count' => 0,
-            'reviews' => [],
+            'rating' => $reputation->average,
+            'reviews_count' => $reputation->count,
+            // RF-13: newest first.
+            'reviews' => $listing->reviews()->with('petOwner')->latest()->latest('id')->get()->map(fn (Review $review): array => [
+                'author' => $review->petOwner->name,
+                'date' => $review->created_at->toDateString(),
+                'rating' => $review->rating,
+                'body' => $review->comment,
+            ])->all(),
             'host' => [
                 'id' => $listing->host->id,
                 'name' => $listing->host->name,
                 'photo' => $listing->host->photoUrl(),
-                'rating' => null,
-                'reviews_count' => 0,
+                'rating' => $hostReputation->average,
+                'reviews_count' => $hostReputation->count,
                 'months_hosting' => (int) $listing->host->created_at->diffInMonths(now()),
             ],
         ];
