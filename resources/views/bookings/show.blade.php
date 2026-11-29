@@ -3,6 +3,7 @@
 
     $user = auth()->user();
     $isHost = $booking->isHost($user);
+    $canAnswer = $booking->canBeAnsweredBy($user);
     $canWithdraw = $booking->canBeWithdrawnBy($user);
     $canCancel = $booking->canBeCancelled();
     $pending = $booking->hasPendingInterruption();
@@ -78,9 +79,21 @@
         </x-card>
     @endif
 
-    @if ($canWithdraw || $canCancel || $canInterrupt || $canRequest)
+    @if ($canAnswer || $canWithdraw || $canCancel || $canInterrupt || $canRequest)
         <x-card>
             <h2 class="text-xl font-semibold text-ink-surface">{{ __('bookings.your_actions') }}</h2>
+            @if ($canAnswer)
+                <p class="text-sm text-neutral-600">{{ __('bookings.answer.help') }}</p>
+                <form method="POST" action="{{ route('bookings.accept', $booking) }}">
+                    @csrf
+                    <x-button type="submit" class="px-8">{{ __('bookings.answer.accept') }}</x-button>
+                </form>
+                <form method="POST" action="{{ route('bookings.decline', $booking) }}" class="flex flex-col gap-3" onsubmit="return confirm(@js(__('bookings.answer.confirm_decline')))">
+                    @csrf
+                    <x-field name="reason" :label="__('bookings.answer.decline_reason')" maxlength="200" />
+                    <x-button type="submit" variant="tertiary" class="self-start px-6">{{ __('bookings.answer.decline') }}</x-button>
+                </form>
+            @endif
             @if ($canWithdraw)
                 <p class="text-sm text-neutral-600">{{ __('bookings.withdraw_help') }}</p>
                 <form method="POST" action="{{ route('bookings.withdraw', $booking) }}" onsubmit="return confirm(@js(__('bookings.confirm_withdraw')))">

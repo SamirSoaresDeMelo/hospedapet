@@ -4,6 +4,7 @@ use App\Http\Controllers\ArchiveListingController;
 use App\Http\Controllers\BookingCancellationController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingRequestController;
+use App\Http\Controllers\BookingResponseController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingPhotoController;
@@ -119,6 +120,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/bookings', [BookingController::class, 'index'])->middleware($noStore)->name('bookings.index');
     Route::get('/bookings/received', [BookingController::class, 'received'])->middleware($noStore)->name('bookings.received');
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])->whereNumber('booking')->middleware($noStore)->name('bookings.show');
+
+    Route::controller(BookingResponseController::class)->prefix('/bookings/{booking}')->name('bookings.')->middleware($noStore)->group(function () {
+        Route::post('/accept', 'accept')->name('accept');
+        Route::post('/decline', 'decline')->name('decline');
+    });
 
     Route::controller(BookingCancellationController::class)->prefix('/bookings/{booking}')->name('bookings.')->middleware($noStore)->group(function () {
         Route::post('/withdraw', 'withdraw')->name('withdraw');

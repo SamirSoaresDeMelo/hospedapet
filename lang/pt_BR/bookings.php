@@ -46,6 +46,13 @@ return [
     ],
     'history' => 'Histórico',
     'amounts' => 'Valores',
+    'answer' => [
+        'help' => 'Ao aceitar, o tutor tem até 24 horas para pagar. As vagas só ficam garantidas com o pagamento.',
+        'accept' => 'Aceitar solicitação',
+        'decline' => 'Recusar solicitação',
+        'decline_reason' => 'Motivo da recusa (opcional)',
+        'confirm_decline' => 'Recusar esta solicitação? Não é possível desfazer.',
+    ],
     'address' => 'Endereço',
     'address_after_payment' => 'O endereço completo aparece depois do pagamento.',
     'response_due' => 'O anfitrião responde até :date.',
@@ -101,6 +108,8 @@ return [
         'requested' => 'Pedido de interrupção enviado ao tutor.',
         'accepted' => 'Interrupção aceita.',
         'refused' => 'Pedido recusado. A estadia segue normalmente.',
+        'request_accepted' => 'Solicitação aceita. O tutor tem até 24 horas para pagar.',
+        'request_declined' => 'Solicitação recusada.',
     ],
 
     'history_notes' => [
