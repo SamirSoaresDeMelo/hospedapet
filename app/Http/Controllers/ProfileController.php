@@ -67,10 +67,6 @@ class ProfileController extends Controller
         // Does not rotate the remember token, which was just cleared.
         Auth::guard('web')->logoutCurrentDevice();
 
-        if ($user->photo_path !== null) {
-            Storage::disk('public')->delete($user->photo_path);
-        }
-
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
