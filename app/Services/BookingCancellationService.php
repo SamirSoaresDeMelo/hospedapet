@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\BookingStatus;
-use App\Enums\WalletEntryType;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Booking;
 use App\Models\User;
@@ -22,6 +21,7 @@ class BookingCancellationService
     public function __construct(
         private readonly SettlementCalculator $calculator,
         private readonly BookingLifecycleService $lifecycle,
+        private readonly WalletService $wallet,
     ) {}
 
     /**
@@ -59,7 +59,7 @@ class BookingCancellationService
 
             $this->recordShares($locked, $shares);
             $this->lifecycle->transition($locked, BookingStatus::Cancelled, $actor, $reason);
-            $this->settle($locked, $shares);
+            $this->wallet->settle($locked, $shares);
         });
     }
 
@@ -150,26 +150,6 @@ class BookingCancellationService
         $booking->refund_cents = $shares->refund;
         $booking->payout_cents = $shares->payout;
         $booking->fee_cents = $shares->fee;
-    }
-
-    /**
-     * Takes the price out of the held amount and gives each party its share. Entries are never
-     * changed (RNF-06) and those of a booking always add up to what was paid.
-     */
-    private function settle(Booking $booking, Shares $shares): void
-    {
-        $entries = [
-            [null, WalletEntryType::Hold, -$booking->price_cents],
-            [$booking->pet_owner_id, WalletEntryType::Refund, $shares->refund],
-            [$booking->host_id, WalletEntryType::Payout, $shares->payout],
-            [null, WalletEntryType::Fee, $shares->fee],
-        ];
-
-        foreach ($entries as [$userId, $type, $amount]) {
-            if ($amount !== 0) {
-                $booking->walletEntries()->create(['user_id' => $userId, 'type' => $type, 'amount_cents' => $amount]);
-            }
-        }
     }
 
     /**

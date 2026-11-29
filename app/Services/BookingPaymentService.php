@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\BookingStatus;
-use App\Enums\WalletEntryType;
 use App\Exceptions\BusinessRuleException;
 use App\Exceptions\NotEnoughSlotsException;
 use App\Models\Booking;
@@ -19,6 +18,7 @@ class BookingPaymentService
     public function __construct(
         private readonly CapacityService $capacity,
         private readonly BookingLifecycleService $lifecycle,
+        private readonly WalletService $wallet,
     ) {}
 
     /**
@@ -37,11 +37,7 @@ class BookingPaymentService
                 $this->ensurePayable($locked, $petOwner);
 
                 $this->lifecycle->transition($locked, BookingStatus::Confirmed, $petOwner);
-                $locked->walletEntries()->create([
-                    'user_id' => null,
-                    'type' => WalletEntryType::Hold,
-                    'amount_cents' => $locked->price_cents,
-                ]);
+                $this->wallet->hold($locked);
             });
         } catch (NotEnoughSlotsException) {
             throw new BusinessRuleException('bookings.payment.no_room');
