@@ -108,6 +108,19 @@ class Booking extends Model
     }
 
     /**
+     * RF-15 and RN-11: the host answers while the request is open, before its deadline and the
+     * check in. A request past them waits for the scheduled routine to expire it.
+     */
+    public function canBeAnsweredBy(User $user): bool
+    {
+        $deadline = $this->response_due_at ?? $this->starts_at;
+
+        return $this->isHost($user)
+            && $this->status === BookingStatus::Requested
+            && now() < $deadline->min($this->starts_at);
+    }
+
+    /**
      * RF-16: the pet owner may give up before paying, the host only after accepting.
      */
     public function canBeWithdrawnBy(User $user): bool
@@ -155,6 +168,7 @@ class Booking extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'response_due_at' => 'datetime',
+            'payment_due_at' => 'datetime',
             'nights' => 'integer',
             'interruption_requested_at' => 'datetime',
             'interrupted_at' => 'datetime',

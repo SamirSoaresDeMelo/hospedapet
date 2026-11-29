@@ -16,6 +16,14 @@ class BookingPolicy
         return $booking->isPetOwner($user) || $booking->isHost($user);
     }
 
+    /**
+     * RF-15: only the host of the listing answers a request.
+     */
+    public function respond(User $user, Booking $booking): bool
+    {
+        return $booking->isHost($user);
+    }
+
     public function withdraw(User $user, Booking $booking): bool
     {
         return $this->view($user, $booking);
