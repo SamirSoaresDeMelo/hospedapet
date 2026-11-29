@@ -11,6 +11,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingPhotoController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PauseListingController;
 use App\Http\Controllers\PetController;
 use App\Http\Controllers\ProfileController;
@@ -116,6 +117,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::get('/wallet', WalletController::class)->name('wallet');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
 
     Route::resource('pets', PetController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::post('/pets/{pet}/archive', [PetController::class, 'archive'])->name('pets.archive');

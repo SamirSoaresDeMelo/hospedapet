@@ -6,6 +6,8 @@ use App\Enums\BookingStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Booking;
 use App\Models\User;
+use App\Notifications\BookingAccepted;
+use App\Notifications\BookingDeclined;
 use Closure;
 use Illuminate\Support\Facades\DB;
 
@@ -15,7 +17,10 @@ use Illuminate\Support\Facades\DB;
  */
 class BookingResponseService
 {
-    public function __construct(private readonly BookingLifecycleService $lifecycle) {}
+    public function __construct(
+        private readonly BookingLifecycleService $lifecycle,
+        private readonly BookingNotifier $notifier,
+    ) {}
 
     /**
      * Starts the payment deadline: 24 hours, or the check in if it comes first (RN-12).
@@ -28,6 +33,7 @@ class BookingResponseService
             $locked->payment_due_at = now()->toImmutable()->addHours(config('hospedapet.payment_hours'))->min($locked->starts_at);
 
             $this->lifecycle->transition($locked, BookingStatus::Accepted, $host);
+            $this->notifier->notify($locked, new BookingAccepted($locked), 'pet_owner');
         });
     }
 
@@ -38,6 +44,7 @@ class BookingResponseService
     {
         $this->answer($booking, $host, function (Booking $locked) use ($host, $reason): void {
             $this->lifecycle->transition($locked, BookingStatus::Declined, $host, $reason);
+            $this->notifier->notify($locked, new BookingDeclined($locked), 'pet_owner');
         });
     }
 

@@ -21,6 +21,21 @@
                 <img src="{{ asset('images/icons/globe.svg') }}" alt="" class="size-[18px]">
             </button>
 
+            @auth
+                {{-- RF-26: the counter of unread notifications. --}}
+                @php
+                    $unread = auth()->user()->unreadNotifications()->count();
+                @endphp
+                <a href="{{ route('notifications.index') }}" class="relative shrink-0 rounded-full p-1 text-ink hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink" aria-label="{{ $unread > 0 ? trans_choice('notifications.unread', $unread) : __('notifications.title') }}">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16zM10 20a2 2 0 0 0 4 0" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    @if ($unread > 0)
+                        <span class="absolute -right-1 -top-1 flex min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold leading-[18px] text-neutral-0">{{ $unread > 99 ? '99+' : $unread }}</span>
+                    @endif
+                </a>
+            @endauth
+
             <x-dropdown align="right" width="w-64" contentClasses="overflow-hidden py-1 bg-neutral-50">
                 <x-slot name="trigger">
                     <button type="button" class="flex h-10 shrink-0 items-center gap-3 rounded-[30px] border border-neutral-100 bg-neutral-50 py-[3px] pl-3 pr-[5px] hover:shadow-elevation-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink" aria-label="{{ __('layout.open_menu') }}">
@@ -60,6 +75,7 @@
                         <a href="{{ route('bookings.received') }}" class="{{ $item }}">{{ __('layout.received_bookings') }}</a>
 
                         <p class="{{ $group }}">{{ __('layout.account') }}</p>
+                        <a href="{{ route('notifications.index') }}" class="{{ $item }}">{{ __('notifications.title') }}</a>
                         <a href="{{ route('wallet') }}" class="{{ $item }}">{{ __('layout.wallet') }}</a>
                         <a href="{{ route('profile.edit') }}" class="{{ $item }}">{{ __('layout.profile') }}</a>
                         <form method="POST" action="{{ route('logout') }}">

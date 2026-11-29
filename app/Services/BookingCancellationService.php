@@ -6,6 +6,9 @@ use App\Enums\BookingStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Booking;
 use App\Models\User;
+use App\Notifications\BookingCancelled;
+use App\Notifications\BookingInterrupted;
+use App\Notifications\InterruptionRequested;
 use App\Support\Shares;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +25,7 @@ class BookingCancellationService
         private readonly SettlementCalculator $calculator,
         private readonly BookingLifecycleService $lifecycle,
         private readonly WalletService $wallet,
+        private readonly BookingNotifier $notifier,
     ) {}
 
     /**
@@ -33,6 +37,7 @@ class BookingCancellationService
             $this->ensure($locked->canBeWithdrawnBy($actor));
 
             $this->lifecycle->transition($locked, BookingStatus::Cancelled, $actor, $reason);
+            $this->notifier->notify($locked, new BookingCancelled($locked), $locked->isHost($actor) ? 'pet_owner' : 'host');
         });
     }
 
@@ -60,6 +65,7 @@ class BookingCancellationService
             $this->recordShares($locked, $shares);
             $this->lifecycle->transition($locked, BookingStatus::Cancelled, $actor, $reason);
             $this->wallet->settle($locked, $shares);
+            $this->notifier->notify($locked, new BookingCancelled($locked), 'both');
         });
     }
 
@@ -94,6 +100,7 @@ class BookingCancellationService
             $locked->save();
 
             $this->lifecycle->note($locked, $host, __('bookings.history_notes.requested', ['reason' => $reason]));
+            $this->notifier->notify($locked, new InterruptionRequested($locked), 'pet_owner');
         });
     }
 
@@ -143,6 +150,7 @@ class BookingCancellationService
         $booking->interrupted_at = now();
 
         $this->lifecycle->transition($booking, BookingStatus::Interrupted, $actor, $note);
+        $this->notifier->notify($booking, new BookingInterrupted($booking), 'both');
     }
 
     private function recordShares(Booking $booking, Shares $shares): void

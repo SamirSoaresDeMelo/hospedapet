@@ -24,6 +24,14 @@ class Money
     }
 
     /**
+     * RNF-13: "R$ 1.234,56", for texts outside Blade such as notifications.
+     */
+    public static function format(int $cents): string
+    {
+        return 'R$ '.number_format($cents / 100, 2, ',', '.');
+    }
+
+    /**
      * RN-07 and RN-20: price with the service fee, rounded half up, using integers only.
      */
     public static function withServiceFee(int $cents, ?int $feePercent = null): int
