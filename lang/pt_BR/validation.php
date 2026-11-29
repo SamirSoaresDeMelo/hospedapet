@@ -2,15 +2,21 @@
 
 return [
     'accepted' => 'É preciso aceitar :attribute.',
+    'after' => 'O campo :attribute deve ser uma data posterior a :date.',
     'between' => [
         'numeric' => 'O campo :attribute deve estar entre :min e :max.',
     ],
     'boolean' => 'O campo :attribute é inválido.',
     'confirmed' => 'A confirmação de :attribute não confere.',
     'current_password' => 'A senha está incorreta.',
+    'date' => 'O campo :attribute deve ser uma data válida.',
+    'date_format' => 'Informe a :attribute como dd/mm/aaaa hh:mm.',
     'digits_between' => 'O campo :attribute deve ter de :min a :max dígitos.',
     'email' => 'Informe um e-mail válido.',
     'enum' => 'O valor escolhido em :attribute é inválido.',
+    'gte' => [
+        'numeric' => 'O campo :attribute deve ser maior ou igual a :value centavos.',
+    ],
     'image' => 'O campo :attribute deve ser uma imagem.',
     'integer' => 'O campo :attribute deve ser um número inteiro.',
     'lowercase' => 'O campo :attribute deve estar em letras minúsculas.',
@@ -20,6 +26,7 @@ return [
     ],
     'mimes' => 'O campo :attribute deve ser um arquivo do tipo: :values.',
     'min' => [
+        'numeric' => 'O campo :attribute deve ser no mínimo :min.',
         'string' => 'O campo :attribute deve ter no mínimo :min caracteres.',
     ],
     'password' => [
@@ -30,12 +37,20 @@ return [
         'uncompromised' => 'Esta senha apareceu em um vazamento de dados. Escolha outra.',
     ],
     'required' => 'O campo :attribute é obrigatório.',
+    'required_with' => 'Preencha também o campo :attribute.',
     'string' => 'O campo :attribute deve ser um texto.',
     'unique' => 'Este :attribute já está em uso.',
     'uploaded' => 'Não foi possível enviar o arquivo em :attribute. Verifique o tamanho.',
 
     'custom' => [
         'terms' => ['accepted' => 'É preciso aceitar os termos de uso e a política de privacidade.'],
+        'starts_at' => ['after' => 'A entrada deve ser futura.'],
+        'ends_at' => ['after' => 'A saída deve ser posterior à entrada.'],
+        'max_price_cents' => [
+            'gte' => 'A diária máxima deve ser maior ou igual à mínima.',
+            'integer' => 'Informe a diária máxima como um valor, por exemplo 90,00.',
+        ],
+        'min_price_cents' => ['integer' => 'Informe a diária mínima como um valor, por exemplo 40,00.'],
     ],
 
     'attributes' => [
@@ -52,6 +67,11 @@ return [
         'breed' => 'raça',
         'age_years' => 'idade',
         'special_needs' => 'necessidades especiais',
+        'starts_at' => 'entrada',
+        'ends_at' => 'saída',
+        'pets' => 'quantidade de pets',
+        'min_price_cents' => 'diária mínima',
+        'max_price_cents' => 'diária máxima',
         'terms' => 'os termos',
     ],
 ];

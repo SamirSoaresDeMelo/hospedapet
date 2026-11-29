@@ -3,6 +3,7 @@
 use App\Http\Controllers\PetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicProfileController;
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -100,6 +101,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('pets', PetController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::post('/pets/{pet}/archive', [PetController::class, 'archive'])->name('pets.archive');
 });
+
+Route::get('/search', SearchController::class)->name('listings.search');
 
 Route::view('/terms', 'legal.terms')->name('legal.terms');
 Route::view('/privacy', 'legal.privacy')->name('legal.privacy');
