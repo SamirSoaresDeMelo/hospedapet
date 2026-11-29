@@ -1,8 +1,11 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+ * RF-29 and RNF-07: the changes by time run every minute. Each routine is idempotent, and
+ * withoutOverlapping keeps a slow run from starting a second copy.
+ */
+foreach (['bookings:expire-requests', 'bookings:expire-unpaid', 'bookings:start-stays', 'bookings:complete-stays'] as $routine) {
+    Schedule::command($routine)->everyMinute()->withoutOverlapping();
+}
