@@ -15,8 +15,20 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('listings.search')">
+                        {{ __('layout.search') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('bookings.index')" :active="request()->routeIs('bookings.index')">
+                        {{ __('layout.my_requests') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('bookings.received')" :active="request()->routeIs('bookings.received')">
+                        {{ __('layout.received_bookings') }}
+                    </x-nav-link>
                     <x-nav-link :href="route('pets.index')" :active="request()->routeIs('pets.*')">
                         {{ __('layout.my_pets') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('listings.index')" :active="request()->routeIs('listings.index', 'listings.create', 'listings.edit')">
+                        {{ __('layout.my_listings') }}
                     </x-nav-link>
                 </div>
             </div>
@@ -73,8 +85,20 @@
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('listings.search')">
+                {{ __('layout.search') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('bookings.index')" :active="request()->routeIs('bookings.index')">
+                {{ __('layout.my_requests') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('bookings.received')" :active="request()->routeIs('bookings.received')">
+                {{ __('layout.received_bookings') }}
+            </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('pets.index')" :active="request()->routeIs('pets.*')">
                 {{ __('layout.my_pets') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('listings.index')" :active="request()->routeIs('listings.index', 'listings.create', 'listings.edit')">
+                {{ __('layout.my_listings') }}
             </x-responsive-nav-link>
         </div>
 

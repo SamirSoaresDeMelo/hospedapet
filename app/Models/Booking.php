@@ -1,0 +1,147 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\BookingStatus;
+use Database\Factories\BookingFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * The status is changed only through BookingLifecycleService, which records the history.
+ */
+#[Fillable(['listing_id', 'pet_owner_id', 'host_id', 'starts_at', 'ends_at', 'base_amount_cents', 'price_cents', 'service_fee_percent'])]
+class Booking extends Model
+{
+    /** @use HasFactory<BookingFactory> */
+    use HasFactory;
+
+    protected $attributes = ['status' => 'requested'];
+
+    /**
+     * @return BelongsTo<Listing, $this>
+     */
+    public function listing(): BelongsTo
+    {
+        return $this->belongsTo(Listing::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function petOwner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'pet_owner_id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function host(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'host_id');
+    }
+
+    /**
+     * @return BelongsToMany<Pet, $this>
+     */
+    public function pets(): BelongsToMany
+    {
+        return $this->belongsToMany(Pet::class, 'booking_pets');
+    }
+
+    /**
+     * @return HasMany<BookingEvent, $this>
+     */
+    public function events(): HasMany
+    {
+        return $this->hasMany(BookingEvent::class)->orderBy('occurred_at')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<WalletEntry, $this>
+     */
+    public function walletEntries(): HasMany
+    {
+        return $this->hasMany(WalletEntry::class)->orderBy('id');
+    }
+
+    /**
+     * Column that links a booking to the user who plays the role: pet_owner or host.
+     */
+    public static function column(string $role): string
+    {
+        return $role === 'host' ? 'host_id' : 'pet_owner_id';
+    }
+
+    /**
+     * The role of a party in this booking: host or pet_owner.
+     */
+    public function roleOf(User $user): string
+    {
+        return $this->isHost($user) ? 'host' : 'pet_owner';
+    }
+
+    public function isPetOwner(User $user): bool
+    {
+        return $this->pet_owner_id === $user->id;
+    }
+
+    public function isHost(User $user): bool
+    {
+        return $this->host_id === $user->id;
+    }
+
+    /**
+     * RF-16: the pet owner may give up before paying, the host only after accepting.
+     */
+    public function canBeWithdrawnBy(User $user): bool
+    {
+        $allowed = $this->isHost($user) ? [BookingStatus::Accepted] : [BookingStatus::Requested, BookingStatus::Accepted];
+
+        return in_array($this->status, $allowed, true);
+    }
+
+    /**
+     * RN-13: a confirmed booking is cancelled up to the check in.
+     */
+    public function canBeCancelled(): bool
+    {
+        return $this->status === BookingStatus::Confirmed && $this->starts_at->isFuture();
+    }
+
+    /**
+     * RN-14 and RN-15: only a stay under way, before its end.
+     */
+    public function canBeInterrupted(): bool
+    {
+        return $this->status === BookingStatus::InProgress && $this->ends_at->isFuture();
+    }
+
+    public function hasPendingInterruption(): bool
+    {
+        return $this->interruption_requested_at !== null && $this->canBeInterrupted();
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'status' => BookingStatus::class,
+            'pet_owner_id' => 'integer',
+            'host_id' => 'integer',
+            'starts_at' => 'datetime',
+            'ends_at' => 'datetime',
+            'interruption_requested_at' => 'datetime',
+            'interrupted_at' => 'datetime',
+            'base_amount_cents' => 'integer',
+            'price_cents' => 'integer',
+            'refund_cents' => 'integer',
+            'payout_cents' => 'integer',
+            'fee_cents' => 'integer',
+        ];
+    }
+}

@@ -16,7 +16,11 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->in('Feature');
+    ->in('Feature', 'Unit/Booking', 'Unit/Capacity');
+
+// No RefreshDatabase: the data must be committed so that other processes can see it.
+pest()->extend(TestCase::class)
+    ->in('Concurrency');
 
 /*
 |--------------------------------------------------------------------------

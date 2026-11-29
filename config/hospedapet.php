@@ -9,6 +9,23 @@ return [
         'privacy' => '1.0',
     ],
 
+    // RN-07: added to every price shown to a pet owner.
+    'service_fee_percent' => 5,
+
+    // RN-13: notice for a full refund and what the pet owner gets with less than that.
+    'full_refund_hours' => 12,
+    'late_refund_percent' => 50,
+
+    // RN-15: penalty over the part of the stay already used when the host interrupts it.
+    'interruption_penalty_percent' => 15,
+
+    'max_capacity' => 50,
+
+    'search_page_size' => 12,
+
     // RNF-04: uploads are images of up to 5 MB.
     'photo_max_kilobytes' => 5120,
+
+    // RF-07: a listing has 1 to 10 photos; the minimum is checked when it is published.
+    'listing_photos_max' => 10,
 ];

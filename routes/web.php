@@ -1,8 +1,18 @@
 <?php
 
+use App\Http\Controllers\ArchiveListingController;
+use App\Http\Controllers\BookingCancellationController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ListingController;
+use App\Http\Controllers\ListingPhotoController;
+use App\Http\Controllers\PauseListingController;
 use App\Http\Controllers\PetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicProfileController;
+use App\Http\Controllers\PublishListingController;
+use App\Http\Controllers\ReorderListingPhotosController;
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -88,9 +98,7 @@ Route::view('/listings/preview', 'listings.show', [
     ],
 ])->name('listings.preview');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -99,7 +107,36 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('pets', PetController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::post('/pets/{pet}/archive', [PetController::class, 'archive'])->name('pets.archive');
+
+    // Booking pages change with every action: the back button must ask the server again
+    // instead of showing a stored copy that still offers an action already taken.
+    $noStore = 'cache.headers:no_store;private';
+
+    Route::get('/bookings', [BookingController::class, 'index'])->middleware($noStore)->name('bookings.index');
+    Route::get('/bookings/received', [BookingController::class, 'received'])->middleware($noStore)->name('bookings.received');
+    Route::get('/bookings/{booking}', [BookingController::class, 'show'])->whereNumber('booking')->middleware($noStore)->name('bookings.show');
+
+    Route::controller(BookingCancellationController::class)->prefix('/bookings/{booking}')->name('bookings.')->middleware($noStore)->group(function () {
+        Route::post('/withdraw', 'withdraw')->name('withdraw');
+        Route::get('/cancel', 'confirmCancel')->name('cancel.confirm');
+        Route::post('/cancel', 'cancel')->name('cancel');
+        Route::get('/interrupt', 'confirmInterrupt')->name('interrupt.confirm');
+        Route::post('/interrupt', 'interrupt')->name('interrupt');
+        Route::post('/interruption', 'requestInterruption')->name('interruption.request');
+        Route::get('/interruption/accept', 'confirmAccept')->name('interruption.confirm');
+        Route::post('/interruption/accept', 'accept')->name('interruption.accept');
+        Route::post('/interruption/refuse', 'refuse')->name('interruption.refuse');
+    });
+
+    Route::resource('listings', ListingController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+    Route::resource('listings.photos', ListingPhotoController::class)->only(['store', 'destroy'])->scoped();
+    Route::put('/listings/{listing}/photos/order', ReorderListingPhotosController::class)->name('listings.photos.reorder');
+    Route::post('/listings/{listing}/publish', PublishListingController::class)->name('listings.publish');
+    Route::post('/listings/{listing}/pause', PauseListingController::class)->name('listings.pause');
+    Route::post('/listings/{listing}/archive', ArchiveListingController::class)->name('listings.archive');
 });
+
+Route::get('/search', SearchController::class)->name('listings.search');
 
 Route::view('/terms', 'legal.terms')->name('legal.terms');
 Route::view('/privacy', 'legal.privacy')->name('legal.privacy');
