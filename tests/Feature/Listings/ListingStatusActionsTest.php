@@ -44,6 +44,20 @@ it('explains that a photo is needed to publish (RF-07)', function () {
     expect($listing->refresh()->status)->toBe(ListingStatus::Draft);
 });
 
+it('explains that a daily rate is needed to publish (RF-08)', function () {
+    $listing = hostListing($this->host);
+    $listing->rates()->delete();
+
+    $this->actingAs($this->host)->get(route('listings.edit', $listing))
+        ->assertOk()
+        ->assertSee(__('listings.rate_required_to_publish'));
+
+    $this->post(route('listings.publish', $listing))
+        ->assertSessionHasErrors(['status' => __('listings.rate_required_to_publish')]);
+
+    expect($listing->refresh()->status)->toBe(ListingStatus::Draft);
+});
+
 it('pauses a published listing and publishes it again', function () {
     $listing = hostListing($this->host, ListingStatus::Published);
 

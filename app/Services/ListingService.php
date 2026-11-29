@@ -189,12 +189,17 @@ class ListingService
      * kept, so resuming does not move the listing to the top of the search.
      *
      * @throws ValidationException when the change is not allowed or the listing has no photo (RF-07)
+     *                             or no daily rate (RF-08)
      */
     public function publish(Listing $listing): void
     {
         $this->changeStatus($listing, ListingStatus::Published, function (Listing $locked): void {
             if (! $locked->photos()->exists()) {
                 throw ValidationException::withMessages(['status' => __('listings.photo_required_to_publish')]);
+            }
+
+            if (! $locked->rates()->exists()) {
+                throw ValidationException::withMessages(['status' => __('listings.rate_required_to_publish')]);
             }
 
             $locked->published_at ??= now();

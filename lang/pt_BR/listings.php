@@ -169,6 +169,7 @@ return [
     'last_photo_required' => 'Um anúncio publicado ou pausado precisa de pelo menos uma foto.',
     'photo_order_outdated' => 'As fotos mudaram enquanto você as reorganizava. Recarregue a página e tente de novo.',
     'photo_required_to_publish' => 'Adicione pelo menos uma foto para publicar o anúncio.',
+    'rate_required_to_publish' => 'Informe pelo menos uma diária para publicar o anúncio.',
     'archive_blocked_by_stays' => 'O anúncio tem estadias confirmadas ou em andamento. Ele poderá ser arquivado quando elas terminarem; até lá, você pode pausá-lo.',
     'status_change_not_allowed' => 'Essa ação não está disponível para o anúncio no estado atual. Recarregue a página.',
 ];
