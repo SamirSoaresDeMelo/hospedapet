@@ -38,6 +38,14 @@ class SettlementCalculator
     }
 
     /**
+     * RN-19: a stay that reached its end pays the whole base amount to the host.
+     */
+    public function completion(int $base, int $price): Shares
+    {
+        return $this->shares($price, 0, $base);
+    }
+
+    /**
      * RN-14: interruption by the pet owner has no refund.
      */
     public function interruptionByPetOwner(int $base, int $price): Shares

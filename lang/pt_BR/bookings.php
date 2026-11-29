@@ -134,6 +134,8 @@ return [
         'requested' => 'Anfitrião pediu a interrupção: :reason',
         'accepted' => 'Tutor aceitou a interrupção pedida pelo anfitrião',
         'refused' => 'Tutor recusou o pedido de interrupção',
+        'response_expired' => 'O anfitrião não respondeu no prazo',
+        'payment_expired' => 'O pagamento não foi feito no prazo',
     ],
 
     'invalid_action' => 'Esta ação não é mais possível na situação atual da reserva.',
