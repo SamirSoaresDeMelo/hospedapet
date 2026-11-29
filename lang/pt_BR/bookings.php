@@ -124,4 +124,10 @@ return [
         'expired' => 'Expirada',
         'cancelled' => 'Cancelada',
     ],
+
+    'request' => [
+        'too_long' => 'A reserva pode ter no máximo :max diárias.',
+        'pet_not_accepted' => 'Este anúncio não aceita a espécie e o porte de :name.',
+        'food_not_compatible' => 'A ração do anfitrião não é compatível com :name: ele precisa levar a própria ração.',
+    ],
 ];

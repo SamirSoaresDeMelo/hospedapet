@@ -12,6 +12,9 @@ return [
     // RN-07: added to every price shown to a pet owner.
     'service_fee_percent' => 5,
 
+    // RN-05: longest booking, in nights of up to 24 hours.
+    'max_nights' => 30,
+
     // RN-13: notice for a full refund and what the pet owner gets with less than that.
     'full_refund_hours' => 12,
     'late_refund_percent' => 50,
