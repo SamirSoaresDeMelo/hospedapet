@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * States of ERS section 3.1. The transitions between them belong to the booking lifecycle.
+ * States of ERS section 3.1 and the transitions of section 3.2.
  */
 enum BookingStatus: string
 {
@@ -16,6 +16,30 @@ enum BookingStatus: string
     case Declined = 'declined';
     case Expired = 'expired';
     case Cancelled = 'cancelled';
+
+    /**
+     * @return list<self>
+     */
+    public function allowedTransitions(): array
+    {
+        return match ($this) {
+            self::Requested => [self::Accepted, self::Declined, self::Cancelled, self::Expired],
+            self::Accepted => [self::Confirmed, self::Cancelled, self::Expired],
+            self::Confirmed => [self::InProgress, self::Cancelled],
+            self::InProgress => [self::Completed, self::Interrupted],
+            default => [],
+        };
+    }
+
+    public function canTransitionTo(self $target): bool
+    {
+        return in_array($target, $this->allowedTransitions(), true);
+    }
+
+    public function label(): string
+    {
+        return __("bookings.statuses.{$this->value}");
+    }
 
     /**
      * RN-03: only these statuses hold slots. Cancelling or interrupting frees them at once.

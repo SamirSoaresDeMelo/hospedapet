@@ -38,6 +38,7 @@
                     <a href="{{ route('listings.search') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.search') }}</a>
                     @auth
                         <a href="{{ route('dashboard') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.dashboard') }}</a>
+                        <a href="{{ route('bookings.index') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.bookings') }}</a>
                         <a href="{{ route('pets.index') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.my_pets') }}</a>
                         <a href="{{ route('profile.edit') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.profile') }}</a>
                         <form method="POST" action="{{ route('logout') }}">

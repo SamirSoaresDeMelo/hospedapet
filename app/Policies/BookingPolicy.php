@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\Booking;
+use App\Models\User;
+
+/**
+ * Who may act on a booking (RNF-04). Roles come from the booking itself (RN-01); whether the
+ * current state allows the action is decided by BookingCancellationService.
+ */
+class BookingPolicy
+{
+    public function view(User $user, Booking $booking): bool
+    {
+        return $booking->isPetOwner($user) || $booking->isHost($user);
+    }
+
+    public function withdraw(User $user, Booking $booking): bool
+    {
+        return $this->view($user, $booking);
+    }
+
+    public function cancel(User $user, Booking $booking): bool
+    {
+        return $this->view($user, $booking);
+    }
+
+    /**
+     * RF-19, and the answer to a request of the host (RF-20).
+     */
+    public function interrupt(User $user, Booking $booking): bool
+    {
+        return $booking->isPetOwner($user);
+    }
+
+    public function requestInterruption(User $user, Booking $booking): bool
+    {
+        return $booking->isHost($user);
+    }
+}

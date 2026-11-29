@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\BookingCancellationController;
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\PetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicProfileController;
@@ -100,6 +102,25 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('pets', PetController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::post('/pets/{pet}/archive', [PetController::class, 'archive'])->name('pets.archive');
+
+    // Booking pages change with every action: the back button must ask the server again
+    // instead of showing a stored copy that still offers an action already taken.
+    $noStore = 'cache.headers:no_store;private';
+
+    Route::get('/bookings', [BookingController::class, 'index'])->middleware($noStore)->name('bookings.index');
+    Route::get('/bookings/{booking}', [BookingController::class, 'show'])->middleware($noStore)->name('bookings.show');
+
+    Route::controller(BookingCancellationController::class)->prefix('/bookings/{booking}')->name('bookings.')->middleware($noStore)->group(function () {
+        Route::post('/withdraw', 'withdraw')->name('withdraw');
+        Route::get('/cancel', 'confirmCancel')->name('cancel.confirm');
+        Route::post('/cancel', 'cancel')->name('cancel');
+        Route::get('/interrupt', 'confirmInterrupt')->name('interrupt.confirm');
+        Route::post('/interrupt', 'interrupt')->name('interrupt');
+        Route::post('/interruption', 'requestInterruption')->name('interruption.request');
+        Route::get('/interruption/accept', 'confirmAccept')->name('interruption.confirm');
+        Route::post('/interruption/accept', 'accept')->name('interruption.accept');
+        Route::post('/interruption/refuse', 'refuse')->name('interruption.refuse');
+    });
 });
 
 Route::get('/search', SearchController::class)->name('listings.search');

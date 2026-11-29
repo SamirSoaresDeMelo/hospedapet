@@ -13,6 +13,7 @@ return [
     'profile' => 'Perfil',
     'my_pets' => 'Meus pets',
     'search' => 'Buscar hospedagem',
+    'bookings' => 'Reservas',
     'log_out' => 'Sair',
 
     'footer' => [
