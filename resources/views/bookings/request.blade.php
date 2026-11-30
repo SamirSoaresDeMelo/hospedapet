@@ -70,7 +70,7 @@
                                 @enderror
 
                                 @if ($rate)
-                                    <div class="flex flex-col gap-3 pl-8" x-show="chosen" @if (! $isChosen) style="display: none" @endif>
+                                    <div class="flex flex-col gap-3 pl-8" x-show="chosen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @if (! $isChosen) style="display: none" @endif>
                                         @if ($foodFits)
                                             <fieldset class="flex flex-col gap-1">
                                                 <legend class="text-sm font-medium text-ink-surface">{{ __('bookings.request.food') }}</legend>
@@ -112,7 +112,7 @@
                         <span class="font-medium text-ink">{{ __('bookings.pet_shop.wanted') }}</span>
                     </label>
 
-                    <div class="grid gap-4 sm:grid-cols-2" x-show="open" @if (! $hasPetShop) style="display: none" @endif>
+                    <div class="grid gap-4 sm:grid-cols-2" x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @if (! $hasPetShop) style="display: none" @endif>
                         <x-field name="pet_shop[name]" :label="__('bookings.pet_shop.name')" maxlength="100" />
                         <x-field name="pet_shop[service]" :label="__('bookings.pet_shop.service')" :placeholder="__('bookings.pet_shop.service_placeholder')" maxlength="150" />
                         <div class="sm:col-span-2">
@@ -170,10 +170,10 @@
 
                     <p class="text-sm text-neutral-600">{{ __('bookings.request.not_charged') }}</p>
 
-                    <div x-show="! dirty">
+                    <div x-show="! dirty" x-transition.opacity.duration.200ms>
                         <x-button type="submit" form="booking-request" formaction="{{ route('bookings.request.store', $listing) }}" class="w-full">{{ __('bookings.request.send') }}</x-button>
                     </div>
-                    <p x-show="dirty" style="display: none" class="text-sm font-medium text-primary">{{ __('bookings.request.summary_outdated') }}</p>
+                    <p x-show="dirty" x-transition.opacity.duration.200ms style="display: none" class="text-sm font-medium text-primary">{{ __('bookings.request.summary_outdated') }}</p>
                 @endif
             </x-card>
         </aside>

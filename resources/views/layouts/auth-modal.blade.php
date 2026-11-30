@@ -22,12 +22,12 @@
     x-on:open-auth.window="open = true; panel = $event.detail || 'email'"
     x-on:keydown.escape.window="open = false"
 >
-    <x-auth-dialog x-show="open" x-transition.opacity :style="$panel === null ? 'display: none' : null">
-        <x-slot:back x-show="panel !== 'email'" x-on:click="panel = 'email'"></x-slot:back>
+    <x-auth-dialog x-show="open" x-transition.opacity.duration.300ms :style="$panel === null ? 'display: none' : null">
+        <x-slot:back x-show="panel !== 'email'" x-transition.opacity x-on:click="panel = 'email'"></x-slot:back>
         <x-slot:close x-on:click="open = false"></x-slot:close>
 
         {{-- Step 1: the e-mail only. --}}
-        <div x-show="panel === 'email'" @if ($panel !== null && $panel !== 'email') style="display: none" @endif class="flex flex-col gap-6">
+        <div x-show="panel === 'email'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-x-6" x-transition:enter-end="opacity-100 translate-x-0" @if ($panel !== null && $panel !== 'email') style="display: none" @endif class="flex flex-col gap-6">
             <x-auth-heading :title="__('auth.screens.login_title')" logo />
             <form class="flex flex-col gap-4" x-on:submit.prevent="if ($refs.email.checkValidity()) panel = 'password'">
                 <x-field id="auth_email" name="identify_email" type="email" :label="__('auth.screens.email')" :placeholder="__('auth.screens.email_placeholder')" x-model="email" x-ref="email" required autocomplete="username" />
@@ -37,7 +37,7 @@
         </div>
 
         {{-- Step 2: the password. --}}
-        <div x-show="panel === 'password'" @if ($panel !== 'password') style="display: none" @endif class="flex flex-col gap-6">
+        <div x-show="panel === 'password'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-x-6" x-transition:enter-end="opacity-100 translate-x-0" @if ($panel !== 'password') style="display: none" @endif class="flex flex-col gap-6">
             <x-auth-heading :title="__('auth.screens.login_title')" :subtitle="__('auth.screens.login_subtitle')" logo />
             <x-auth-session-status :status="session('status')" />
 
@@ -65,7 +65,7 @@
         </div>
 
         {{-- Sign up (RF-01, RF-04). --}}
-        <div x-show="panel === 'register'" @if ($panel !== 'register') style="display: none" @endif class="flex flex-col gap-6">
+        <div x-show="panel === 'register'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-x-6" x-transition:enter-end="opacity-100 translate-x-0" @if ($panel !== 'register') style="display: none" @endif class="flex flex-col gap-6">
             <x-auth-heading :title="__('auth.screens.register_title')" :subtitle="__('auth.screens.register_subtitle')" />
 
             <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-6">

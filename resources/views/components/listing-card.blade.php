@@ -12,7 +12,7 @@
     $rating = $reviews > 0 ? number_format(round($listing->reviews_avg_rating, 1), 1, ',', '') : __('listings.new');
 @endphp
 
-<a href="{{ route('listings.show', ['listing' => $listing, ...$query]) }}" {{ $attributes->merge(['class' => 'group flex min-w-0 flex-col gap-2 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ink']) }}>
+<a href="{{ route('listings.show', ['listing' => $listing, ...$query]) }}" {{ $attributes->merge(['class' => 'group flex min-w-0 flex-col gap-2 rounded-xl transition-transform duration-300 ease-out hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink']) }}>
     <div class="aspect-[291/285] overflow-hidden rounded-xl bg-neutral-500">
         @if ($cover)
             <img src="{{ $cover->url() }}" alt="" class="size-full object-cover transition duration-300 group-hover:scale-105" loading="lazy">

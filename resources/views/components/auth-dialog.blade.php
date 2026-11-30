@@ -11,7 +11,7 @@
 
 <div {{ $attributes->merge(['class' => 'fixed inset-0 z-50 overflow-y-auto bg-ink/40 px-4 py-10', 'role' => 'dialog', 'aria-modal' => 'true', 'aria-labelledby' => 'auth-title']) }}>
     <div class="flex min-h-full items-start justify-center sm:items-center">
-        <section class="relative flex w-full max-w-[584px] flex-col gap-6 rounded-[30px] bg-neutral-50 px-6 pb-10 pt-5 shadow-elevation-3 sm:px-8">
+        <section class="relative flex w-full max-w-[584px] animate-pop-in flex-col gap-6 rounded-[30px] bg-neutral-50 px-6 pb-10 pt-5 shadow-elevation-3 sm:px-8">
             <div class="flex h-8 items-center justify-between">
                 @if ($backHref)
                     <a href="{{ $backHref }}" class="{{ $icon }}" aria-label="{{ __('auth.screens.back') }}">

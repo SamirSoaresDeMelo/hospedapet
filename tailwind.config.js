@@ -45,6 +45,26 @@ export default {
                     light: '#EFCEA5',
                 },
             },
+            // Everything appears with movement instead of popping up.
+            keyframes: {
+                'fade-in': {
+                    from: { opacity: '0' },
+                    to: { opacity: '1' },
+                },
+                'fade-in-up': {
+                    from: { opacity: '0', transform: 'translateY(8px)' },
+                    to: { opacity: '1', transform: 'translateY(0)' },
+                },
+                'pop-in': {
+                    from: { opacity: '0', transform: 'translateY(12px) scale(0.96)' },
+                    to: { opacity: '1', transform: 'translateY(0) scale(1)' },
+                },
+            },
+            animation: {
+                'fade-in': 'fade-in 300ms ease-out both',
+                'fade-in-up': 'fade-in-up 300ms ease-out both',
+                'pop-in': 'pop-in 300ms cubic-bezier(0.16, 1, 0.3, 1) both',
+            },
             boxShadow: {
                 'elevation-3': '0px 6px 16px 0px rgba(0, 0, 0, 0.12)',
             },
