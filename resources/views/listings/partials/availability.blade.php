@@ -1,19 +1,5 @@
-<section
-    class="flex flex-col gap-8 lg:w-[670px]"
-    x-data="dateRangePicker(@js([
-        'month' => $listing['calendar']['month'],
-        'checkIn' => $listing['calendar']['check_in'],
-        'checkOut' => $listing['calendar']['check_out'],
-        'minDate' => $listing['calendar']['min_date'],
-        'labels' => [
-            'nightsOne' => trans_choice('listings.nights_in', 1, ['count' => ':count', 'city' => $listing['city']]),
-            'nightsMany' => trans_choice('listings.nights_in', 2, ['count' => ':count', 'city' => $listing['city']]),
-            'selectCheckIn' => __('listings.select_check_in'),
-            'selectCheckOut' => __('listings.select_check_out'),
-            'addDatesHint' => __('listings.add_dates_hint'),
-        ],
-    ]))"
->
+{{-- Uses the dateRangePicker scope of listings/show, shared with the booking panel. --}}
+<section class="flex flex-col gap-8 lg:w-[670px]">
     <div class="flex flex-col">
         <h2 class="text-2xl font-medium text-ink-surface leading-[normal]" x-text="title"></h2>
         <p class="text-base text-ink leading-[normal]" x-text="subtitle"></p>

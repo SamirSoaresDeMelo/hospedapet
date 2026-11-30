@@ -226,19 +226,57 @@ it('does not take requests for a listing that is not published', function () {
     $this->post(route('bookings.request.store', $listing), requestPayload($this->medium, $this->small))->assertNotFound();
 });
 
-it('links the listing page to the request with the period of the search', function () {
+it('opens the listing calendar on the period of the search and sends it to the request', function () {
     $listing = ersListing();
-    $period = ['starts_at' => '10/12/2026 10:00', 'ends_at' => '13/12/2026 10:00'];
+
+    // The search sends moments; the calendar marks their days and adds them to the book link.
+    $this->actingAs($this->owner)
+        ->get(route('listings.show', ['listing' => $listing, 'starts_at' => '2026-12-10T12:00', 'ends_at' => '2026-12-13T12:00']))
+        ->assertOk()
+        ->assertSee('2026-12-10', escape: false)
+        ->assertSee('2026-12-13', escape: false)
+        ->assertSee('href="'.route('bookings.request.create', $listing).'"', escape: false)
+        ->assertSee('new URLSearchParams({ starts_at: moment(checkIn), ends_at: moment(checkOut) })', escape: false);
+});
+
+it('fills the period of the request with the days chosen on the listing', function () {
+    $listing = ersListing();
 
     $this->actingAs($this->owner)
-        ->get(route('listings.show', ['listing' => $listing, ...$period]))
-        ->assertSee(route('bookings.request.create', ['listing' => $listing, ...$period]));
-
-    $this->get(route('bookings.request.create', ['listing' => $listing, ...$period]))
+        ->get(route('bookings.request.create', ['listing' => $listing, 'starts_at' => '2026-12-10T12:00', 'ends_at' => '2026-12-13T12:00']))
         ->assertOk()
-        ->assertSee('value="10/12/2026 10:00"', escape: false)
+        ->assertSee('<input type="hidden" name="starts_at" value="2026-12-10T12:00"', escape: false)
+        ->assertSee('<input type="hidden" name="ends_at" value="2026-12-13T12:00"', escape: false)
+        ->assertSee('10/12/2026 → 13/12/2026')
+        // The pet shop day and payment use the calendar and dropdown fields, which send these inputs.
+        ->assertSee('<input type="hidden" name="pet_shop[scheduled_at]"', escape: false)
+        ->assertSee('<input type="hidden" name="pet_shop[payment_method]"', escape: false)
         ->assertSee('Thor')
         ->assertSee('Mel');
+});
+
+it('accepts the period sent by the calendar fields', function () {
+    $listing = ersListing();
+
+    $this->actingAs($this->owner)
+        ->post(route('bookings.request.store', $listing), requestPayload($this->medium, $this->small, [
+            'starts_at' => '2026-12-10T14:00',
+            'ends_at' => '2026-12-13T11:00',
+        ]))
+        ->assertSessionHasNoErrors();
+
+    expect(Booking::sole()->starts_at->format('Y-m-d H:i'))->toBe('2026-12-10 14:00')
+        ->and(Booking::sole()->nights)->toBe(3);
+});
+
+it('shows the price of a night, which the calendar turns into the total of the chosen nights', function () {
+    $listing = ersListing();
+
+    // Cheapest rate: small dog at R$ 60,00, R$ 63,00 with the fee.
+    $this->get(route('listings.show', $listing))
+        ->assertSeeInOrder([__('listings.from_price'), 'R$&nbsp;63,00', __('listings.per_night')], escape: false)
+        ->assertSee('nightly: 6300', escape: false)
+        ->assertSee('money(nightly * nights)', escape: false);
 });
 
 it('shows both parties what was requested', function () {

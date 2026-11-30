@@ -6,6 +6,7 @@ use App\Http\Requests\SaveListingRequest;
 use App\Models\Listing;
 use App\Services\ListingService;
 use App\Support\ListingPage;
+use App\Support\LocalDateTime;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -33,10 +34,16 @@ class ListingController extends Controller
 
         $page = ListingPage::from($listing);
 
-        // RN-01: the host does not book the own listing. The period chosen in the search goes along.
-        $page['book_url'] = (int) $listing->user_id === $request->user()?->id
-            ? null
-            : route('bookings.request.create', ['listing' => $listing, ...$request->only(['starts_at', 'ends_at'])]);
+        // RN-01: the host does not book the own listing.
+        $page['book_url'] = (int) $listing->user_id === $request->user()?->id ? null : route('bookings.request.create', $listing);
+
+        // The days chosen in the search open marked in the calendar, which sends them to the request.
+        $checkIn = LocalDateTime::day($request->query('starts_at'));
+        $checkOut = LocalDateTime::day($request->query('ends_at'));
+
+        if ($checkIn !== null && $checkOut !== null && $checkIn < $checkOut && $checkIn >= now()->toDateString()) {
+            $page['calendar'] = [...$page['calendar'], 'month' => substr($checkIn, 0, 7), 'check_in' => $checkIn, 'check_out' => $checkOut];
+        }
 
         return view('listings.show', ['listing' => $page]);
     }

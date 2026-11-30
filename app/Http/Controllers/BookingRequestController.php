@@ -31,9 +31,9 @@ class BookingRequestController extends Controller
             'page' => ListingPage::from($listing),
             'pets' => $request->user()->pets()->active()->orderBy('name')->get(),
             'summary' => session('booking_summary'),
-            // Dates chosen in the search come in the query string (Y-m-d\TH:i).
-            'startsAt' => LocalDateTime::toTyped($request->query('starts_at')),
-            'endsAt' => LocalDateTime::toTyped($request->query('ends_at')),
+            // The days chosen on the listing page or in the search come in the query string.
+            'startsAt' => is_string($request->query('starts_at')) ? LocalDateTime::fromTyped($request->query('starts_at')) : null,
+            'endsAt' => is_string($request->query('ends_at')) ? LocalDateTime::fromTyped($request->query('ends_at')) : null,
         ]);
     }
 

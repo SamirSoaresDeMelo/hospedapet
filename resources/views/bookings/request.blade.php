@@ -24,10 +24,7 @@
             <x-card>
                 <h2 class="text-lg font-semibold text-ink-surface">{{ __('bookings.request.period') }}</h2>
                 <p class="text-sm text-neutral-600">{{ __('bookings.request.period_hint', ['max' => config('hospedapet.max_nights')]) }}</p>
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <x-date-time-field name="starts_at" :label="__('bookings.request.starts_at')" :value="$startsAt" />
-                    <x-date-time-field name="ends_at" :label="__('bookings.request.ends_at')" :value="$endsAt" />
-                </div>
+                <x-date-range-field start="starts_at" end="ends_at" :label="__('bookings.request.dates')" :start-value="$startsAt" :end-value="$endsAt" />
             </x-card>
 
             <x-card>
@@ -118,8 +115,10 @@
                         <div class="sm:col-span-2">
                             <x-field name="pet_shop[address]" :label="__('bookings.pet_shop.address')" maxlength="200" />
                         </div>
-                        <x-date-time-field name="pet_shop[scheduled_at]" :label="__('bookings.pet_shop.scheduled_at')" />
-                        <x-field
+                        <div class="sm:col-span-2">
+                            <x-date-picker-field name="pet_shop[scheduled_at]" :label="__('bookings.pet_shop.scheduled_day')" :time-label="__('bookings.pet_shop.scheduled_time')" />
+                        </div>
+                        <x-select-field
                             name="pet_shop[payment_method]"
                             :label="__('bookings.pet_shop.payment_method')"
                             :options="collect(PetShopPaymentMethod::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()])->all()"
