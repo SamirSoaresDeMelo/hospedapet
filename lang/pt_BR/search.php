@@ -2,16 +2,7 @@
 
 return [
     'title' => 'Encontre hospedagem para seu pet',
-    'city' => 'Cidade',
     'neighborhood' => 'Bairro',
-    'starts_at' => 'Entrada',
-    'ends_at' => 'Saída',
-    'species' => 'Espécie',
-    'size' => 'Porte',
-    'pets' => 'Quantidade de pets',
-    'min_price' => 'Diária mín. (R$)',
-    'max_price' => 'Diária máx. (R$)',
-    'host_food' => 'Somente com ração do anfitrião compatível',
     'any' => 'Qualquer',
     'clear' => 'Limpar filtros',
     'submit' => 'Buscar',
@@ -21,7 +12,40 @@ return [
     'open_calendar' => 'Abrir o calendário do campo :field',
     'capacity' => '{1} 1 vaga para pets|[2,*] :count vagas para pets',
     'offers_food' => 'Oferece ração',
-    'fix_filters' => 'Confira os filtros destacados abaixo.',
+
+    'empty_title' => 'Nenhuma hospedagem com esses filtros',
+    'empty_hint' => 'Tente outras datas, outra cidade ou remova alguns filtros.',
+
+    'filters' => [
+        'all' => 'Filtros',
+        'active' => 'Filtros ativos',
+        'none_active' => 'Nenhum filtro ativo. Use os botões ao lado para refinar a busca.',
+        'remove' => 'Remover o filtro :filter',
+        'price' => 'Preço',
+        'price_hint' => 'Diária por pet, incluindo a taxa de serviço',
+        'price_value' => ':min a :max',
+        'no_limit' => 'sem limite',
+        'minimum' => 'Mínimo',
+        'maximum' => 'Máximo',
+        'reset' => 'Limpar',
+        'species' => 'Tipo de pet',
+        'size' => 'Porte',
+        'size_value' => 'Porte :size',
+        'pets' => 'Quantidade de pets',
+        'pets_label' => 'Pets ao mesmo tempo',
+        'pets_value' => '{1} 1 pet|[2,*] :count pets',
+        'less' => 'Menos um pet',
+        'more' => 'Mais um pet',
+        'food' => 'Com ração do anfitrião',
+    ],
+
+    'sort' => [
+        'label' => 'Ordenar por',
+        'relevance' => 'Mais relevante',
+        'price_asc' => 'Menor preço',
+        'price_desc' => 'Maior preço',
+        'rating' => 'Melhor avaliados',
+    ],
 
     'species_plural' => [
         'dog' => 'Cães',

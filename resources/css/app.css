@@ -1,3 +1,26 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* The two thumbs of the price filter share one track; only the thumbs take the pointer. */
+@layer components {
+    .price-thumb {
+        @apply pointer-events-none appearance-none bg-transparent;
+    }
+
+    .price-thumb::-webkit-slider-runnable-track {
+        @apply bg-transparent;
+    }
+
+    .price-thumb::-webkit-slider-thumb {
+        @apply pointer-events-auto size-6 cursor-grab appearance-none rounded-full bg-neutral-50 shadow-[0_2px_6px_rgba(0,0,0,0.25)] transition-transform duration-150 active:scale-110 active:cursor-grabbing;
+    }
+
+    .price-thumb::-moz-range-thumb {
+        @apply pointer-events-auto size-6 cursor-grab rounded-full border-0 bg-neutral-50 shadow-[0_2px_6px_rgba(0,0,0,0.25)] transition-transform duration-150 active:scale-110;
+    }
+
+    .price-thumb::-moz-range-track {
+        @apply bg-transparent;
+    }
+}

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\PetSize;
 use App\Enums\PetSpecies;
+use App\Services\ListingSearchService;
 use App\Support\LocalDateTime;
 use App\Support\Money;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -33,6 +34,7 @@ class SearchListingsRequest extends FormRequest
             'min_price_cents' => ['nullable', 'integer', 'min:0'],
             'max_price_cents' => ['nullable', 'integer', 'min:0', ...($this->filled('min_price_cents') ? ['gte:min_price_cents'] : [])],
             'host_food' => ['nullable', 'boolean'],
+            'sort' => ['nullable', Rule::in(ListingSearchService::SORTS)],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }
