@@ -15,9 +15,13 @@ use App\Models\User;
 function ersListing(array $attributes = []): Listing
 {
     $listing = Listing::factory()->create(['capacity' => 2, ...$attributes]);
-    $listing->rates()->create(['species' => PetSpecies::Dog, 'size' => PetSize::Medium, 'daily_rate_cents' => 8000]);
-    $food = $listing->food()->create(['description' => 'Golden', 'daily_price_cents' => 1000]);
-    $food->compatibilities()->create(['species' => PetSpecies::Dog, 'size' => PetSize::Medium]);
+    $listing->rates()->create([
+        'species' => PetSpecies::Dog,
+        'size' => PetSize::Medium,
+        'daily_rate_cents' => 8000,
+        'food_description' => 'Golden',
+        'food_daily_price_cents' => 1000,
+    ]);
 
     return $listing;
 }
@@ -86,10 +90,10 @@ it('sends the request with the values copied from the listing (RF-14, RN-24)', f
 
     $thor = $booking->pets->firstWhere('id', $this->medium->id)->pivot;
     $mel = $booking->pets->firstWhere('id', $this->small->id)->pivot;
-    expect([$thor->species, $thor->size, $thor->daily_rate_cents, $thor->uses_host_food, $thor->food_daily_price_cents, $thor->medication_instructions])
-        ->toBe([PetSpecies::Dog, PetSize::Medium, 8000, true, 1000, 'Vermífugo, 1 comprimido às 8h'])
-        ->and([$mel->daily_rate_cents, $mel->uses_host_food, $mel->food_daily_price_cents, $mel->medication_instructions])
-        ->toBe([6000, false, null, null]);
+    expect([$thor->species, $thor->size, $thor->daily_rate_cents, $thor->uses_host_food, $thor->food_description, $thor->food_daily_price_cents, $thor->medication_instructions])
+        ->toBe([PetSpecies::Dog, PetSize::Medium, 8000, true, 'Golden', 1000, 'Vermífugo, 1 comprimido às 8h'])
+        ->and([$mel->daily_rate_cents, $mel->uses_host_food, $mel->food_description, $mel->food_daily_price_cents, $mel->medication_instructions])
+        ->toBe([6000, false, null, null, null]);
 
     // RF-22: the request opens the history.
     $event = $booking->events()->sole();
@@ -163,7 +167,7 @@ it('refuses a request that breaks a booking rule', function (Closure $arrange, s
     ],
     'host food for an incompatible pet (RN-08)' => [
         fn () => [requestPayload($this->medium, $this->small, ['food' => [$this->medium->id => 'own', $this->small->id => 'host']]), "pets.{$this->small->id}"],
-        'A ração do anfitrião não é compatível com Mel: ele precisa levar a própria ração.',
+        'O anfitrião não oferece ração para Mel: ele precisa levar a própria ração.',
     ],
     'more pets than slots (RN-03)' => [function (Listing $listing) {
         $listing->update(['capacity' => 1]);

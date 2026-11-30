@@ -3,7 +3,6 @@
     use App\Support\Money;
 
     $rates = $listing->rates->filter->isPriced()->keyBy(fn ($rate) => "{$rate->species->value}.{$rate->size->value}");
-    $food = $listing->food;
     $chosen = array_map('intval', (array) old('pets', []));
     $hasPetShop = (bool) old('has_pet_shop', false);
 @endphp
@@ -42,7 +41,7 @@
                         @foreach ($pets as $pet)
                             @php
                                 $rate = $rates->get("{$pet->species->value}.{$pet->size->value}");
-                                $foodFits = $food?->isCompatibleWith($pet->species, $pet->size) ?? false;
+                                $foodFits = $rate?->offersFood() ?? false;
                                 $isChosen = in_array($pet->id, $chosen, true);
                             @endphp
 
@@ -73,7 +72,7 @@
                                                 <legend class="text-sm font-medium text-ink-surface">{{ __('bookings.request.food') }}</legend>
                                                 <label class="flex items-center gap-2">
                                                     <input type="radio" name="food[{{ $pet->id }}]" value="host" @checked(old("food.{$pet->id}") === 'host') class="text-primary focus:ring-primary">
-                                                    <span>{{ __('bookings.request.host_food', ['description' => $food->description]) }} (+<x-money :cents="Money::withServiceFee($food->daily_price_cents)" /> {{ __('bookings.request.per_day') }})</span>
+                                                    <span>{{ __('bookings.request.host_food', ['description' => $rate->food_description]) }} (+<x-money :cents="Money::withServiceFee($rate->food_daily_price_cents)" /> {{ __('bookings.request.per_day') }})</span>
                                                 </label>
                                                 <label class="flex items-center gap-2">
                                                     <input type="radio" name="food[{{ $pet->id }}]" value="own" @checked(old("food.{$pet->id}") === 'own') class="text-primary focus:ring-primary">

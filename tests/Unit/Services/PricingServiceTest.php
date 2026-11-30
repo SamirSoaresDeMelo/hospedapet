@@ -3,8 +3,6 @@
 use App\Enums\PetSize;
 use App\Enums\PetSpecies;
 use App\Models\Listing;
-use App\Models\ListingFood;
-use App\Models\ListingFoodCompatibility;
 use App\Models\ListingRate;
 use App\Models\Pet;
 use App\Services\PricingService;
@@ -21,13 +19,9 @@ function pricingListing(): Listing
 {
     $listing = new Listing;
     $listing->setRelation('rates', collect([
-        new ListingRate(['species' => PetSpecies::Dog, 'size' => PetSize::Medium, 'daily_rate_cents' => 8000]),
+        new ListingRate(['species' => PetSpecies::Dog, 'size' => PetSize::Medium, 'daily_rate_cents' => 8000, 'food_description' => 'Golden', 'food_daily_price_cents' => 1000]),
         new ListingRate(['species' => PetSpecies::Dog, 'size' => PetSize::Small, 'daily_rate_cents' => 6000]),
     ]));
-
-    $food = new ListingFood(['description' => 'Golden', 'daily_price_cents' => 1000]);
-    $food->setRelation('compatibilities', collect([new ListingFoodCompatibility(['species' => PetSpecies::Dog, 'size' => PetSize::Medium])]));
-    $listing->setRelation('food', $food);
 
     return $listing;
 }
@@ -56,7 +50,9 @@ it('prices the example of the ERS: V = R$ 450,00 and P = R$ 472,50 (RN-06, RN-07
         ->and($quote->feePercent)->toBe(5)
         ->and($quote->lines[0]->dailyRateCents)->toBe(8000)
         ->and($quote->lines[0]->foodDailyCents)->toBe(1000)
-        ->and($quote->lines[1]->foodDailyCents)->toBe(0);
+        ->and($quote->lines[1]->foodDailyCents)->toBe(0)
+        ->and($quote->lines[0]->foodDescription)->toBe('Golden')
+        ->and($quote->lines[1]->foodDescription)->toBeNull();
 });
 
 it('counts a night for each started 24 hours, at least one (RN-05)', function (int $minutes, int $nights) {
@@ -96,4 +92,4 @@ it('refuses the host food for an incompatible pet (RN-08)', function () {
     (new PricingService)->quote(pricingListing(), $this->startsAt, $this->startsAt->addDay(), [
         ['pet' => pricingPet(PetSize::Small), 'uses_host_food' => true],
     ]);
-})->throws(ValidationException::class, 'A ração do anfitrião não é compatível com Thor: ele precisa levar a própria ração.');
+})->throws(ValidationException::class, 'O anfitrião não oferece ração para Thor: ele precisa levar a própria ração.');

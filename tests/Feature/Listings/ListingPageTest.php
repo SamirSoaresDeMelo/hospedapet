@@ -14,8 +14,7 @@ it('shows the public data of a published listing to visitors (RF-13)', function 
         'city' => 'Montes Claros',
     ]);
     $listing->rates()->create(['species' => PetSpecies::Cat, 'size' => PetSize::Small, 'daily_rate_cents' => 5000]);
-    $food = $listing->food()->create(['description' => 'Golden Fórmula Adultos', 'daily_price_cents' => 800]);
-    $food->compatibilities()->create(['species' => PetSpecies::Dog, 'size' => PetSize::Small]);
+    $listing->rates()->where('species', PetSpecies::Dog)->update(['food_description' => 'Golden Fórmula Adultos', 'food_daily_price_cents' => 800]);
 
     $this->get(route('listings.show', $listing))
         ->assertOk()
@@ -25,7 +24,7 @@ it('shows the public data of a published listing to visitors (RF-13)', function 
         ->assertSee('Espaço hospedado por Carol')
         // Prices with the 5% fee: R$ 60,00 → 63,00, R$ 50,00 → 52,50 and food R$ 8,00 → 8,40.
         ->assertSeeInOrder(['Preços por diária', 'Cão', 'Pequeno', 'R$&nbsp;63,00', 'Gato', 'Pequeno', 'R$&nbsp;52,50'], escape: false)
-        ->assertSeeInOrder(['Ração oferecida', 'Golden Fórmula Adultos', 'R$&nbsp;8,40', 'Cão pequeno'], escape: false)
+        ->assertSeeInOrder(['Ração oferecida', 'Cão pequeno', 'Golden Fórmula Adultos', 'R$&nbsp;8,40'], escape: false)
         ->assertSee(__('listings.new'));
 });
 

@@ -39,7 +39,7 @@ class BookingController extends Controller
         $booking->messages()->where('author_id', '!=', $request->user()->id)->whereNull('read_at')->update(['read_at' => now()]);
 
         return view('bookings.show', [
-            'booking' => $booking->load(['listing.food', 'petOwner', 'host', 'pets', 'petShop', 'review', 'messages.author', 'events.actor', 'walletEntries']),
+            'booking' => $booking->load(['petOwner', 'host', 'pets', 'petShop', 'review', 'messages.author', 'events.actor', 'walletEntries']),
             'role' => $booking->roleOf($request->user()),
         ]);
     }

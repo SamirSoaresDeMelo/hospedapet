@@ -16,7 +16,6 @@ use App\Support\ListingEditorResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -34,7 +33,7 @@ class ListingEditorController extends Controller
         abort_unless(in_array($section, ListingEditorResponse::SECTIONS, true), 404);
 
         return view("listings.editor.{$section}", [
-            'listing' => $listing->load(['photos', 'rates', 'food.compatibilities', 'unavailablePeriods']),
+            'listing' => $listing->load(['photos', 'rates', 'unavailablePeriods']),
             'checklist' => ListingChecklist::of($listing),
         ]);
     }
@@ -73,14 +72,11 @@ class ListingEditorController extends Controller
     }
 
     /**
-     * RF-08 and RF-09: the rates and the food are saved together, or none of them.
+     * RF-08 and RF-09: the daily rates and the food of each kind of pet.
      */
     public function pricing(UpdateListingPricingRequest $request, Listing $listing, ListingService $listings): JsonResponse|RedirectResponse
     {
-        DB::transaction(function () use ($request, $listing, $listings): void {
-            $listings->priceRates($listing, $request->prices());
-            $listings->updateFood($listing, $request->food());
-        });
+        $listings->priceRates($listing, $request->rates());
 
         return ListingEditorResponse::make($request, $listing, __('listings.pricing.saved'), ['pricing']);
     }

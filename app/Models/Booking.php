@@ -55,7 +55,7 @@ class Booking extends Model
     {
         return $this->belongsToMany(Pet::class, 'booking_pets')
             ->using(BookingPet::class)
-            ->withPivot(['id', 'species', 'size', 'daily_rate_cents', 'uses_host_food', 'food_daily_price_cents', 'medication_instructions']);
+            ->withPivot(['id', 'species', 'size', 'daily_rate_cents', 'uses_host_food', 'food_description', 'food_daily_price_cents', 'medication_instructions']);
     }
 
     /**
