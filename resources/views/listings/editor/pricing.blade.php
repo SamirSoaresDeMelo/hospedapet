@@ -16,7 +16,36 @@
         <x-button class="px-6" x-on:click="$dispatch('open-section', 'pets')">{{ __('listings.pricing.go_to_pets') }}</x-button>
     </x-card>
 @else
-    <x-ajax-form :action="route('listings.pricing.update', $listing)" method="PUT" class="flex flex-col gap-6" x-data="{ offers: @js($food !== null) }">
+    <x-ajax-form :action="route('listings.pricing.update', $listing)" method="PUT" class="flex flex-col gap-6" x-data="{ offers: {{ $food ? 'true' : 'false' }} }">
+        {{-- RF-09 and RN-08: optional; each compatible pet may take it, for the price per day. --}}
+        <x-card>
+            <div>
+                <h2 class="text-xl font-semibold text-ink-surface">{{ __('listings.food_manager.title') }}</h2>
+                <p class="text-sm text-neutral-600">{{ __('listings.food_manager.hint') }}</p>
+            </div>
+
+            {{-- Sent when the switch is off; the checked switch comes after it and wins. --}}
+            <input type="hidden" name="offers_food" value="0">
+            <div class="self-start">
+                <x-switch name="offers_food" :checked="$food !== null" :label="__('listings.food_manager.offers_food')" x-model="offers" />
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-[1fr_12rem]" x-show="offers" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" @if (! $food) style="display: none" @endif>
+                <x-field name="food_description" :label="__('listings.food_manager.description')" :value="$food?->description" :placeholder="__('listings.food_manager.description_placeholder')" maxlength="150" />
+                <div class="flex flex-col gap-1" x-data="moneyField(@js($typed($food?->daily_price_cents)), {{ $feePercent }})">
+                    <label for="food_price" class="text-sm font-medium text-ink-surface">{{ __('listings.food_manager.daily_price') }}</label>
+                    <div class="relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-neutral-600">R$</span>
+                        <input id="food_price" type="text" name="food_price" x-model="value" value="{{ $typed($food?->daily_price_cents) }}" inputmode="decimal" maxlength="12" placeholder="{{ __('listings.pricing.food_placeholder') }}"
+                               class="w-full rounded-lg border-neutral-300 bg-neutral-0 pl-10 text-ink focus:border-primary focus:ring-primary" x-on:input="$el.value = $el.value.replace(/[^\d.,]/g, '')">
+                    </div>
+                    <p class="text-xs text-neutral-600" x-show="priceWithFee" style="display: none">{{ __('listings.rate_manager.owner_sees') }} <strong x-text="priceWithFee"></strong></p>
+                    <p data-error-for="food_price_cents" class="text-sm text-red-700 empty:hidden"></p>
+                </div>
+                <p class="text-sm text-neutral-600 sm:col-span-2">{{ __('listings.pricing.food_compatible_hint') }}</p>
+            </div>
+        </x-card>
+
         <x-card>
             <div>
                 <h2 class="text-xl font-semibold text-ink-surface">{{ __('listings.rate_manager.title') }}</h2>
@@ -51,35 +80,6 @@
                 @endforeach
             </ul>
             <p data-error-for="food_compatibilities" class="text-sm text-red-700 empty:hidden"></p>
-        </x-card>
-
-        {{-- RF-09 and RN-08: optional; each compatible pet may take it, for the price per day. --}}
-        <x-card>
-            <div>
-                <h2 class="text-xl font-semibold text-ink-surface">{{ __('listings.food_manager.title') }}</h2>
-                <p class="text-sm text-neutral-600">{{ __('listings.food_manager.hint') }}</p>
-            </div>
-
-            {{-- Sent when the switch is off; the checked switch comes after it and wins. --}}
-            <input type="hidden" name="offers_food" value="0">
-            <div class="self-start">
-                <x-switch name="offers_food" :checked="$food !== null" :label="__('listings.food_manager.offers_food')" x-model="offers" />
-            </div>
-
-            <div class="grid gap-4 sm:grid-cols-[1fr_12rem]" x-show="offers" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" @if (! $food) style="display: none" @endif>
-                <x-field name="food_description" :label="__('listings.food_manager.description')" :value="$food?->description" :placeholder="__('listings.food_manager.description_placeholder')" maxlength="150" />
-                <div class="flex flex-col gap-1" x-data="moneyField(@js($typed($food?->daily_price_cents)), {{ $feePercent }})">
-                    <label for="food_price" class="text-sm font-medium text-ink-surface">{{ __('listings.food_manager.daily_price') }}</label>
-                    <div class="relative">
-                        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-neutral-600">R$</span>
-                        <input id="food_price" type="text" name="food_price" x-model="value" value="{{ $typed($food?->daily_price_cents) }}" inputmode="decimal" maxlength="12" placeholder="{{ __('listings.pricing.food_placeholder') }}"
-                               class="w-full rounded-lg border-neutral-300 bg-neutral-0 pl-10 text-ink focus:border-primary focus:ring-primary" x-on:input="$el.value = $el.value.replace(/[^\d.,]/g, '')">
-                    </div>
-                    <p class="text-xs text-neutral-600" x-show="priceWithFee" style="display: none">{{ __('listings.rate_manager.owner_sees') }} <strong x-text="priceWithFee"></strong></p>
-                    <p data-error-for="food_price_cents" class="text-sm text-red-700 empty:hidden"></p>
-                </div>
-                <p class="text-sm text-neutral-600 sm:col-span-2">{{ __('listings.pricing.food_compatible_hint') }}</p>
-            </div>
         </x-card>
 
         <div class="flex justify-end">
