@@ -13,6 +13,7 @@ return [
     'profile' => 'Perfil',
     'wallet' => 'Carteira',
     'show_password' => 'Mostrar a senha',
+    'close' => 'Fechar',
     'hide_password' => 'Esconder a senha',
     'my_pets' => 'Meus pets',
     'my_listings' => 'Meus anúncios',

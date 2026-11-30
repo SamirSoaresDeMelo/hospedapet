@@ -4,6 +4,7 @@ import dateTimeField from './date-time-field';
 import moneyField from './money-field';
 import pageScroll from './page-scroll';
 import phoneMask from './phone-mask';
+import photoCropper from './photo-cropper';
 import priceRange from './price-range';
 import searchBar from './search-bar';
 
@@ -15,6 +16,7 @@ Alpine.directive('phone-mask', phoneMask);
 Alpine.data('dateRangePicker', dateRangePicker);
 Alpine.data('dateTimeField', dateTimeField);
 Alpine.data('moneyField', moneyField);
+Alpine.data('photoCropper', photoCropper);
 Alpine.data('priceRange', priceRange);
 Alpine.data('searchBar', searchBar);
 
