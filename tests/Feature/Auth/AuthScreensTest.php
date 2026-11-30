@@ -81,3 +81,17 @@ it('shows the address the confirmation was sent to, over the home page', functio
         ->assertSee(__('auth.screens.verify_title'))
         ->assertSee('Enviamos um e-mail para lucia@example.com');
 });
+
+it('closes the sign in modal by clicking the dimmed page and locks the page scroll while open', function () {
+    $this->get(route('home'))
+        ->assertSee("x-on:click.self=\"\$dispatch('close-auth')\"", escape: false)
+        ->assertSee('x-on:close-auth="open = false"', escape: false)
+        ->assertSee("document.documentElement.classList.toggle('overflow-hidden', open)", escape: false);
+});
+
+it('leaves the account screens opened by address for the home page when the dimmed page is clicked', function () {
+    $this->get(route('password.request'))
+        ->assertOk()
+        ->assertSee('x-on:click.self="window.location = ', escape: false)
+        ->assertSee("document.documentElement.classList.add('overflow-hidden')", escape: false);
+});
