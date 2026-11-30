@@ -14,6 +14,13 @@ return [
     'wallet' => 'Carteira',
     'show_password' => 'Mostrar a senha',
     'close' => 'Fechar',
+    'confirm' => [
+        'title' => 'Tem certeza?',
+        'yes' => 'Confirmar',
+        'cancel' => 'Cancelar',
+        'log_out_title' => 'Sair da conta?',
+        'log_out' => 'Você vai precisar entrar de novo para ver suas reservas e anúncios.',
+    ],
     'hide_password' => 'Esconder a senha',
     'my_pets' => 'Meus pets',
     'my_listings' => 'Meus anúncios',
