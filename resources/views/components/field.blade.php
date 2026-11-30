@@ -1,4 +1,4 @@
-@props(['name', 'label', 'type' => 'text', 'value' => null, 'options' => null, 'placeholder' => null, 'fresh' => false])
+@props(['name', 'label', 'type' => 'text', 'value' => null, 'options' => null, 'placeholder' => null, 'fresh' => false, 'bag' => 'default'])
 
 @php
     $key = str_replace(['[', ']'], ['.', ''], $name);
@@ -36,7 +36,7 @@
     @endif
 
     @unless ($fresh)
-        @error($key)
+        @error($key, $bag)
             <p class="text-sm text-red-700">{{ $message }}</p>
         @enderror
     @endunless
