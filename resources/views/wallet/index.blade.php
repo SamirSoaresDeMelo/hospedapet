@@ -2,7 +2,6 @@
     <x-card>
         <p class="text-sm font-medium text-neutral-600">{{ __('wallet.balance') }}</p>
         <p class="font-display text-4xl font-bold text-ink-surface"><x-money :cents="$balanceCents" /></p>
-        <p class="text-sm text-neutral-600">{{ __('wallet.simulated') }}</p>
     </x-card>
 
     @if ($held->isNotEmpty())
