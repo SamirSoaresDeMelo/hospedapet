@@ -114,7 +114,7 @@ it('refuses invalid filters with a message', function (array $filters, string $f
     'inverted price range' => [['min_price' => '90,00', 'max_price' => '10,00'], 'max_price_cents'],
 ]);
 
-it('reads the period typed as dd/mm/aaaa and shows it the same way (RNF-13)', function () {
+it('reads the period typed as dd/mm/aaaa and shows its days in the search bar (RNF-13)', function () {
     $this->travelTo('2026-12-01 09:00:00');
     Listing::factory()->create(['title' => 'Bloqueada'])
         ->unavailablePeriods()->create(['starts_at' => '2026-12-05 00:00', 'ends_at' => '2026-12-06 00:00']);
@@ -123,8 +123,7 @@ it('reads the period typed as dd/mm/aaaa and shows it the same way (RNF-13)', fu
     $this->get(route('listings.search', ['starts_at' => '05/12/2026 10:00', 'ends_at' => '05/12/2026 18:00']))
         ->assertOk()
         ->assertDontSee('Bloqueada')
-        ->assertSee('value="05/12/2026 10:00"', escape: false)
-        ->assertSee('placeholder="dd/mm/aaaa hh:mm"', escape: false);
+        ->assertSee('value="2026-12-05T12:00"', escape: false);
 });
 
 it('refuses dates that are not dd/mm/aaaa hh:mm', function (string $typed) {

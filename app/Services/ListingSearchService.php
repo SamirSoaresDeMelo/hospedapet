@@ -18,6 +18,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class ListingSearchService
 {
+    /**
+     * Orders of the results; the first one is the default.
+     */
+    public const SORTS = ['relevance', 'price_asc', 'price_desc', 'rating'];
+
     public function __construct(private readonly CapacityService $capacity) {}
 
     /**
@@ -64,10 +69,25 @@ class ListingSearchService
             ->with(['rates' => $matchingRate, 'food', 'photos'])
             ->withCount('reviews')
             ->withAvg('reviews', 'rating')
-            ->latest('published_at')
-            ->latest('id')
+            ->withMin(['rates as cheapest_rate_cents' => $matchingRate], 'daily_rate_cents')
+            ->tap(fn (Builder $query) => $this->sort($query, $filters['sort'] ?? 'relevance'))
             ->paginate(config('hospedapet.search_page_size'))
             ->withQueryString();
+    }
+
+    /**
+     * Relevance shows the newest listings first; ties always fall back to them.
+     */
+    private function sort(Builder $query, string $order): void
+    {
+        match ($order) {
+            'price_asc' => $query->orderBy('cheapest_rate_cents'),
+            'price_desc' => $query->orderByDesc('cheapest_rate_cents'),
+            'rating' => $query->orderByDesc('reviews_avg_rating')->orderByDesc('reviews_count'),
+            default => null,
+        };
+
+        $query->latest('published_at')->latest('id');
     }
 
     private function matchPet(Builder|HasMany $query, ?string $species, ?string $size): void
