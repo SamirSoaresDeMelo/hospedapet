@@ -143,3 +143,31 @@ it('archives the pets and removes their photos when the account is closed (RF-05
         ->and(Pet::sole()->special_needs)->toBeNull();
     Storage::disk('public')->assertMissing($path);
 });
+
+it('registers a new pet in a modal over the list', function () {
+    $this->actingAs($this->owner)->get(route('pets.index'))
+        ->assertOk()
+        ->assertSee("\$dispatch('open-dialog', 'new-pet')", escape: false)
+        ->assertSee('action="'.route('pets.store').'"', escape: false)
+        ->assertSee('placeholder="'.__('pets.placeholders.name').'"', escape: false)
+        ->assertSee('<input type="hidden" name="species"', escape: false)
+        ->assertSee('photoCropper', escape: false);
+});
+
+it('opens the modal from the old address of the form', function () {
+    $this->actingAs($this->owner)->get(route('pets.create'))->assertRedirect(route('pets.index', ['new' => 1]));
+
+    $this->get(route('pets.index', ['new' => 1]))->assertSee('open: true', escape: false);
+});
+
+it('reopens the modal with what was typed after a refused attempt', function () {
+    $this->actingAs($this->owner)
+        ->from(route('pets.index'))
+        ->post(route('pets.store'), ['_pet_form' => 'create', 'name' => 'Thor', 'species' => 'dog'])
+        ->assertRedirect(route('pets.index'))
+        ->assertSessionHasErrors('size');
+
+    $this->get(route('pets.index'))
+        ->assertSee('open: true', escape: false)
+        ->assertSee('value="Thor"', escape: false);
+});
