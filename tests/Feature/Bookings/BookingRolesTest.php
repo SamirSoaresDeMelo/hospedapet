@@ -57,3 +57,18 @@ it('shows who is signed in on the menu', function () {
         ->get(route('bookings.index'))
         ->assertSeeInOrder(['Conectado como', 'Carol Souza', $this->user->email]);
 });
+
+it('switches the tabs in the page, loading only the list of the other tab', function () {
+    $this->actingAs($this->user);
+
+    $this->get(route('bookings.index'))
+        ->assertOk()
+        ->assertSee("show('host')", escape: false)
+        ->assertSee(route('bookings.show', $this->asked));
+
+    $this->get(route('bookings.received'), ['X-Requested-With' => 'XMLHttpRequest'])
+        ->assertOk()
+        ->assertDontSee('<html', escape: false)
+        ->assertSee(route('bookings.show', $this->received))
+        ->assertDontSee(route('bookings.show', $this->asked));
+});
