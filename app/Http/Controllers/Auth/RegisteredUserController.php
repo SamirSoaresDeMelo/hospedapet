@@ -45,6 +45,7 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        // The new account goes on to complete the profile, starting with a photo.
+        return redirect()->route('profile.edit')->with('welcome', true);
     }
 }
