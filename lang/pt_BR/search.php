@@ -22,4 +22,27 @@ return [
     'capacity' => '{1} 1 vaga para pets|[2,*] :count vagas para pets',
     'offers_food' => 'Oferece ração',
     'fix_filters' => 'Confira os filtros destacados abaixo.',
+
+    'species_plural' => [
+        'dog' => 'Cães',
+        'cat' => 'Gatos',
+    ],
+
+    'bar' => [
+        'label' => 'Buscar hospedagem',
+        'open' => 'Abrir a busca',
+        'where' => 'Onde',
+        'when' => 'Quando',
+        'who' => 'Quem',
+        'where_short' => 'Onde?',
+        'when_short' => 'Quando?',
+        'who_short' => 'Pets',
+        'where_placeholder' => 'Buscar destinos',
+        'when_placeholder' => 'Adicionar data',
+        'who_placeholder' => 'Adicionar pet',
+        'clear' => 'Limpar o campo :field',
+        'anywhere' => 'Qualquer lugar',
+        'no_cities' => 'Ainda não há cidades com anúncios.',
+        'any_pet' => 'Qualquer pet',
+    ],
 ];
