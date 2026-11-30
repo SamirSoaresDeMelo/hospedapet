@@ -185,7 +185,7 @@ return [
         'placeholder' => 'Ex.: 80,00',
         'food_placeholder' => 'Ex.: 8,00',
         'takes_host_food' => 'Pode comer a ração do anfitrião',
-        'food_compatible_hint' => 'Marque, em cada tipo de pet acima, quem pode comer esta ração.',
+        'food_compatible_hint' => 'Marque, em cada tipo de pet abaixo, quem pode comer esta ração.',
         'per_pet_day' => 'por pet por dia',
         'save' => 'Salvar valores',
         'saved' => 'Valores salvos.',
