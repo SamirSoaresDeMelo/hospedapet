@@ -30,10 +30,9 @@
                     <li class="grid items-start gap-3 py-4 sm:grid-cols-[1fr_12rem]" x-data="moneyField(@js($typed($rate->daily_rate_cents)), {{ $feePercent }})">
                         <div>
                             <p class="font-semibold text-ink-surface">{{ $rate->species->label() }} · {{ $rate->size->label() }}</p>
-                            <label class="mt-1 flex items-center gap-2 text-sm text-ink" x-show="offers" x-transition.opacity @if (! $food) style="display: none" @endif>
-                                <input type="checkbox" name="food_compatibilities[]" value="{{ $key }}" @checked(in_array($key, $compatible, true)) class="size-4 rounded border-neutral-300 text-primary focus:ring-primary">
-                                {{ __('listings.pricing.takes_host_food') }}
-                            </label>
+                            <div class="mt-2" x-show="offers" x-transition.opacity @if (! $food) style="display: none" @endif>
+                                <x-switch name="food_compatibilities[]" :value="$key" :checked="in_array($key, $compatible, true)" :label="__('listings.pricing.takes_host_food')" size="sm" />
+                            </div>
                         </div>
                         <div class="flex flex-col gap-1">
                             <label for="price_{{ $rate->id }}" class="sr-only">{{ __('listings.pricing.daily_rate_of', ['type' => $rate->species->label().' '.mb_strtolower($rate->size->label())]) }}</label>
@@ -61,13 +60,11 @@
                 <p class="text-sm text-neutral-600">{{ __('listings.food_manager.hint') }}</p>
             </div>
 
-            <input type="hidden" name="offers_food" :value="offers ? 1 : 0" value="{{ $food ? 1 : 0 }}">
-            <button type="button" role="switch" :aria-checked="offers" x-on:click="offers = ! offers" class="flex items-center gap-3 self-start">
-                <span class="relative h-7 w-12 rounded-full transition-colors duration-200" :class="offers ? 'bg-secondary' : 'bg-neutral-300'">
-                    <span class="absolute top-1 size-5 rounded-full bg-neutral-0 shadow transition-all duration-200" :class="offers ? 'left-6' : 'left-1'"></span>
-                </span>
-                <span class="font-medium text-ink">{{ __('listings.food_manager.offers_food') }}</span>
-            </button>
+            {{-- Sent when the switch is off; the checked switch comes after it and wins. --}}
+            <input type="hidden" name="offers_food" value="0">
+            <div class="self-start">
+                <x-switch name="offers_food" :checked="$food !== null" :label="__('listings.food_manager.offers_food')" x-model="offers" />
+            </div>
 
             <div class="grid gap-4 sm:grid-cols-[1fr_12rem]" x-show="offers" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" @if (! $food) style="display: none" @endif>
                 <x-field name="food_description" :label="__('listings.food_manager.description')" :value="$food?->description" :placeholder="__('listings.food_manager.description_placeholder')" maxlength="150" />
