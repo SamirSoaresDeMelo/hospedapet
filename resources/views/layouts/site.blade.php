@@ -22,5 +22,9 @@
 
             @include('layouts.site-footer')
         </div>
+
+        @guest
+            @include('layouts.auth-modal')
+        @endguest
     </body>
 </html>

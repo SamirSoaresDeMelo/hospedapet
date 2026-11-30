@@ -1,24 +1,69 @@
 <?php
 
+use App\Models\Listing;
 use App\Models\User;
 
-it('asks only for the e-mail first (Figma "Entrar ou cadastrar-se")', function () {
+it('opens the sign in modal over the home page at the sign in address', function () {
+    Listing::factory()->create(['title' => 'Casa ao fundo']);
+
     $this->get(route('login'))
         ->assertOk()
+        ->assertSee('Casa ao fundo')
         ->assertSee(__('auth.screens.login_title'))
-        ->assertSee('name="email"', escape: false)
-        ->assertDontSee('name="password"', escape: false);
+        ->assertSee('open: true', escape: false)
+        ->assertSee("panel: 'email'", escape: false);
 });
 
-it('asks for the password with the e-mail filled, offering to create an account (RF-02)', function () {
+it('opens on the password step when the e-mail comes in the address (RF-02)', function () {
     $this->get(route('login', ['email' => 'lucia@example.com']))
         ->assertOk()
-        ->assertSee('value="lucia@example.com"', escape: false)
-        ->assertSee('name="password"', escape: false)
-        ->assertSee(route('register', ['email' => 'lucia@example.com']));
+        ->assertSee("panel: 'password'", escape: false)
+        ->assertSee('value="lucia@example.com"', escape: false);
 });
 
-it('shows the same password step whether or not the e-mail has an account', function () {
+it('opens on the sign up step at the sign up address', function () {
+    $this->get(route('register'))
+        ->assertOk()
+        ->assertSee("panel: 'register'", escape: false)
+        ->assertSee(__('auth.screens.agree_and_continue'));
+});
+
+it('keeps the modal in every page for visitors, closed, and out of the pages of signed in users', function () {
+    $listing = Listing::factory()->create();
+
+    $this->get(route('listings.show', $listing))
+        ->assertSee(route('login'))
+        ->assertSee('open: false', escape: false)
+        ->assertSee("\$dispatch('open-auth', 'email')", escape: false);
+
+    $this->actingAs(User::factory()->create())->get(route('listings.show', $listing))
+        ->assertDontSee(__('auth.screens.agree_and_continue'));
+});
+
+it('reopens the modal on the password step, on the same page, after a refused sign in', function () {
+    $listing = Listing::factory()->create();
+    User::factory()->create(['email' => 'lucia@example.com']);
+
+    $this->from(route('listings.show', $listing))
+        ->post(route('login'), ['email' => 'lucia@example.com', 'password' => 'errada', '_auth_panel' => 'password'])
+        ->assertRedirect(route('listings.show', $listing));
+
+    $this->get(route('listings.show', $listing))
+        ->assertSee('open: true', escape: false)
+        ->assertSee("panel: 'password'", escape: false)
+        ->assertSee(__('auth.failed'));
+});
+
+it('returns to the page where the modal was opened after signing in', function () {
+    $listing = Listing::factory()->create();
+    $user = User::factory()->create();
+
+    $this->from(route('listings.show', $listing))
+        ->post(route('login'), ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirect(route('listings.show', $listing));
+});
+
+it('shows the same steps whether or not the e-mail has an account', function () {
     User::factory()->create(['email' => 'lucia@example.com']);
 
     $known = $this->get(route('login', ['email' => 'lucia@example.com']))->getContent();
@@ -27,31 +72,12 @@ it('shows the same password step whether or not the e-mail has an account', func
     expect(str_replace(['outra@example.com', 'outra%40example.com'], ['lucia@example.com', 'lucia%40example.com'], $unknown))->toBe($known);
 });
 
-it('goes back to the password step after a failed login', function () {
-    User::factory()->create(['email' => 'lucia@example.com']);
-
-    $this->from(route('login', ['email' => 'lucia@example.com']))
-        ->post(route('login'), ['email' => 'lucia@example.com', 'password' => 'errada'])
-        ->assertRedirect(route('login', ['email' => 'lucia@example.com']));
-
-    $this->get(route('login', ['email' => 'lucia@example.com']))
-        ->assertSee(__('auth.failed'))
-        ->assertSee('name="password"', escape: false);
-});
-
-it('fills the sign up with the e-mail typed in the first step', function () {
-    $this->get(route('register', ['email' => 'nova@example.com']))
-        ->assertOk()
-        ->assertSee(__('auth.screens.register_title'))
-        ->assertSee('value="nova@example.com"', escape: false)
-        ->assertSee(__('auth.screens.agree_and_continue'));
-});
-
-it('shows the address the confirmation was sent to', function () {
+it('shows the address the confirmation was sent to, over the home page', function () {
     $user = User::factory()->unverified()->create(['email' => 'lucia@example.com']);
 
     $this->actingAs($user)->get(route('verification.notice'))
         ->assertOk()
+        ->assertSee(__('home.places'))
         ->assertSee(__('auth.screens.verify_title'))
         ->assertSee('Enviamos um e-mail para lucia@example.com');
 });

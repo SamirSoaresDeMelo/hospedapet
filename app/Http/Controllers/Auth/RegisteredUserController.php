@@ -18,7 +18,8 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
-        return view('auth.register');
+        // The sign in modal opens over the home page (layouts/auth-modal).
+        return view('home');
     }
 
     /**
