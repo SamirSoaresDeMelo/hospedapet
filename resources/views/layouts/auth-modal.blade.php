@@ -115,8 +115,10 @@
                   x-data="{
                       complete: false,
                       check() {
-                          const confirmation = this.$refs.confirmation;
-                          confirmation.setCustomValidity(confirmation.value && confirmation.value !== this.$refs.password.value ? @js(__('auth.screens.passwords_differ')) : '');
+                          {{-- By name: the password fields have their own scope (the eye), which $refs does not reach. --}}
+                          const fields = this.$root.elements;
+                          const confirmation = fields.namedItem('password_confirmation');
+                          confirmation.setCustomValidity(confirmation.value && confirmation.value !== fields.namedItem('password').value ? @js(__('auth.screens.passwords_differ')) : '');
                           this.complete = this.$root.checkValidity();
                       },
                   }"
@@ -148,8 +150,8 @@
 
                 <fieldset class="flex flex-col gap-3">
                     <legend class="{{ $section }} mb-3">{{ __('auth.screens.password_section') }}</legend>
-                    <x-field id="register_password" name="password" type="password" :label="__('auth.screens.password')" :placeholder="__('auth.screens.password_placeholder')" x-ref="password" minlength="8" required autocomplete="new-password" />
-                    <x-field id="register_password_confirmation" name="password_confirmation" type="password" :label="__('auth.screens.password_confirmation')" :placeholder="__('auth.screens.confirmation_placeholder')" x-ref="confirmation" minlength="8" required autocomplete="new-password" />
+                    <x-field id="register_password" name="password" type="password" :label="__('auth.screens.password')" :placeholder="__('auth.screens.password_placeholder')" minlength="8" required autocomplete="new-password" />
+                    <x-field id="register_password_confirmation" name="password_confirmation" type="password" :label="__('auth.screens.password_confirmation')" :placeholder="__('auth.screens.confirmation_placeholder')" minlength="8" required autocomplete="new-password" />
                 </fieldset>
 
                 {{-- RF-04: without the acceptance there is no account. --}}

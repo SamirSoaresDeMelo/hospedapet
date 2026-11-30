@@ -124,7 +124,10 @@ it('helps filling the sign up: examples, phone mask and the button enabled only 
         ->assertSee('placeholder="'.__('auth.screens.email_example').'"', escape: false)
         ->assertSee('placeholder="'.__('auth.screens.name_placeholder').'"', escape: false)
         ->assertSee('x-phone-mask', escape: false)
-        ->assertSee('x-bind:disabled="! complete"', escape: false);
+        ->assertSee('x-bind:disabled="! complete"', escape: false)
+        // The password fields have their own scope (the eye), so the form reads them by name, not by $refs.
+        ->assertSee("namedItem('password_confirmation')", escape: false)
+        ->assertDontSee('x-ref="confirmation"', escape: false);
 });
 
 it('offers to show what was typed in the password fields', function () {
