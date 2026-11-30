@@ -1,6 +1,4 @@
 @php
-    use App\Support\Money;
-
     $speciesOptions = collect(\App\Enums\PetSpecies::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()])->all();
     $sizeOptions = collect(\App\Enums\PetSize::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()])->all();
 @endphp
@@ -42,30 +40,15 @@
 
     <p class="text-neutral-600">{{ trans_choice('search.results', $results->total()) }} {{ __('search.price_note') }}</p>
 
-    <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         @foreach ($results as $listing)
-            {{-- Only city and neighborhood are public (RN-22). --}}
-            <li class="flex flex-col gap-1 rounded-xl bg-neutral-50 p-4 shadow-elevation-3">
-                <h2 class="break-words text-lg font-semibold text-ink-surface">
-                    <a href="{{ route('listings.show', ['listing' => $listing, ...request()->only(['starts_at', 'ends_at'])]) }}" class="hover:underline">{{ $listing->title }}</a>
-                </h2>
-                <p class="text-sm text-neutral-600">{{ $listing->neighborhood }}, {{ $listing->city }}, {{ $listing->state }}</p>
-                <p class="text-sm text-neutral-600">{{ trans_choice('search.capacity', $listing->capacity) }}</p>
-                {{-- RF-28: one decimal place, or "Novo" without reviews. --}}
-                <p class="text-sm font-medium text-ink-surface">
-                    ★ {{ $listing->reviews_count > 0 ? number_format(round($listing->reviews_avg_rating, 1), 1, ',', '') : __('listings.new') }}
-                    @if ($listing->reviews_count > 0)
-                        <span class="font-normal text-neutral-600">({{ $listing->reviews_count }})</span>
+            <li>
+                <x-listing-card :listing="$listing" :query="request()->only(['starts_at', 'ends_at'])">
+                    <p class="text-neutral-600">{{ trans_choice('search.capacity', $listing->capacity) }}</p>
+                    @if ($listing->food)
+                        <p class="text-secondary">{{ __('search.offers_food') }}</p>
                     @endif
-                </p>
-                @if ($listing->food)
-                    <p class="text-sm text-secondary">{{ __('search.offers_food') }}</p>
-                @endif
-                <p class="mt-auto pt-2 text-sm">
-                    {{ __('listings.from_price') }}
-                    <x-money :cents="Money::withServiceFee($listing->rates->min('daily_rate_cents'))" class="text-lg font-semibold" />
-                    {{ __('search.per_day') }}
-                </p>
+                </x-listing-card>
             </li>
         @endforeach
     </ul>
