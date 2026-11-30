@@ -117,7 +117,7 @@
             <h2 class="text-xl font-semibold text-ink-surface">{{ __('bookings.your_actions') }}</h2>
             @if ($canConfirmReturn)
                 <p class="text-sm text-neutral-600">{{ __('bookings.release.help', ['date' => $booking->automaticReleaseAt()->format('d/m/Y H:i')]) }}</p>
-                <form method="POST" action="{{ route('bookings.return', $booking) }}" onsubmit="return confirm(@js(__('bookings.release.confirm')))">
+                <form method="POST" action="{{ route('bookings.return', $booking) }}" x-data x-on:submit.prevent="$dispatch('confirm-action', { message: @js(__('bookings.release.confirm')), form: $el, confirm: @js(__('bookings.release.button')) })">
                     @csrf
                     <x-button type="submit" variant="secondary" class="px-8">{{ __('bookings.release.button') }}</x-button>
                 </form>
@@ -134,7 +134,7 @@
                     @csrf
                     <x-button type="submit" class="px-8">{{ __('bookings.answer.accept') }}</x-button>
                 </form>
-                <form method="POST" action="{{ route('bookings.decline', $booking) }}" class="flex flex-col gap-3" onsubmit="return confirm(@js(__('bookings.answer.confirm_decline')))">
+                <form method="POST" action="{{ route('bookings.decline', $booking) }}" class="flex flex-col gap-3" x-data x-on:submit.prevent="$dispatch('confirm-action', { message: @js(__('bookings.answer.confirm_decline')), form: $el, confirm: @js(__('bookings.answer.decline')), danger: true })">
                     @csrf
                     <x-field name="reason" :label="__('bookings.answer.decline_reason')" maxlength="200" />
                     <x-button type="submit" variant="tertiary" class="self-start px-6">{{ __('bookings.answer.decline') }}</x-button>
@@ -142,7 +142,7 @@
             @endif
             @if ($canWithdraw)
                 <p class="text-sm text-neutral-600">{{ __('bookings.withdraw_help') }}</p>
-                <form method="POST" action="{{ route('bookings.withdraw', $booking) }}" onsubmit="return confirm(@js(__('bookings.confirm_withdraw')))">
+                <form method="POST" action="{{ route('bookings.withdraw', $booking) }}" x-data x-on:submit.prevent="$dispatch('confirm-action', { message: @js(__('bookings.confirm_withdraw')), form: $el, confirm: @js(__('bookings.withdraw')), danger: true })">
                     @csrf
                     <button type="submit" class="font-semibold text-red-700 underline">{{ __('bookings.withdraw') }}</button>
                 </form>

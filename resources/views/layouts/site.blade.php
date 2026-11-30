@@ -29,5 +29,7 @@
         @guest
             @include('layouts.auth-modal')
         @endguest
+
+        @include('layouts.confirm-dialog')
     </body>
 </html>

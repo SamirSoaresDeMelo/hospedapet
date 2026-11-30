@@ -87,7 +87,7 @@
                         <a href="{{ route('notifications.index') }}" class="{{ $item }}">{{ __('notifications.title') }}</a>
                         <a href="{{ route('wallet') }}" class="{{ $item }}">{{ __('layout.wallet') }}</a>
                         <a href="{{ route('profile.edit') }}" class="{{ $item }}">{{ __('layout.profile') }}</a>
-                        <form method="POST" action="{{ route('logout') }}">
+                        <form method="POST" action="{{ route('logout') }}" x-data x-on:submit.prevent="$dispatch('confirm-action', { message: @js(__('layout.confirm.log_out')), form: $el, title: @js(__('layout.confirm.log_out_title')), confirm: @js(__('layout.log_out')) })">
                             @csrf
                             <button type="submit" class="block w-full px-4 py-2 text-start font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.log_out') }}</button>
                         </form>
