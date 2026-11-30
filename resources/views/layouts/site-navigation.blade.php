@@ -1,5 +1,16 @@
-<header class="border-b border-neutral-200 bg-neutral-50">
-    <nav class="flex items-center gap-6 px-4 pb-4 pt-6 sm:px-12">
+{{-- The calendar of the search bar is the outer scope; the bar state, the inner one. --}}
+<header class="relative z-40 border-b border-neutral-200 bg-neutral-50"
+        x-data="dateRangePicker(@js([
+            'month' => ($searchCheckIn ? substr($searchCheckIn, 0, 7) : now()->format('Y-m')),
+            'checkIn' => $searchCheckIn,
+            'checkOut' => $searchCheckOut,
+            'minDate' => now()->toDateString(),
+            'labels' => ['nightsOne' => '', 'nightsMany' => '', 'selectCheckIn' => '', 'selectCheckOut' => '', 'addDatesHint' => ''],
+        ]))">
+    <div class="relative"
+         x-data="searchBar(@js(['city' => $searchCity, 'species' => $searchSpeciesValue, 'speciesOptions' => $searchSpecies]))"
+         x-on:click.outside="close()" x-on:focusout="leave($event)" x-on:keydown.escape.window="close()">
+    <nav class="relative flex items-center gap-6 px-4 pb-4 pt-6 sm:px-12">
         <a href="{{ url('/') }}" class="flex shrink-0 items-start gap-2.5" aria-label="{{ __('layout.home') }}">
             <img src="{{ asset('images/brand/logo.png') }}" alt="" class="size-[52px] rounded-lg object-cover">
             <span class="flex w-20 flex-col font-display text-xl font-bold leading-[19px] text-ink">
@@ -8,11 +19,9 @@
             </span>
         </a>
 
-        <div class="flex min-w-0 flex-1 items-center justify-end gap-4">
-            <a href="{{ route('listings.search') }}" class="hidden whitespace-nowrap font-sf text-sm font-semibold text-ink hover:underline sm:block leading-[normal]">
-                {{ __('layout.search') }}
-            </a>
+        @include('layouts.search-bar')
 
+        <div class="flex min-w-0 flex-1 items-center justify-end gap-4">
             <a href="{{ route('listings.create') }}" class="hidden whitespace-nowrap font-sf text-sm font-semibold text-ink hover:underline sm:block leading-[normal]">
                 {{ __('layout.become_host') }}
             </a>
@@ -92,4 +101,7 @@
             </x-dropdown>
         </div>
     </nav>
+
+        @include('layouts.search-bar-expanded')
+    </div>
 </header>
