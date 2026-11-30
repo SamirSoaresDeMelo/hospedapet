@@ -51,3 +51,32 @@ it('links the search results to the listing page', function () {
 
     $this->get(route('listings.search'))->assertSee(route('listings.show', $listing));
 });
+
+it('lays out only the photos the listing has, each opening the full screen viewer (RF-07)', function (int $photos, int $frames, ?string $more) {
+    $listing = Listing::factory()->withPhotos($photos)->create();
+
+    $page = $this->get(route('listings.show', $listing))->assertOk()->assertSee(__('listings.gallery.title'));
+
+    // Each frame and the "show all" button open the viewer; no empty frame is left.
+    $openers = $frames + ($photos > 1 ? 1 : 0);
+    expect(substr_count($page->getContent(), '@click="show('))->toBe($openers);
+
+    $more === null
+        ? $page->assertDontSee(__('listings.gallery.show_all'))
+        : $page->assertSee($more);
+})->with([
+    'a single photo' => [1, 1, null],
+    'three photos' => [3, 3, 'Mostrar todas as fotos'],
+    'more than fit' => [7, 5, '+2'],
+]);
+
+it('offers to show more of the description only when it is long', function (string $description, bool $isLong) {
+    $listing = Listing::factory()->create(['description' => $description]);
+
+    $this->get(route('listings.show', $listing))
+        ->assertOk()
+        ->assertSee('isLong: '.($isLong ? 'true' : 'false'), escape: false);
+})->with([
+    'short' => ['Quintal gramado e passeios diários.', false],
+    'longer than 150 characters' => [str_repeat('Quintal gramado. ', 10), true],
+]);
