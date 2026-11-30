@@ -2,7 +2,7 @@
     use App\Enums\PetShopPaymentMethod;
     use App\Support\Money;
 
-    $rates = $listing->rates->keyBy(fn ($rate) => "{$rate->species->value}.{$rate->size->value}");
+    $rates = $listing->rates->filter->isPriced()->keyBy(fn ($rate) => "{$rate->species->value}.{$rate->size->value}");
     $food = $listing->food;
     $chosen = array_map('intval', (array) old('pets', []));
     $hasPetShop = (bool) old('has_pet_shop', false);

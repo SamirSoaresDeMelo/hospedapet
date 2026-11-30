@@ -44,7 +44,7 @@ class PricingService
         foreach ($choices as $index => $choice) {
             $pet = $choice['pet'];
             $field = 'pets.'.($pet->getKey() ?? $index);
-            $rate = $listing->rates->first(fn (ListingRate $rate): bool => $rate->species === $pet->species && $rate->size === $pet->size);
+            $rate = $listing->rates->first(fn (ListingRate $rate): bool => $rate->isPriced() && $rate->species === $pet->species && $rate->size === $pet->size);
 
             if ($rate === null) {
                 throw ValidationException::withMessages([$field => __('bookings.request.pet_not_accepted', ['name' => $pet->name])]);

@@ -27,6 +27,7 @@ class ListingPage
         $hostReputation = Reputation::ofHost($listing->user_id);
 
         $rates = $listing->rates
+            ->filter(fn (ListingRate $rate): bool => $rate->isPriced())
             ->sortBy(fn (ListingRate $rate): string => array_search($rate->species, PetSpecies::cases(), true).$rate->size->value)
             ->values();
 
