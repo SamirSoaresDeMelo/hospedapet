@@ -39,8 +39,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/wallet', WalletController::class)->name('wallet');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
 
-    Route::resource('pets', PetController::class)->only(['index', 'create', 'store', 'edit', 'update']);
-    Route::post('/pets/{pet}/archive', [PetController::class, 'archive'])->name('pets.archive');
+    Route::resource('pets', PetController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 
     // Booking pages change with every action: the back button must ask the server again
     // instead of showing a stored copy that still offers an action already taken.

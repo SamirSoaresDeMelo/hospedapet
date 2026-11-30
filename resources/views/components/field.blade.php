@@ -1,9 +1,10 @@
-@props(['name', 'label', 'type' => 'text', 'value' => null, 'options' => null, 'placeholder' => null])
+@props(['name', 'label', 'type' => 'text', 'value' => null, 'options' => null, 'placeholder' => null, 'fresh' => false])
 
 @php
     $key = str_replace(['[', ']'], ['.', ''], $name);
     $id = $attributes->get('id', str_replace('.', '_', $key));
-    $current = $type === 'password' || $type === 'file' ? null : old($key, $value);
+    // A fresh field ignores the old input and the errors, which belong to another form of the page.
+    $current = $type === 'password' || $type === 'file' ? null : ($fresh ? $value : old($key, $value));
     $control = 'w-full rounded-lg border-neutral-300 bg-neutral-0 text-ink focus:border-primary focus:ring-primary';
 @endphp
 
@@ -34,7 +35,9 @@
         <input id="{{ $id }}" type="{{ $type }}" name="{{ $name }}" value="{{ $current }}" @if ($placeholder) placeholder="{{ $placeholder }}" @endif {{ $attributes->except('id')->merge(['class' => $control]) }}>
     @endif
 
-    @error($key)
-        <p class="text-sm text-red-700">{{ $message }}</p>
-    @enderror
+    @unless ($fresh)
+        @error($key)
+            <p class="text-sm text-red-700">{{ $message }}</p>
+        @enderror
+    @endunless
 </div>
