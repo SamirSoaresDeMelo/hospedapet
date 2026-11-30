@@ -14,7 +14,7 @@
     <x-ajax-form :action="route('listings.pricing.update', $listing)" method="PUT" class="flex flex-col gap-6">
         <div>
             <h2 class="text-xl font-semibold text-ink-surface">{{ __('listings.pricing.title') }}</h2>
-            <p class="text-sm text-neutral-600">{{ __('listings.pricing.hint', ['fee' => config('hospedapet.service_fee_percent')]) }}</p>
+            <p class="text-sm text-neutral-600">{{ __('listings.pricing.hint') }}</p>
             <p data-error-for="*" class="text-sm text-red-700 empty:hidden"></p>
         </div>
 

@@ -140,14 +140,14 @@ it('saves the daily rates typed in reais and leaves the blank ones unset (RF-08)
     expect(savedRates($listing))->toBe(['cat.small' => null, 'dog.large' => 125050, 'dog.small' => 8000]);
 });
 
-it('shows the host the price the pet owner sees, with the service fee (RF-08)', function () {
+it('shows the host only the daily rate typed, without the service fee (RF-08)', function () {
     $listing = Listing::factory()->create();
 
-    // Factory rate: small dog at R$ 60,00, so R$ 63,00 with 5%.
+    // Factory rate: small dog at R$ 60,00, R$ 63,00 with 5%.
     $this->actingAs($listing->host)->get(route('listings.section', [$listing, 'pricing']))
         ->assertOk()
-        ->assertSee('60,00')
-        ->assertSee('R$&nbsp;63,00', escape: false);
+        ->assertSee('value="60,00"', escape: false)
+        ->assertDontSee('63,00');
 });
 
 it('refuses a daily rate that is not a positive amount', function (string $typed) {
