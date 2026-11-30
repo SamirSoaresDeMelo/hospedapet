@@ -1,47 +1,42 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+@php
+    // Step 1 asks only for the e-mail (Figma "Entrar ou cadastrar-se"); step 2 the password.
+    // The steps never reveal whether an account exists for the e-mail (RF-02).
+    $email = old('email', request()->query('email'));
+    $hasEmail = is_string($email) && filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+@endphp
 
-    <form method="POST" action="{{ route('login') }}">
-        @csrf
+<x-guest-layout :title="__('auth.screens.login_title')" :back="$hasEmail ? route('login') : null">
+    <x-auth-heading :title="__('auth.screens.login_title')" :subtitle="$hasEmail ? __('auth.screens.login_subtitle') : null" logo />
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+    <x-auth-session-status :status="session('status')" />
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+    @if (! $hasEmail)
+        <form method="GET" action="{{ route('login') }}" class="flex flex-col gap-4">
+            <x-field name="email" type="email" :label="__('auth.screens.email')" :placeholder="__('auth.screens.email_placeholder')" required autofocus autocomplete="username" />
+            <p class="-mt-2 text-sm text-neutral-600">{{ __('auth.screens.email_hint') }}</p>
+            <x-button type="submit" class="w-full">{{ __('auth.screens.continue') }}</x-button>
+        </form>
+    @else
+        <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-4">
+            @csrf
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
+            <x-field name="email" type="email" :label="__('auth.screens.email')" :value="$email" required autocomplete="username" />
+            <x-field name="password" type="password" :label="__('auth.screens.password')" required autofocus autocomplete="current-password" />
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
+                <label class="flex items-center gap-2 text-ink">
+                    <input type="checkbox" name="remember" class="size-4 rounded border-neutral-300 text-primary focus:ring-primary">
+                    {{ __('auth.screens.remember') }}
+                </label>
+                <a href="{{ route('password.request', ['email' => $email]) }}" class="font-medium text-ink-surface underline">{{ __('auth.screens.forgot') }}</a>
+            </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800" name="remember">
-                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
-            </label>
-        </div>
+            <x-button type="submit" class="w-full">{{ __('auth.screens.log_in') }}</x-button>
+        </form>
 
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
-    </form>
+        <p class="text-center text-sm text-ink">
+            {{ __('auth.screens.no_account') }}
+            <a href="{{ route('register', ['email' => $email]) }}" class="font-semibold text-primary underline">{{ __('auth.screens.create_account') }}</a>
+        </p>
+    @endif
 </x-guest-layout>
