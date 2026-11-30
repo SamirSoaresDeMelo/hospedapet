@@ -8,7 +8,21 @@
         @include('listings.partials.header')
         @include('listings.partials.gallery')
 
-        <div class="flex flex-col gap-12 pb-10 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
+        {{-- The calendar and the booking panel share the chosen days: the price follows them and the request receives them. --}}
+        <div class="flex flex-col gap-12 pb-10 lg:flex-row lg:items-start lg:justify-between lg:gap-10"
+             x-data="dateRangePicker(@js([
+                 'month' => $listing['calendar']['month'],
+                 'checkIn' => $listing['calendar']['check_in'],
+                 'checkOut' => $listing['calendar']['check_out'],
+                 'minDate' => $listing['calendar']['min_date'],
+                 'labels' => [
+                     'nightsOne' => trans_choice('listings.nights_in', 1, ['count' => ':count', 'city' => $listing['city']]),
+                     'nightsMany' => trans_choice('listings.nights_in', 2, ['count' => ':count', 'city' => $listing['city']]),
+                     'selectCheckIn' => __('listings.select_check_in'),
+                     'selectCheckOut' => __('listings.select_check_out'),
+                     'addDatesHint' => __('listings.add_dates_hint'),
+                 ],
+             ]))">
             <div class="flex min-w-0 flex-col gap-8 lg:w-[722px]">
                 @include('listings.partials.overview')
                 <x-divider />

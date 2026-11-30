@@ -5,6 +5,7 @@ namespace App\View\Composers;
 use App\Enums\ListingStatus;
 use App\Enums\PetSpecies;
 use App\Models\Listing;
+use App\Support\LocalDateTime;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -37,8 +38,8 @@ class SearchBar
             'searchSpecies' => collect(PetSpecies::cases())->mapWithKeys(fn (PetSpecies $case) => [$case->value => __("search.species_plural.{$case->value}")])->all(),
             'searchCity' => $this->text('city'),
             'searchSpeciesValue' => PetSpecies::tryFrom($this->text('species'))?->value ?? '',
-            'searchCheckIn' => $this->day('starts_at'),
-            'searchCheckOut' => $this->day('ends_at'),
+            'searchCheckIn' => LocalDateTime::day($this->request->query('starts_at')),
+            'searchCheckOut' => LocalDateTime::day($this->request->query('ends_at')),
             'searchKept' => $this->request->routeIs('listings.search') ? $this->request->except(self::FIELDS) : [],
         ]);
     }
@@ -48,19 +49,5 @@ class SearchBar
         $value = $this->request->query($key);
 
         return is_string($value) ? trim($value) : '';
-    }
-
-    /**
-     * The day of a moment sent as "2026-12-05T12:00" or typed as "05/12/2026 12:00".
-     */
-    private function day(string $key): ?string
-    {
-        $value = $this->text($key);
-
-        if (preg_match('/^(\d{4}-\d{2}-\d{2})T/', $value, $iso) === 1) {
-            return $iso[1];
-        }
-
-        return preg_match('/^(\d{2})\/(\d{2})\/(\d{4})/', $value, $typed) === 1 ? "{$typed[3]}-{$typed[2]}-{$typed[1]}" : null;
     }
 }

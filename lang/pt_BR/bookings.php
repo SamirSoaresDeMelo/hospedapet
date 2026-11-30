@@ -189,6 +189,8 @@ return [
         'service_placeholder' => 'Ex.: banho e tosa',
         'address' => 'Endereço do petshop',
         'scheduled_at' => 'Data e horário',
+        'scheduled_day' => 'Dia do petshop',
+        'scheduled_time' => 'Horário',
         'payment_method' => 'Pagamento',
         'payment_methods' => [
             'prepaid' => 'Já pago ao petshop',
@@ -199,6 +201,12 @@ return [
     'request' => [
         'title' => 'Solicitar reserva',
         'period' => 'Período da estadia',
+        'dates' => 'Datas da estadia',
+        'choose_dates' => 'Escolha a entrada e a saída',
+        'choose_check_out' => 'escolha a saída',
+        'choose_date' => 'Escolha o dia',
+        'check_in_time' => 'Horário de entrada',
+        'check_out_time' => 'Horário de saída',
         'period_hint' => 'Cada diária cobre até 24 horas, por pet. Máximo de :max diárias.',
         'starts_at' => 'Entrada',
         'ends_at' => 'Saída',

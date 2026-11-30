@@ -42,6 +42,9 @@ return [
 
     'from_price' => 'a partir de',
     'per_night' => 'noite',
+    'total' => 'no total',
+    'night' => 'noite',
+    'nights' => 'noites',
     'book' => 'Reservar',
     'not_charged_yet' => 'Você ainda não será cobrado',
     'own_listing' => 'Este é o seu anúncio.',

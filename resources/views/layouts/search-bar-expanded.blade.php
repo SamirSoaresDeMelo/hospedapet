@@ -81,34 +81,7 @@
     <div x-show="panel === 'when'" style="display: none" class="{{ $panelBox }} pointer-events-auto left-4 right-4"
          x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
          x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 -translate-y-2">
-        <div class="grid gap-6 sm:grid-cols-2">
-            <template x-for="(month, monthIndex) in months" :key="month.key">
-                <div class="flex flex-col gap-2" :class="monthIndex === 1 && 'hidden sm:flex'">
-                    <div class="flex items-center justify-between">
-                        <button type="button" class="flex size-7 items-center justify-center rounded-full hover:bg-neutral-200" :class="monthIndex === 0 || 'sm:invisible'" x-on:click="previousMonth" aria-label="{{ __('listings.previous_month') }}">
-                            <img src="{{ asset('images/icons/chevron-left.svg') }}" alt="" class="size-5">
-                        </button>
-                        <h3 class="text-sm font-semibold text-ink-surface" x-text="month.title"></h3>
-                        <button type="button" class="flex size-7 items-center justify-center rounded-full hover:bg-neutral-200" :class="monthIndex === 1 || 'sm:invisible'" x-on:click="nextMonth" aria-label="{{ __('listings.next_month') }}">
-                            <img src="{{ asset('images/icons/chevron-right.svg') }}" alt="" class="size-5">
-                        </button>
-                    </div>
-                    <div class="grid grid-cols-7 text-center text-xs font-semibold">
-                        @foreach (__('listings.weekdays_short') as $weekday)
-                            <span class="flex h-9 items-center justify-center text-neutral-500">{{ $weekday }}</span>
-                        @endforeach
-                        <template x-for="day in month.days" :key="day.iso">
-                            <button type="button" class="flex h-9 items-center justify-center transition-colors duration-150 disabled:cursor-default"
-                                    :class="{ 'bg-neutral-200': isBetween(day) }" :disabled="! isSelectable(day)" x-on:click="chooseDay(day)">
-                                <span class="flex size-9 items-center justify-center rounded-full transition-colors duration-150"
-                                      :class="{ 'bg-ink-surface text-neutral-50': isEdge(day), 'text-neutral-300': ! isEdge(day) && ! isSelectable(day), 'text-ink hover:ring-1 hover:ring-inset hover:ring-ink': ! isEdge(day) && isSelectable(day), 'invisible': ! day.inMonth }"
-                                      x-text="day.day"></span>
-                            </button>
-                        </template>
-                    </div>
-                </div>
-            </template>
-        </div>
+        <x-calendar pick="chooseDay(day)" />
     </div>
 
     {{-- Quem: the kind of pet (Figma "Search pets"). --}}
