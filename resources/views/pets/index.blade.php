@@ -1,10 +1,15 @@
+@php
+    // Opened by the button, by /pets/create, or again after a refused attempt, with what was typed.
+    $openNew = request()->boolean('new') || old('_pet_form') === 'create';
+@endphp
+
 <x-page :title="__('pets.title')">
     <x-slot name="actions">
-        <a href="{{ route('pets.create') }}" class="rounded-lg bg-primary px-5 py-2.5 font-semibold text-neutral-0">{{ __('pets.new') }}</a>
+        <x-button class="px-5" x-data x-on:click="$dispatch('open-dialog', 'new-pet')">{{ __('pets.new') }}</x-button>
     </x-slot>
 
     @if (session('success'))
-        <p role="status" class="rounded-lg border border-secondary bg-neutral-0 px-4 py-3 text-secondary">{{ session('success') }}</p>
+        <p role="status" class="animate-fade-in-up rounded-lg border border-secondary bg-neutral-0 px-4 py-3 text-secondary">{{ session('success') }}</p>
     @endif
 
     @forelse ($pets as $pet)
@@ -45,4 +50,19 @@
     @empty
         <p>{{ __('pets.none') }}</p>
     @endforelse
+
+    {{-- RF-06: the new pet, in a modal over the list. --}}
+    <x-dialog name="new-pet" :title="__('pets.new')" :show="$openNew">
+        <form method="POST" action="{{ route('pets.store') }}" enctype="multipart/form-data" class="flex flex-col gap-4">
+            @csrf
+            <input type="hidden" name="_pet_form" value="create">
+
+            @include('pets.partials.fields', ['pet' => new \App\Models\Pet])
+
+            <div class="flex items-center justify-end gap-4">
+                <button type="button" x-on:click="open = false" class="underline">{{ __('pets.cancel') }}</button>
+                <x-button type="submit" class="px-8">{{ __('pets.save') }}</x-button>
+            </div>
+        </form>
+    </x-dialog>
 </x-page>

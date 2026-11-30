@@ -19,9 +19,12 @@ class PetController extends Controller
         ]);
     }
 
-    public function create(): View
+    /**
+     * The form is a modal of the pets page; this address opens it there.
+     */
+    public function create(): RedirectResponse
     {
-        return view('pets.form', ['pet' => new Pet]);
+        return redirect()->route('pets.index', ['new' => 1]);
     }
 
     public function store(SavePetRequest $request): RedirectResponse
