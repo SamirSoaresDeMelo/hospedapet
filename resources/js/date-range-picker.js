@@ -17,7 +17,11 @@ const monthName = (timestamp, style) =>
             .replace('.', ''),
     );
 
-export default function dateRangePicker({ month, checkIn = null, checkOut = null, minDate, labels }) {
+/**
+ * A calendar of two months. In range mode it picks a check in and a check out; with single: true
+ * it picks one day, kept in checkIn.
+ */
+export default function dateRangePicker({ month, checkIn = null, checkOut = null, minDate, labels = {}, single = false }) {
     const [initialYear, initialMonth] = month.split('-').map(Number);
 
     return {
@@ -27,6 +31,12 @@ export default function dateRangePicker({ month, checkIn = null, checkOut = null
         checkOut,
         minDate,
         labels,
+        single,
+
+        // RN-05 counts nights of up to 24 hours; between two days at the same hour they are whole.
+        get nights() {
+            return this.checkIn && this.checkOut ? (toUtc(this.checkOut) - toUtc(this.checkIn)) / DAY_IN_MS : 0;
+        },
 
         get months() {
             return [0, 1].map((offset) => this.buildMonth(this.viewYear, this.viewMonth + offset));
@@ -34,10 +44,9 @@ export default function dateRangePicker({ month, checkIn = null, checkOut = null
 
         get title() {
             if (this.checkIn && this.checkOut) {
-                const nights = (toUtc(this.checkOut) - toUtc(this.checkIn)) / DAY_IN_MS;
-                const template = nights === 1 ? this.labels.nightsOne : this.labels.nightsMany;
+                const template = this.nights === 1 ? this.labels.nightsOne : this.labels.nightsMany;
 
-                return template.replace(':count', nights);
+                return template.replace(':count', this.nights);
             }
 
             return this.checkIn ? this.labels.selectCheckOut : this.labels.selectCheckIn;
@@ -73,6 +82,11 @@ export default function dateRangePicker({ month, checkIn = null, checkOut = null
             };
         },
 
+        // "2026-12-05" and "14:00" become "2026-12-05T14:00", the format the forms send.
+        moment(iso, time = '12:00') {
+            return iso ? `${iso}T${time}` : '';
+        },
+
         formatDate(iso) {
             const [year, month, day] = iso.split('-');
 
@@ -97,6 +111,12 @@ export default function dateRangePicker({ month, checkIn = null, checkOut = null
 
         select(day) {
             if (!this.isSelectable(day)) {
+                return;
+            }
+
+            if (this.single) {
+                this.checkIn = day.iso;
+
                 return;
             }
 

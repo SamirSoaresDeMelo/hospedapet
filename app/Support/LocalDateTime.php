@@ -26,6 +26,28 @@ class LocalDateTime
         return checkdate((int) $month, (int) $day, (int) $year) ? "{$year}-{$month}-{$day}T{$hour}:{$minute}" : $value;
     }
 
+    /**
+     * The day of a moment sent as "2026-12-05T12:00" or typed as "05/12/2026 12:00", as "2026-12-05".
+     */
+    public static function day(mixed $value): ?string
+    {
+        $value = is_string($value) ? trim($value) : '';
+
+        if (preg_match('/^(\d{4}-\d{2}-\d{2})T/', $value, $iso) === 1) {
+            return $iso[1];
+        }
+
+        return preg_match('/^(\d{2})\/(\d{2})\/(\d{4})/', $value, $typed) === 1 ? "{$typed[3]}-{$typed[2]}-{$typed[1]}" : null;
+    }
+
+    /**
+     * The time of a moment in either format, as "14:00".
+     */
+    public static function time(mixed $value): ?string
+    {
+        return is_string($value) && preg_match('/(?:T| )([01]\d|2[0-3]):([0-5]\d)$/', trim($value), $parts) === 1 ? "{$parts[1]}:{$parts[2]}" : null;
+    }
+
     public static function toTyped(?string $value): string
     {
         return preg_match(self::ISO, (string) $value, $parts) === 1

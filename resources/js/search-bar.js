@@ -63,9 +63,4 @@ export default ({ city = '', species = '', speciesOptions = {} }) => ({
         this.species = value;
         this.panel = null;
     },
-
-    // The calendar picks days; the search compares moments, so a day starts and ends at noon.
-    moment(iso) {
-        return iso ? `${iso}T12:00` : '';
-    },
 });
