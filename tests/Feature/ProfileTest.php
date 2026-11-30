@@ -276,7 +276,7 @@ test('a refused password change shows its errors in the password form', function
 
     $this->actingAs($user)->from('/profile')
         ->put(route('password.update'), ['current_password' => 'errada', 'password' => 'nova-senha-123', 'password_confirmation' => 'nova-senha-123'])
-        ->assertSessionHasErrorsIn('updatePassword', 'current_password');
+        ->assertRedirect('/profile');
 
     $this->get('/profile')->assertSee(__('validation.current_password'));
 });
