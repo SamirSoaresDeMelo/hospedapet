@@ -17,7 +17,6 @@ return [
     'submit' => 'Buscar',
     'results' => '{0} Nenhum anúncio encontrado.|{1} 1 anúncio encontrado.|[2,*] :count anúncios encontrados.',
     'price_note' => 'Preços por pet, com a taxa de serviço inclusa.',
-    'per_day' => 'por diária',
     'date_placeholder' => 'dd/mm/aaaa hh:mm',
     'open_calendar' => 'Abrir o calendário do campo :field',
     'capacity' => '{1} 1 vaga para pets|[2,*] :count vagas para pets',

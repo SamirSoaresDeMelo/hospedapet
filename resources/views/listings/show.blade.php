@@ -12,10 +12,6 @@
             <div class="flex min-w-0 flex-col gap-8 lg:w-[722px]">
                 @include('listings.partials.overview')
                 <x-divider />
-                @if (! empty($listing['amenities']))
-                    @include('listings.partials.amenities')
-                    <x-divider />
-                @endif
                 @include('listings.partials.pricing')
                 <x-divider />
                 @include('listings.partials.food')
