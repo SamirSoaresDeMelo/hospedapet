@@ -12,6 +12,8 @@ return [
     'dashboard' => 'Painel',
     'profile' => 'Perfil',
     'wallet' => 'Carteira',
+    'show_password' => 'Mostrar a senha',
+    'hide_password' => 'Esconder a senha',
     'my_pets' => 'Meus pets',
     'my_listings' => 'Meus anúncios',
     'search' => 'Buscar hospedagem',

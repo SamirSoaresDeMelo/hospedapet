@@ -2,10 +2,15 @@ import Alpine from 'alpinejs';
 import dateRangePicker from './date-range-picker';
 import dateTimeField from './date-time-field';
 import moneyField from './money-field';
+import pageScroll from './page-scroll';
+import phoneMask from './phone-mask';
 import priceRange from './price-range';
 import searchBar from './search-bar';
 
 window.Alpine = Alpine;
+window.pageScroll = pageScroll;
+
+Alpine.directive('phone-mask', phoneMask);
 
 Alpine.data('dateRangePicker', dateRangePicker);
 Alpine.data('dateTimeField', dateTimeField);

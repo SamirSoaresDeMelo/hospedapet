@@ -14,7 +14,7 @@
 
 <div {{ $attributes->merge(['class' => 'fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-ink/40 px-4 py-10', 'role' => 'dialog', 'aria-modal' => 'true', 'aria-labelledby' => 'auth-title']) }}
      @if ($closeHref)
-         x-data x-init="document.documentElement.classList.add('overflow-hidden')"
+         x-data x-init="pageScroll.set('auth-page', true)"
          x-on:click.self="window.location = @js($closeHref)"
      @else
          x-on:click.self="$dispatch('close-auth')"

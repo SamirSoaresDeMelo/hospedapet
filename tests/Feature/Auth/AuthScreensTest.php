@@ -2,6 +2,8 @@
 
 use App\Models\Listing;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Support\Facades\Notification;
 
 it('opens the sign in modal over the home page at the sign in address', function () {
     Listing::factory()->create(['title' => 'Casa ao fundo']);
@@ -86,12 +88,47 @@ it('closes the sign in modal by clicking the dimmed page and locks the page scro
     $this->get(route('home'))
         ->assertSee("x-on:click.self=\"\$dispatch('close-auth')\"", escape: false)
         ->assertSee('x-on:close-auth="open = false"', escape: false)
-        ->assertSee("document.documentElement.classList.toggle('overflow-hidden', open)", escape: false);
+        ->assertSee("pageScroll.set('auth-modal', open)", escape: false);
 });
 
 it('leaves the account screens opened by address for the home page when the dimmed page is clicked', function () {
     $this->get(route('password.request'))
         ->assertOk()
         ->assertSee('x-on:click.self="window.location = ', escape: false)
-        ->assertSee("document.documentElement.classList.add('overflow-hidden')", escape: false);
+        ->assertSee("pageScroll.set('auth-page', true)", escape: false);
+});
+
+it('asks for a new password inside the modal, sending it in the background (RF-02)', function () {
+    Notification::fake();
+    $user = User::factory()->create(['email' => 'lucia@example.com']);
+
+    $this->get(route('home'))
+        ->assertSee("panel = 'forgot'", escape: false)
+        ->assertSee(__('auth.screens.forgot_title'));
+
+    $this->postJson(route('password.email'), ['email' => 'lucia@example.com'])
+        ->assertOk()
+        ->assertJson(['status' => __('passwords.sent')]);
+
+    Notification::assertSentTo($user, ResetPassword::class);
+});
+
+it('answers a refused request for a new password with the message of the field', function () {
+    $this->postJson(route('password.email'), ['email' => 'nao-e-email'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('email');
+});
+
+it('helps filling the sign up: examples, phone mask and the button enabled only when complete', function () {
+    $this->get(route('register'))
+        ->assertSee('placeholder="'.__('auth.screens.email_example').'"', escape: false)
+        ->assertSee('placeholder="'.__('auth.screens.name_placeholder').'"', escape: false)
+        ->assertSee('x-phone-mask', escape: false)
+        ->assertSee('x-bind:disabled="! complete"', escape: false);
+});
+
+it('offers to show what was typed in the password fields', function () {
+    $this->get(route('login', ['email' => 'lucia@example.com']))
+        ->assertSee(':type="visible ? '."'text'".' : '."'password'".'"', escape: false)
+        ->assertSee(__('layout.show_password'));
 });
