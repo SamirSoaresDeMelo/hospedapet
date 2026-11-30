@@ -15,6 +15,7 @@ return [
         ],
     ],
     'lists_label' => 'Tipo de reserva',
+    'panel_title' => 'Reservas',
     'filter_label' => 'Filtrar por situação',
     'all_statuses' => 'Todas',
     'deadlines' => [

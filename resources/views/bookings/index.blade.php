@@ -1,91 +1,64 @@
 @php
-    $other = $role === 'host' ? 'pet_owner' : 'host';
-    $tabs = ['pet_owner' => 'bookings.index', 'host' => 'bookings.received'];
+    $tabs = ['pet_owner' => route('bookings.index'), 'host' => route('bookings.received')];
+    $titles = collect(array_keys($tabs))->mapWithKeys(fn ($tab) => [$tab => __('bookings.lists.'.$tab.'.title')])->all();
 @endphp
 
-<x-page :title="__('bookings.lists.'.$role.'.title')">
-    <p class="-mt-4 text-neutral-600">{{ __('bookings.lists.'.$role.'.intro') }}</p>
+<x-page :title="__('bookings.panel_title')">
+    <div class="flex flex-col gap-6"
+         x-data="{
+             tab: @js($role),
+             loaded: { [@js($role)]: true },
+             loading: false,
+             urls: @js($tabs),
+             titles: @js($titles),
+             async show(tab) {
+                 if (tab === this.tab) {
+                     return;
+                 }
 
-    <nav aria-label="{{ __('bookings.lists_label') }}" class="flex flex-wrap gap-2 border-b border-neutral-200">
-        @foreach ($tabs as $tab => $route)
-            <a href="{{ route($route) }}"
-               @if ($tab === $role) aria-current="page" @endif
-               @class([
-                   '-mb-px flex items-center gap-2 border-b-2 px-3 py-2 font-semibold',
-                   'border-primary text-ink-surface' => $tab === $role,
-                   'border-transparent text-neutral-600 hover:text-ink' => $tab !== $role,
-               ])>
-                {{ __('layout.'.($tab === 'host' ? 'as_host' : 'as_pet_owner')) }}:
-                {{ __('bookings.lists.'.$tab.'.title') }}
-                <span class="rounded-full bg-neutral-200 px-2 text-sm">{{ $counts[$tab] }}</span>
-            </a>
+                 this.tab = tab;
+                 history.pushState({ tab }, '', this.urls[tab]);
+                 document.title = document.title.replace(/^[^·]*·/, this.titles[tab] + ' ·');
+
+                 if (! this.loaded[tab]) {
+                     this.loading = true;
+                     const response = await fetch(this.urls[tab], { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                     this.$refs[tab].innerHTML = await response.text();
+                     this.loaded[tab] = true;
+                     this.loading = false;
+                 }
+             },
+         }"
+         x-on:popstate.window="$event.state?.tab && show($event.state.tab)">
+        <x-flash />
+
+        <nav aria-label="{{ __('bookings.lists_label') }}" class="flex flex-wrap gap-2 border-b border-neutral-200" role="tablist">
+            @foreach ($tabs as $tab => $url)
+                <a href="{{ $url }}" role="tab" x-on:click.prevent="show(@js($tab))" :aria-selected="tab === @js($tab)"
+                   class="-mb-px flex items-center gap-2 border-b-2 px-3 py-2 font-semibold transition-colors duration-200"
+                   :class="tab === @js($tab) ? 'border-primary text-ink-surface' : 'border-transparent text-neutral-600 hover:text-ink'">
+                    {{ __('layout.'.($tab === 'host' ? 'as_host' : 'as_pet_owner')) }}:
+                    {{ $titles[$tab] }}
+                    <span class="rounded-full bg-neutral-200 px-2 text-sm">{{ $counts[$tab] }}</span>
+                </a>
+            @endforeach
+        </nav>
+
+        @foreach (array_keys($tabs) as $tab)
+            <div role="tabpanel" x-ref="{{ $tab }}" class="flex flex-col gap-6"
+                 x-show="tab === @js($tab) && loaded[@js($tab)]" @if ($tab !== $role) style="display: none" @endif
+                 x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+                @if ($tab === $role)
+                    @include('bookings.partials.list')
+                @endif
+            </div>
         @endforeach
-    </nav>
 
-    {{-- RF-23: filter by status. --}}
-    <nav aria-label="{{ __('bookings.filter_label') }}" class="flex flex-wrap gap-2">
-        @foreach ([null, ...\App\Enums\BookingStatus::cases()] as $option)
-            <a href="{{ route($tabs[$role], array_filter(['status' => $option?->value])) }}"
-               @if ($option === $status) aria-current="true" @endif
-               @class([
-                   'rounded-full border px-3 py-1 text-sm',
-                   'border-ink bg-ink text-neutral-0' => $option === $status,
-                   'border-neutral-300 text-ink hover:border-ink' => $option !== $status,
-               ])>
-                {{ $option?->label() ?? __('bookings.all_statuses') }}
-            </a>
-        @endforeach
-    </nav>
-
-    <x-flash />
-
-    @forelse ($bookings as $booking)
-        @php
-            $pending = $booking->hasPendingInterruption();
-            $deadline = $booking->deadlineFor(auth()->user());
-        @endphp
-        <a href="{{ route('bookings.show', $booking) }}" class="block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ink">
-            <x-card class="transition hover:ring-1 hover:ring-neutral-300">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-sm text-neutral-600">{{ __('bookings.number', ['number' => $booking->id]) }}</p>
-                        <h2 class="break-words text-lg font-semibold text-ink-surface">{{ $booking->listing->title }}</h2>
-                        <p class="text-sm">{{ $booking->starts_at->format('d/m/Y H:i') }} – {{ $booking->ends_at->format('d/m/Y H:i') }}</p>
-                        <p class="text-sm text-neutral-600">{{ __('bookings.pets') }}: {{ $booking->pets->pluck('name')->join(', ') }}</p>
-                    </div>
-                    @include('bookings.partials.status', ['status' => $booking->status])
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-4">
-                    @include('bookings.partials.person', [
-                        'person' => $role === 'host' ? $booking->petOwner : $booking->host,
-                        'role' => $other,
-                        'isYou' => false,
-                        'link' => false,
-                    ])
-
-                    @if ($deadline)
-                        <span class="rounded-lg bg-primary px-3 py-1 text-sm font-semibold text-neutral-0">
-                            {{ __('bookings.deadlines.'.$deadline['action'], ['date' => $deadline['due']->format('d/m/Y H:i')]) }}
-                        </span>
-                    @endif
-
-                    @if ($pending)
-                        <span class="rounded-lg bg-primary-light px-3 py-1 text-sm font-semibold text-ink">
-                            {{ $role === 'host' ? __('bookings.waiting_pet_owner') : __('bookings.to_answer') }}
-                        </span>
-                    @endif
-                </div>
-            </x-card>
-        </a>
-    @empty
-        <x-card class="items-start">
-            <p>{{ __('bookings.lists.'.$role.'.empty') }}</p>
-            @if ($role === 'pet_owner')
-                <a href="{{ route('listings.search') }}" class="rounded-lg bg-primary px-5 py-2.5 font-semibold text-neutral-0">{{ __('bookings.search_action') }}</a>
-            @endif
-        </x-card>
-    @endforelse
-
-    {{ $bookings->links() }}
+        {{-- Only while a list loads for the first time. --}}
+        <div x-show="loading" style="display: none" x-transition.opacity class="flex flex-col gap-4" aria-hidden="true">
+            @foreach (range(1, 3) as $placeholder)
+                <div class="h-36 animate-pulse rounded-xl bg-neutral-200/70"></div>
+            @endforeach
+        </div>
+    </div>
 </x-page>

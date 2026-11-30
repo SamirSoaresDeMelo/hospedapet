@@ -49,7 +49,8 @@ class BookingController extends Controller
         // RF-23: an optional filter by status; an unknown value shows every booking.
         $status = BookingStatus::tryFrom((string) request()->query('status'));
 
-        return view('bookings.index', [
+        // A tab opened in the page asks only for its list (RF-23).
+        return view(request()->ajax() ? 'bookings.partials.list' : 'bookings.index', [
             'role' => $role,
             'status' => $status,
             'bookings' => Booking::query()
