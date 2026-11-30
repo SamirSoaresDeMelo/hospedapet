@@ -248,7 +248,7 @@ return [
         'period' => 'De :start até :end',
         'starts_at' => 'Início',
         'ends_at' => 'Fim',
-        'add' => 'Marcar indisponível',
+        'add' => 'Marcar indisponibilidade',
         'remove' => 'Liberar',
         'remove_label' => 'Liberar o período de :start até :end',
         'added' => 'Período marcado como indisponível.',
