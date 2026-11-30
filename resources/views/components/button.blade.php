@@ -8,6 +8,6 @@ $variantClasses = match ($variant) {
 };
 @endphp
 
-<button {{ $attributes->merge(['type' => 'button', 'class' => "inline-flex items-center justify-center whitespace-nowrap rounded-lg font-body text-lg font-semibold transition leading-[normal] focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 {$variantClasses}"]) }}>
+<button {{ $attributes->merge(['type' => 'button', 'class' => "inline-flex items-center justify-center whitespace-nowrap rounded-lg font-body text-lg font-semibold transition leading-[normal] focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 {$variantClasses}"]) }}>
     {{ $slot }}
 </button>

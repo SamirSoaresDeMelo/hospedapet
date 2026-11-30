@@ -6,8 +6,6 @@
 @layer base {
     html {
         scroll-behavior: smooth;
-        /* The page keeps the room of its scroll bar, so it does not move when a modal hides it. */
-        scrollbar-gutter: stable;
     }
 
     a,
