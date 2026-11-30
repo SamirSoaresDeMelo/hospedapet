@@ -31,5 +31,6 @@
         @endguest
 
         @include('layouts.confirm-dialog')
+        @include('layouts.toast')
     </body>
 </html>

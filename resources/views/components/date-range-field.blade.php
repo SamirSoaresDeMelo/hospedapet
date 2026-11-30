@@ -49,12 +49,8 @@
                 </div>
             </div>
 
-            @error($start)
-                <p class="text-sm text-red-700">{{ $message }}</p>
-            @enderror
-            @error($end)
-                <p class="text-sm text-red-700">{{ $message }}</p>
-            @enderror
+            <p data-error-for="{{ $start }}" class="text-sm text-red-700 empty:hidden">@error($start){{ $message }}@enderror</p>
+            <p data-error-for="{{ $end }}" class="text-sm text-red-700 empty:hidden">@error($end){{ $message }}@enderror</p>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2">

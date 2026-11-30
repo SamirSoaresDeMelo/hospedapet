@@ -44,9 +44,7 @@
         </template>
     </ul>
 
-    @if ($key !== null && ! $fresh)
-        @error($key)
-            <p class="text-sm text-red-700">{{ $message }}</p>
-        @enderror
+    @if ($key !== null)
+        <p data-error-for="{{ $key }}" class="text-sm text-red-700 empty:hidden">{{ $fresh ? '' : $errors->first($key) }}</p>
     @endif
 </div>
