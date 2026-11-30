@@ -36,6 +36,7 @@ class ListingSearchService
 
         // A rate that fits both the pet and the price range, used to filter and to show the price.
         $matchingRate = function (Builder|HasMany $query) use ($filters, $species, $size): void {
+            $query->whereNotNull('daily_rate_cents');
             $this->matchPet($query, $species, $size);
             $this->matchPrice($query, $filters['min_price_cents'] ?? null, $filters['max_price_cents'] ?? null);
         };

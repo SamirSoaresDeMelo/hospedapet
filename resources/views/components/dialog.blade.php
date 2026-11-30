@@ -4,7 +4,7 @@
 --}}
 @props(['name', 'title', 'show' => false])
 
-<div x-data="{ open: @js($show) }"
+<div x-data="{ open: @js($show), destroy() { pageScroll.set(@js('dialog-'.$name), false) } }"
      x-on:open-dialog.window="if ($event.detail === @js($name)) open = true"
      x-on:close-dialog.window="if ($event.detail === @js($name)) open = false"
      x-on:keydown.escape.window="open = false"

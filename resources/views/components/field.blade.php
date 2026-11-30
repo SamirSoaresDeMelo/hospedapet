@@ -35,9 +35,6 @@
         <input id="{{ $id }}" type="{{ $type }}" name="{{ $name }}" value="{{ $current }}" @if ($placeholder) placeholder="{{ $placeholder }}" @endif {{ $attributes->except('id')->merge(['class' => $control]) }}>
     @endif
 
-    @unless ($fresh)
-        @error($key, $bag)
-            <p class="text-sm text-red-700">{{ $message }}</p>
-        @enderror
-    @endunless
+    {{-- Always present, so the listing editor can show the errors it gets in the background. --}}
+    <p data-error-for="{{ $key }}" class="text-sm text-red-700 empty:hidden">{{ $fresh ? '' : $errors->getBag($bag)->first($key) }}</p>
 </div>

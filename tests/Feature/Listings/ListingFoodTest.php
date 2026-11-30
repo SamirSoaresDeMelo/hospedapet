@@ -30,7 +30,7 @@ it('offers food to the combinations the listing accepts (RF-09)', function () {
     $listing->rates()->create(['species' => PetSpecies::Cat, 'size' => PetSize::Small, 'daily_rate_cents' => 5000]);
 
     $this->actingAs($listing->host)
-        ->put(route('listings.food.update', $listing), foodPayload(['food_compatibilities' => ['dog.small', 'cat.small']]))
+        ->put(route('listings.pricing.update', $listing), foodPayload(['food_compatibilities' => ['dog.small', 'cat.small']]))
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('listings.edit', $listing));
 
@@ -43,9 +43,9 @@ it('offers food to the combinations the listing accepts (RF-09)', function () {
 it('replaces the food and its compatibilities when saved again', function () {
     $listing = Listing::factory()->create();
     $listing->rates()->create(['species' => PetSpecies::Dog, 'size' => PetSize::Large, 'daily_rate_cents' => 9000]);
-    $this->actingAs($listing->host)->put(route('listings.food.update', $listing), foodPayload());
+    $this->actingAs($listing->host)->put(route('listings.pricing.update', $listing), foodPayload());
 
-    $this->put(route('listings.food.update', $listing), foodPayload([
+    $this->put(route('listings.pricing.update', $listing), foodPayload([
         'food_description' => 'Premier',
         'food_price' => '0',
         'food_compatibilities' => ['dog.large'],
@@ -59,11 +59,11 @@ it('replaces the food and its compatibilities when saved again', function () {
 
 it('stops offering food', function () {
     $listing = Listing::factory()->create();
-    $this->actingAs($listing->host)->put(route('listings.food.update', $listing), foodPayload());
+    $this->actingAs($listing->host)->put(route('listings.pricing.update', $listing), foodPayload());
 
-    $this->put(route('listings.food.update', $listing), ['offers_food' => '0'])
+    $this->put(route('listings.pricing.update', $listing), ['offers_food' => '0'])
         ->assertSessionHasNoErrors()
-        ->assertSessionHas('success', __('listings.food_manager.removed'));
+        ->assertSessionHas('success', __('listings.pricing.saved'));
 
     expect($listing->refresh()->food)->toBeNull();
     $this->assertDatabaseCount('listing_food_compatibilities', 0);
@@ -73,7 +73,7 @@ it('refuses food for a combination without a daily rate (RF-09)', function () {
     $listing = Listing::factory()->create();
 
     $this->actingAs($listing->host)
-        ->put(route('listings.food.update', $listing), foodPayload(['food_compatibilities' => ['cat.large']]))
+        ->put(route('listings.pricing.update', $listing), foodPayload(['food_compatibilities' => ['cat.large']]))
         ->assertSessionHasErrors(['food_compatibilities' => __('listings.food_manager.not_accepted')]);
 
     expect($listing->refresh()->food)->toBeNull();
@@ -83,7 +83,7 @@ it('refuses incomplete food data next to the field', function (array $overrides,
     $listing = Listing::factory()->create();
 
     $this->actingAs($listing->host)
-        ->put(route('listings.food.update', $listing), foodPayload($overrides))
+        ->put(route('listings.pricing.update', $listing), foodPayload($overrides))
         ->assertSessionHasErrors($field);
 
     expect($listing->refresh()->food)->toBeNull();
@@ -95,20 +95,20 @@ it('refuses incomplete food data next to the field', function (array $overrides,
     'unknown combination' => [['food_compatibilities' => ['bird.small']], 'food_compatibilities.0'],
 ]);
 
-it('asks for the daily rates before the food', function () {
+it('asks for the kinds of pet before the prices', function () {
     $listing = Listing::factory()->create();
     $listing->rates()->delete();
 
-    $this->actingAs($listing->host)->get(route('listings.edit', $listing))
+    $this->actingAs($listing->host)->get(route('listings.section', [$listing, 'pricing']))
         ->assertOk()
-        ->assertSee(__('listings.food_manager.needs_rates'));
+        ->assertSee(__('listings.pricing.needs_pets'));
 });
 
 it('lets only the host change the food', function () {
     $listing = Listing::factory()->create();
 
     $this->actingAs(User::factory()->create())
-        ->put(route('listings.food.update', $listing), foodPayload())
+        ->put(route('listings.pricing.update', $listing), foodPayload())
         ->assertForbidden();
 
     expect($listing->refresh()->food)->toBeNull();

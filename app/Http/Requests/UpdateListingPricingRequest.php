@@ -9,7 +9,11 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateListingFoodRequest extends FormRequest
+/**
+ * RF-08 and RF-09: the daily rate of each kind of pet the listing accepts and the food offered.
+ * Amounts are typed in reais (80,00) and validated in cents, kept apart from what was typed.
+ */
+class UpdateListingPricingRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -17,8 +21,6 @@ class UpdateListingFoodRequest extends FormRequest
     }
 
     /**
-     * RF-09: optional; when offered, a description, a price of zero or more and the combinations.
-     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -28,12 +30,30 @@ class UpdateListingFoodRequest extends FormRequest
             ->map(fn (array $pair): string => "{$pair[0]->value}.{$pair[1]->value}");
 
         return [
+            'price_cents' => ['nullable', 'array'],
+            'price_cents.*' => ['nullable', 'integer', 'min:1', 'max:'.config('hospedapet.max_daily_rate_cents')],
             'offers_food' => ['required', 'boolean'],
             'food_description' => ['exclude_unless:offers_food,1', 'required', 'string', 'max:150'],
             'food_price_cents' => ['exclude_unless:offers_food,1', 'required', 'integer', 'min:0', 'max:'.config('hospedapet.max_daily_rate_cents')],
             'food_compatibilities' => ['exclude_unless:offers_food,1', 'required', 'array', 'min:1'],
             'food_compatibilities.*' => ['distinct', Rule::in($combinations)],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return ['price_cents.*' => __('listings.pricing.daily_rate')];
+    }
+
+    /**
+     * @return array<int|string, int|null> cents by rate id
+     */
+    public function prices(): array
+    {
+        return $this->validated('price_cents', []);
     }
 
     /**
@@ -56,11 +76,20 @@ class UpdateListingFoodRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $typed = $this->input('food_price');
+        $prices = [];
 
-        if (is_scalar($typed) && trim((string) $typed) !== '') {
-            // Kept apart from "food_price", so the form shows the amount again exactly as typed.
-            $this->merge(['food_price_cents' => Money::toCents((string) $typed) ?? $typed]);
+        foreach ((array) $this->input('prices', []) as $rateId => $typed) {
+            $typed = is_scalar($typed) ? trim((string) $typed) : '';
+            // An unreadable amount stays as text, so the integer rule reports it next to the field.
+            $prices[$rateId] = $typed === '' ? null : (Money::toCents($typed) ?? $typed);
+        }
+
+        $this->merge(['price_cents' => $prices]);
+
+        $food = $this->input('food_price');
+
+        if (is_scalar($food) && trim((string) $food) !== '') {
+            $this->merge(['food_price_cents' => Money::toCents((string) $food) ?? $food]);
         }
     }
 }

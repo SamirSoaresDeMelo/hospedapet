@@ -10,6 +10,7 @@ use App\Http\Controllers\ConfirmReturnController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\ListingEditorController;
 use App\Http\Controllers\ListingPhotoController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
@@ -22,8 +23,6 @@ use App\Http\Controllers\ReorderListingPhotosController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\UnavailablePeriodController;
-use App\Http\Controllers\UpdateListingFoodController;
-use App\Http\Controllers\UpdateListingRatesController;
 use App\Http\Controllers\WalletController;
 use Illuminate\Support\Facades\Route;
 
@@ -88,8 +87,14 @@ Route::middleware('auth')->group(function () {
     Route::resource('listings', ListingController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::resource('listings.photos', ListingPhotoController::class)->only(['store', 'destroy'])->scoped();
     Route::put('/listings/{listing}/photos/order', ReorderListingPhotosController::class)->name('listings.photos.reorder');
-    Route::put('/listings/{listing}/rates', UpdateListingRatesController::class)->name('listings.rates.update');
-    Route::put('/listings/{listing}/food', UpdateListingFoodController::class)->name('listings.food.update');
+    Route::controller(ListingEditorController::class)->prefix('/listings/{listing}')->name('listings.')->group(function () {
+        Route::get('/sections/{section}', 'section')->name('section');
+        Route::put('/address', 'address')->name('address.update');
+        Route::put('/capacity', 'capacity')->name('capacity.update');
+        Route::post('/pet-types', 'addPetType')->name('pet-types.store');
+        Route::delete('/pet-types/{rate}', 'removePetType')->scopeBindings()->name('pet-types.destroy');
+        Route::put('/pricing', 'pricing')->name('pricing.update');
+    });
     Route::resource('listings.unavailable-periods', UnavailablePeriodController::class)->only(['store', 'destroy'])->scoped();
     Route::post('/listings/{listing}/publish', PublishListingController::class)->name('listings.publish');
     Route::post('/listings/{listing}/pause', PauseListingController::class)->name('listings.pause');

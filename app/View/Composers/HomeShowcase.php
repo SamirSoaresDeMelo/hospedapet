@@ -28,7 +28,7 @@ class HomeShowcase
                 ->limit(self::SHOWCASE_SIZE)
                 ->get(),
             'largeDogs' => $this->published()
-                ->whereHas('rates', fn (Builder $rates) => $rates->where('species', PetSpecies::Dog)->where('size', PetSize::Large))
+                ->whereHas('rates', fn (Builder $rates) => $rates->priced()->where('species', PetSpecies::Dog)->where('size', PetSize::Large))
                 ->latest('published_at')
                 ->limit(self::SHOWCASE_SIZE)
                 ->get(),
@@ -61,7 +61,7 @@ class HomeShowcase
     {
         return Listing::query()
             ->where('status', ListingStatus::Published)
-            ->when($species, fn (Builder $query) => $query->whereHas('rates', fn (Builder $rates) => $rates->where('species', $species)))
+            ->when($species, fn (Builder $query) => $query->whereHas('rates', fn (Builder $rates) => $rates->priced()->where('species', $species)))
             ->selectRaw('neighborhood, city, state, count(*) as total')
             ->groupBy('neighborhood', 'city', 'state')
             ->orderByDesc('total')

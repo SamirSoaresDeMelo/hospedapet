@@ -35,7 +35,7 @@
 
                     <div class="flex flex-1 flex-col gap-1 p-4">
                         <h2 class="break-words text-lg font-semibold text-ink-surface">{{ $listing->title }}</h2>
-                        <p class="text-sm text-neutral-600">{{ $listing->neighborhood }}, {{ $listing->city }}, {{ $listing->state }}</p>
+                        <p class="text-sm text-neutral-600">{{ $listing->city ? "{$listing->neighborhood}, {$listing->city}, {$listing->state}" : __('listings.manage.no_address') }}</p>
                         <p class="text-sm text-neutral-600">
                             {{ trans_choice('listings.manage.capacity', $listing->capacity) }}
                             · {{ trans_choice('listings.manage.photo_count', $listing->photos->count()) }}

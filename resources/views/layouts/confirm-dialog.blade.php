@@ -10,18 +10,20 @@
          confirmLabel: '',
          danger: false,
          form: null,
+         then: null,
          ask(detail) {
              this.title = detail.title ?? @js(__('layout.confirm.title'));
              this.message = detail.message ?? '';
              this.confirmLabel = detail.confirm ?? @js(__('layout.confirm.yes'));
              this.danger = Boolean(detail.danger);
              this.form = detail.form ?? null;
+             this.then = detail.then ?? null;
              this.open = true;
              this.$nextTick(() => document.getElementById('confirm-dialog-cancel')?.focus());
          },
          accept() {
              this.open = false;
-             this.form?.submit();
+             this.then ? this.then() : this.form?.submit();
          },
      }"
      x-on:confirm-action.window="ask($event.detail)"

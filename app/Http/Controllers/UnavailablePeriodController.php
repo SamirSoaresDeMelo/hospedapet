@@ -6,8 +6,11 @@ use App\Http\Requests\StoreUnavailablePeriodRequest;
 use App\Models\Listing;
 use App\Models\UnavailablePeriod;
 use App\Services\ListingService;
+use App\Support\ListingEditorResponse;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -15,7 +18,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class UnavailablePeriodController extends Controller
 {
-    public function store(StoreUnavailablePeriodRequest $request, Listing $listing, ListingService $listings): RedirectResponse
+    public function store(StoreUnavailablePeriodRequest $request, Listing $listing, ListingService $listings): JsonResponse|RedirectResponse
     {
         $listings->blockPeriod(
             $listing,
@@ -23,18 +26,18 @@ class UnavailablePeriodController extends Controller
             CarbonImmutable::parse($request->validated('ends_at')),
         );
 
-        return redirect()->route('listings.edit', $listing)->with('success', __('listings.unavailability.added'));
+        return ListingEditorResponse::make($request, $listing, __('listings.unavailability.added'), ['availability']);
     }
 
     /**
      * Freeing a period never affects a booking, so it needs no check besides the ownership.
      */
-    public function destroy(Listing $listing, UnavailablePeriod $unavailablePeriod): RedirectResponse
+    public function destroy(Request $request, Listing $listing, UnavailablePeriod $unavailablePeriod): JsonResponse|RedirectResponse
     {
         Gate::authorize('manage', $listing);
 
         $unavailablePeriod->delete();
 
-        return redirect()->route('listings.edit', $listing)->with('success', __('listings.unavailability.removed'));
+        return ListingEditorResponse::make($request, $listing, __('listings.unavailability.removed'), ['availability']);
     }
 }

@@ -11,6 +11,7 @@ use App\Models\ListingPhoto;
 use App\Models\ListingRate;
 use App\Models\UnavailablePeriod;
 use App\Models\User;
+use App\Support\ListingChecklist;
 use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Http\UploadedFile;
@@ -70,49 +71,57 @@ class ListingService
     }
 
     /**
-     * RF-08: replaces the table of daily rates. A combination left out stops being accepted,
-     * and the food offered stops being compatible with it (RF-09).
+     * RF-08: the listing starts to accept a species and size; its daily rate is set apart.
      *
-     * @param  array<string, array<string, int|null>>  $rates  cents by species and size; null removes the rate
-     *
-     * @throws ValidationException when no rate is left or a removed one is used by a confirmed stay (RN-23)
+     * @throws ValidationException when the listing already accepts it
      */
-    public function updateRates(Listing $listing, array $rates): void
+    public function addPetType(Listing $listing, PetSpecies $species, PetSize $size): ListingRate
     {
-        $kept = collect($rates)
-            ->flatMap(fn (array $bySize, string $species) => collect($bySize)
-                ->filter(fn (?int $cents): bool => $cents !== null)
-                ->map(fn (int $cents, string $size): array => ['species' => $species, 'size' => $size, 'daily_rate_cents' => $cents])
-                ->values())
-            ->keyBy(fn (array $rate): string => "{$rate['species']}.{$rate['size']}");
-
-        if ($kept->isEmpty()) {
-            throw ValidationException::withMessages(['rates' => __('listings.rate_manager.at_least_one')]);
-        }
-
-        DB::transaction(function () use ($listing, $kept): void {
+        return DB::transaction(function () use ($listing, $species, $size): ListingRate {
             $locked = $this->lock($listing);
-            $removed = $locked->rates()->get()->reject(
-                fn (ListingRate $rate): bool => $kept->has("{$rate->species->value}.{$rate->size->value}"),
-            );
 
-            foreach ($removed as $rate) {
-                if ($this->hasStaysAheadFor($locked, $rate->species, $rate->size)) {
-                    throw ValidationException::withMessages(['rates' => __('listings.rate_manager.used_by_stays', [
-                        'species' => $rate->species->label(),
-                        'size' => $rate->size->label(),
-                    ])]);
-                }
-
-                $rate->delete();
-                $locked->food?->compatibilities()->where(['species' => $rate->species, 'size' => $rate->size])->delete();
+            if ($locked->rates()->where(['species' => $species, 'size' => $size])->exists()) {
+                throw ValidationException::withMessages(['species' => __('listings.pets.already_accepted')]);
             }
 
-            foreach ($kept as $rate) {
-                $locked->rates()->updateOrCreate(
-                    ['species' => $rate['species'], 'size' => $rate['size']],
-                    ['daily_rate_cents' => $rate['daily_rate_cents']],
-                );
+            return $locked->rates()->create(['species' => $species, 'size' => $size, 'daily_rate_cents' => null]);
+        });
+    }
+
+    /**
+     * The listing stops accepting a species and size, and its food stops being compatible with it.
+     *
+     * @throws ValidationException when a confirmed stay ahead has such a pet (RN-23)
+     */
+    public function removePetType(ListingRate $rate): void
+    {
+        DB::transaction(function () use ($rate): void {
+            $locked = $this->lock($rate->listing);
+
+            if ($this->hasStaysAheadFor($locked, $rate->species, $rate->size)) {
+                throw ValidationException::withMessages(['pets' => __('listings.rate_manager.used_by_stays', [
+                    'species' => $rate->species->label(),
+                    'size' => $rate->size->label(),
+                ])]);
+            }
+
+            $locked->food?->compatibilities()->where(['species' => $rate->species, 'size' => $rate->size])->delete();
+            $rate->delete();
+        });
+    }
+
+    /**
+     * RF-08: the daily rates of the kinds of pet the listing accepts; a blank one stays unset.
+     *
+     * @param  array<int|string, int|null>  $prices  cents by rate id
+     */
+    public function priceRates(Listing $listing, array $prices): void
+    {
+        DB::transaction(function () use ($listing, $prices): void {
+            foreach ($this->lock($listing)->rates()->get() as $rate) {
+                if (array_key_exists($rate->id, $prices)) {
+                    $rate->update(['daily_rate_cents' => $prices[$rate->id]]);
+                }
             }
         });
     }
@@ -268,12 +277,11 @@ class ListingService
     public function publish(Listing $listing): void
     {
         $this->changeStatus($listing, ListingStatus::Published, function (Listing $locked): void {
-            if (! $locked->photos()->exists()) {
-                throw ValidationException::withMessages(['status' => __('listings.photo_required_to_publish')]);
-            }
+            // RF-07 and RF-08: data, photos, address, pets and prices, all of them.
+            $missing = ListingChecklist::of($locked)->missing();
 
-            if (! $locked->rates()->exists()) {
-                throw ValidationException::withMessages(['status' => __('listings.rate_required_to_publish')]);
+            if ($missing !== []) {
+                throw ValidationException::withMessages(['status' => __("listings.checklist.required.{$missing[0]}")]);
             }
 
             $locked->published_at ??= now();
