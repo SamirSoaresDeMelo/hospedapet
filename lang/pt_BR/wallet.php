@@ -3,7 +3,6 @@
 return [
     'title' => 'Carteira',
     'balance' => 'Saldo',
-    'simulated' => 'Carteira simulada: os valores são fictícios e não há saque.',
     'held_title' => 'Valores retidos',
     'held_hint' => 'Pagamentos guardados pela plataforma até a devolução do pet. Eles entram no saldo quando forem liberados.',
     'you_paid' => 'você pagou',
