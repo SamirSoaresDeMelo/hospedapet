@@ -52,7 +52,7 @@
                                         class="w-full rounded-lg border-neutral-300 bg-neutral-0 pl-10 text-ink focus:border-primary focus:ring-primary"
                                     >
                                 </div>
-                                <p id="{{ $id }}_preview" class="text-xs text-neutral-600" aria-live="polite" x-show="priceWithFee" @if ($savedCents === null) style="display: none" @endif>
+                                <p id="{{ $id }}_preview" class="text-xs text-neutral-600" aria-live="polite" x-show="priceWithFee" x-transition.opacity @if ($savedCents === null) style="display: none" @endif>
                                     {{ __('listings.rate_manager.owner_sees') }}
                                     <strong x-text="priceWithFee">@if ($savedCents !== null)<x-money :cents="Money::withServiceFee($savedCents)" />@endif</strong>
                                 </p>

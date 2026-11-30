@@ -37,7 +37,7 @@
         </div>
 
         @foreach ($places as $value => $neighborhoods)
-            <div role="tabpanel" x-show="tab === @js($value)" @if ($value !== 'all') style="display: none" @endif>
+            <div role="tabpanel" x-show="tab === @js($value)" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" @if ($value !== 'all') style="display: none" @endif>
                 @if ($neighborhoods->isEmpty())
                     <p class="text-neutral-600">{{ __('home.no_places') }}</p>
                 @else

@@ -16,12 +16,15 @@
         <div class="flex min-h-screen flex-col">
             @include('layouts.site-navigation')
 
-            <main class="flex-1">
+            <main class="flex-1 animate-fade-in">
                 {{ $slot }}
             </main>
 
             @include('layouts.site-footer')
         </div>
+
+        {{-- Dialogs stay outside main, so its fade in never puts them under the header. --}}
+        {{ $overlay ?? '' }}
 
         @guest
             @include('layouts.auth-modal')

@@ -2,6 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Interactions change smoothly; people who ask the system for less motion get none. */
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    label {
+        transition-property: color, background-color, border-color, box-shadow, opacity;
+        transition-duration: 200ms;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
 /* The two thumbs of the price filter share one track; only the thumbs take the pointer. */
 @layer components {
     .price-thumb {

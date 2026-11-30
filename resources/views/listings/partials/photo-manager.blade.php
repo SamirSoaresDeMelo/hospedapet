@@ -80,8 +80,8 @@
                 @csrf
                 <x-field name="photo" type="file" :label="__('listings.photo_manager.add', ['size' => intdiv($maxKilobytes, 1024)])" accept="image/jpeg,image/png,image/webp" required x-on:change="pick($event)" class="border-0 bg-transparent px-0 file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-neutral-200 file:px-4 file:py-2 file:font-semibold file:text-ink hover:file:bg-neutral-300" />
 
-                <img x-show="preview" :src="preview" alt="{{ __('listings.photo_manager.preview') }}" class="aspect-[4/3] w-full max-w-xs rounded-lg object-cover" style="display: none">
-                <p x-show="tooLarge" role="alert" class="text-sm text-red-700" style="display: none">{{ __('listings.photo_manager.too_large', ['size' => intdiv($maxKilobytes, 1024)]) }}</p>
+                <img x-show="preview" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" :src="preview" alt="{{ __('listings.photo_manager.preview') }}" class="aspect-[4/3] w-full max-w-xs rounded-lg object-cover" style="display: none">
+                <p x-show="tooLarge" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" role="alert" class="text-sm text-red-700" style="display: none">{{ __('listings.photo_manager.too_large', ['size' => intdiv($maxKilobytes, 1024)]) }}</p>
 
                 <x-button type="submit" variant="secondary" class="self-start px-8 disabled:cursor-not-allowed disabled:opacity-50" x-bind:disabled="tooLarge">{{ __('listings.photo_manager.upload') }}</x-button>
             </form>

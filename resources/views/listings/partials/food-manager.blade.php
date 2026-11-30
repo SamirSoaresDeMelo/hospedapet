@@ -30,7 +30,7 @@
                     <span class="font-medium text-ink">{{ __('listings.food_manager.offers_food') }}</span>
                 </label>
 
-                <div class="flex flex-col gap-4" x-show="offers" @if (! $offers) style="display: none" @endif>
+                <div class="flex flex-col gap-4" x-show="offers" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @if (! $offers) style="display: none" @endif>
                     <x-field name="food_description" :label="__('listings.food_manager.description')" :value="$food?->description" :placeholder="__('listings.food_manager.description_placeholder')" maxlength="150" />
 
                     <div class="flex min-w-0 flex-col gap-1 sm:max-w-xs" x-data="moneyField(@js($typedPrice), {{ $feePercent }})">
@@ -39,7 +39,7 @@
                             <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-neutral-600">R$</span>
                             <input id="food_price" type="text" name="food_price" value="{{ $typedPrice }}" x-model="value" inputmode="decimal" maxlength="12" class="w-full rounded-lg border-neutral-300 bg-neutral-0 pl-10 text-ink focus:border-primary focus:ring-primary">
                         </div>
-                        <p class="text-xs text-neutral-600" aria-live="polite" x-show="priceWithFee" style="display: none">
+                        <p class="text-xs text-neutral-600" aria-live="polite" x-show="priceWithFee" x-transition.opacity style="display: none">
                             {{ __('listings.rate_manager.owner_sees') }} <strong x-text="priceWithFee"></strong>
                         </p>
                         @error('food_price_cents')
