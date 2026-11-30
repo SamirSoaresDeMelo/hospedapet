@@ -4,7 +4,6 @@ namespace App\Support;
 
 use App\Enums\PetSpecies;
 use App\Models\Listing;
-use App\Models\ListingFoodCompatibility;
 use App\Models\ListingPhoto;
 use App\Models\ListingRate;
 use App\Models\Review;
@@ -22,7 +21,7 @@ class ListingPage
      */
     public static function from(Listing $listing): array
     {
-        $listing->loadMissing(['host', 'photos', 'rates', 'food.compatibilities']);
+        $listing->loadMissing(['host', 'photos', 'rates']);
         $reputation = Reputation::ofListing($listing->id);
         $hostReputation = Reputation::ofHost($listing->user_id);
 
@@ -48,14 +47,13 @@ class ListingPage
                 'size' => $rate->size->value,
                 'price_cents' => Money::withServiceFee($rate->daily_rate_cents),
             ])->all(),
-            'food' => $listing->food === null ? null : [
-                'description' => $listing->food->description,
-                'price_cents' => Money::withServiceFee($listing->food->daily_price_cents),
-                'compatible' => $listing->food->compatibilities->map(fn (ListingFoodCompatibility $item): array => [
-                    'species' => $item->species->value,
-                    'size' => $item->size->value,
-                ])->all(),
-            ],
+            // RN-08: each kind of pet has its own food, when the host offers one.
+            'foods' => $rates->filter(fn (ListingRate $rate): bool => $rate->offersFood())->map(fn (ListingRate $rate): array => [
+                'species' => $rate->species->value,
+                'size' => $rate->size->value,
+                'description' => $rate->food_description,
+                'price_cents' => Money::withServiceFee($rate->food_daily_price_cents),
+            ])->values()->all(),
             'calendar' => [
                 'month' => now()->format('Y-m'),
                 'check_in' => null,

@@ -71,8 +71,7 @@ it('shows the lowest price among the rates that match, with the fee (RN-07)', fu
 it('requires the host food to fit the searched pet', function () {
     $listing = Listing::factory()->create(['title' => 'Com Ração']);
     $listing->rates()->create(['species' => 'cat', 'size' => 'small', 'daily_rate_cents' => 4000]);
-    $listing->food()->create(['description' => 'Ração', 'daily_price_cents' => 1000])
-        ->compatibilities()->create(['species' => 'dog', 'size' => 'small']);
+    $listing->rates()->where('species', 'dog')->update(['food_description' => 'Ração', 'food_daily_price_cents' => 1000]);
 
     $this->get(route('listings.search', ['host_food' => 1, 'species' => 'dog']))->assertSee('Com Ração');
     $this->get(route('listings.search', ['host_food' => 1, 'species' => 'cat']))->assertDontSee('Com Ração');

@@ -186,7 +186,7 @@
                     <li>
                         <x-listing-card :listing="$listing" :query="request()->only(['starts_at', 'ends_at'])">
                             <p class="text-neutral-600">{{ trans_choice('search.capacity', $listing->capacity) }}</p>
-                            @if ($listing->food)
+                            @if ($listing->rates->contains(fn ($rate) => $rate->offersFood()))
                                 <p class="text-secondary">{{ __('search.offers_food') }}</p>
                             @endif
                         </x-listing-card>

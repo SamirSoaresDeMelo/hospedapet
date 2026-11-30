@@ -178,14 +178,16 @@ return [
     ],
 
     'pricing' => [
+        'title' => 'Diária e ração de cada pet',
+        'hint' => 'Informe quanto você recebe por pet por diária e, se quiser, a ração que oferece a cada tipo de pet. O tutor vê os valores com a taxa de serviço de :fee%.',
+        'daily_rate_label' => 'Diária por pet',
         'needs_pets' => 'Adicione os tipos de pet aceitos para definir as diárias.',
         'go_to_pets' => 'Ir para Vagas e pets',
         'daily_rate' => 'diária',
         'daily_rate_of' => 'Diária de :type',
         'placeholder' => 'Ex.: 80,00',
         'food_placeholder' => 'Ex.: 8,00',
-        'takes_host_food' => 'Pode comer a ração do anfitrião',
-        'food_compatible_hint' => 'Marque, em cada tipo de pet abaixo, quem pode comer esta ração.',
+        'offers_food' => 'Ofereço ração para este pet',
         'per_pet_day' => 'por pet por dia',
         'save' => 'Salvar valores',
         'saved' => 'Valores salvos.',
@@ -215,30 +217,15 @@ return [
     ],
 
     'rate_manager' => [
-        'title' => 'Diárias por espécie e porte',
-        'hint' => 'Informe quanto você recebe por pet por diária. Deixe em branco o que você não aceita. O tutor vê o valor com a taxa de serviço de :fee%.',
-        'not_accepted' => 'Não aceito',
         'owner_sees' => 'O tutor vê',
-        'save' => 'Salvar diárias',
-        'saved' => 'Diárias atualizadas.',
-        'attribute' => 'diária de :species de porte :size',
-        'at_least_one' => 'Informe a diária de pelo menos uma combinação de espécie e porte.',
-        'used_by_stays' => 'Há estadias confirmadas com :species de porte :size: essa diária não pode ser removida.',
+        'used_by_stays' => 'Há estadias confirmadas com :species de porte :size: esse tipo de pet não pode ser removido.',
     ],
 
     'food_manager' => [
         'title' => 'Ração oferecida',
-        'hint' => 'Opcional. Para cada pet compatível, o tutor escolhe entre a sua ração e a própria. Pets incompatíveis levam a própria ração.',
-        'offers_food' => 'Ofereço ração aos pets hospedados',
         'description' => 'Marca e linha da ração',
         'description_placeholder' => 'Ex.: Golden Fórmula Adultos',
         'daily_price' => 'Valor adicional por pet por dia',
-        'compatibilities' => 'Compatível com',
-        'needs_rates' => 'Informe as diárias primeiro: a ração só pode ser compatível com as combinações que o anúncio aceita.',
-        'save' => 'Salvar ração',
-        'saved' => 'Ração atualizada.',
-        'removed' => 'O anúncio não oferece mais ração.',
-        'not_accepted' => 'A ração só pode ser compatível com combinações de espécie e porte que têm diária no anúncio.',
     ],
 
     'unavailability' => [

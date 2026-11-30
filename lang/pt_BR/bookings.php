@@ -220,7 +220,7 @@ return [
         'food' => 'Ração',
         'host_food' => 'Ração do anfitrião: :description',
         'own_food' => 'Vou levar a ração do meu pet',
-        'brings_own_food' => 'A ração do anfitrião não é compatível com este pet: leve a ração dele.',
+        'brings_own_food' => 'O anfitrião não oferece ração para este pet: leve a ração dele.',
         'medication' => 'Remédios (opcional)',
         'medication_placeholder' => 'Nome, dosagem, horários e observações. O anfitrião não fornece remédios: você os entrega junto com o pet.',
         'review' => 'Ver resumo de valores',
@@ -245,6 +245,6 @@ return [
         'pet_shop_outside_stay' => 'O horário do petshop precisa estar dentro do período da estadia.',
         'too_long' => 'A reserva pode ter no máximo :max diárias.',
         'pet_not_accepted' => 'Este anúncio não aceita a espécie e o porte de :name.',
-        'food_not_compatible' => 'A ração do anfitrião não é compatível com :name: ele precisa levar a própria ração.',
+        'food_not_compatible' => 'O anfitrião não oferece ração para :name: ele precisa levar a própria ração.',
     ],
 ];

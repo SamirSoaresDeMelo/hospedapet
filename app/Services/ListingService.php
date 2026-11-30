@@ -89,7 +89,7 @@ class ListingService
     }
 
     /**
-     * The listing stops accepting a species and size, and its food stops being compatible with it.
+     * The listing stops accepting a species and size, with the food offered to it.
      *
      * @throws ValidationException when a confirmed stay ahead has such a pet (RN-23)
      */
@@ -105,66 +105,25 @@ class ListingService
                 ])]);
             }
 
-            $locked->food?->compatibilities()->where(['species' => $rate->species, 'size' => $rate->size])->delete();
             $rate->delete();
         });
     }
 
     /**
-     * RF-08: the daily rates of the kinds of pet the listing accepts; a blank one stays unset.
+     * RF-08, RF-09 and RN-08: the daily rate of each kind of pet the listing accepts and the food
+     * offered to it. A blank rate stays unset; a null food stops offering it. Bookings already
+     * requested keep the values copied at the request (RN-24).
      *
-     * @param  array<int|string, int|null>  $prices  cents by rate id
+     * @param  array<int|string, array{daily_rate_cents: int|null, food_description: string|null, food_daily_price_cents: int|null}>  $rates  by rate id
      */
-    public function priceRates(Listing $listing, array $prices): void
+    public function priceRates(Listing $listing, array $rates): void
     {
-        DB::transaction(function () use ($listing, $prices): void {
+        DB::transaction(function () use ($listing, $rates): void {
             foreach ($this->lock($listing)->rates()->get() as $rate) {
-                if (array_key_exists($rate->id, $prices)) {
-                    $rate->update(['daily_rate_cents' => $prices[$rate->id]]);
+                if (array_key_exists($rate->id, $rates)) {
+                    $rate->update($rates[$rate->id]);
                 }
             }
-        });
-    }
-
-    /**
-     * RF-09 and RN-08: the food is optional and only for combinations the listing accepts.
-     * Bookings already requested keep the values copied at the request (RN-24). Compatibilities
-     * come as "species.size", and null stops offering food.
-     *
-     * @param  array{description: string, daily_price_cents: int, compatibilities: list<string>}|null  $food
-     *
-     * @throws ValidationException when a compatible combination has no daily rate
-     */
-    public function updateFood(Listing $listing, ?array $food): void
-    {
-        DB::transaction(function () use ($listing, $food): void {
-            $locked = $this->lock($listing);
-            $current = $locked->food;
-
-            if ($food === null) {
-                $current?->compatibilities()->delete();
-                $current?->delete();
-
-                return;
-            }
-
-            $accepted = $locked->rates()->get()->map(fn (ListingRate $rate): string => "{$rate->species->value}.{$rate->size->value}");
-
-            if (array_diff($food['compatibilities'], $accepted->all()) !== []) {
-                throw ValidationException::withMessages(['food_compatibilities' => __('listings.food_manager.not_accepted')]);
-            }
-
-            $saved = $locked->food()->updateOrCreate([], [
-                'description' => $food['description'],
-                'daily_price_cents' => $food['daily_price_cents'],
-            ]);
-
-            $saved->compatibilities()->delete();
-            $saved->compatibilities()->createMany(array_map(function (string $combination): array {
-                [$species, $size] = explode('.', $combination);
-
-                return ['species' => $species, 'size' => $size];
-            }, $food['compatibilities']));
         });
     }
 

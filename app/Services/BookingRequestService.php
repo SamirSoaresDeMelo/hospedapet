@@ -58,7 +58,7 @@ class BookingRequestService
             $choice = $data->foodChoices[$petId] ?? null;
 
             // RN-08: a compatible pet needs an explicit choice; an incompatible one brings its own food.
-            if ($choice === null && $listing->food?->isCompatibleWith($pet->species, $pet->size)) {
+            if ($choice === null && $listing->rateFor($pet->species, $pet->size)?->offersFood()) {
                 throw ValidationException::withMessages(["food.{$petId}" => __('bookings.request.choose_food', ['name' => $pet->name])]);
             }
 
@@ -136,6 +136,7 @@ class BookingRequestService
             'daily_rate_cents' => $line->dailyRateCents,
             'uses_host_food' => $line->usesHostFood,
             'food_daily_price_cents' => $line->usesHostFood ? $line->foodDailyCents : null,
+            'food_description' => $line->foodDescription,
             'medication_instructions' => $data->medication[$line->pet->id] ?? null,
         ];
     }

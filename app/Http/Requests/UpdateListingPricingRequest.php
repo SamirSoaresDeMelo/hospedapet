@@ -2,16 +2,14 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\PetSize;
-use App\Enums\PetSpecies;
 use App\Support\Money;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 /**
- * RF-08 and RF-09: the daily rate of each kind of pet the listing accepts and the food offered.
- * Amounts are typed in reais (80,00) and validated in cents, kept apart from what was typed.
+ * RF-08, RF-09 and RN-08: for each kind of pet the listing accepts, its daily rate and the food
+ * offered to it, if any. Amounts are typed in reais (80,00) and validated in cents, kept apart
+ * from what was typed. Everything is keyed by the rate id.
  */
 class UpdateListingPricingRequest extends FormRequest
 {
@@ -25,18 +23,15 @@ class UpdateListingPricingRequest extends FormRequest
      */
     public function rules(): array
     {
-        $combinations = collect(PetSpecies::cases())
-            ->crossJoin(PetSize::cases())
-            ->map(fn (array $pair): string => "{$pair[0]->value}.{$pair[1]->value}");
+        $maximum = 'max:'.config('hospedapet.max_daily_rate_cents');
 
         return [
             'price_cents' => ['nullable', 'array'],
-            'price_cents.*' => ['nullable', 'integer', 'min:1', 'max:'.config('hospedapet.max_daily_rate_cents')],
-            'offers_food' => ['required', 'boolean'],
-            'food_description' => ['exclude_unless:offers_food,1', 'required', 'string', 'max:150'],
-            'food_price_cents' => ['exclude_unless:offers_food,1', 'required', 'integer', 'min:0', 'max:'.config('hospedapet.max_daily_rate_cents')],
-            'food_compatibilities' => ['exclude_unless:offers_food,1', 'required', 'array', 'min:1'],
-            'food_compatibilities.*' => ['distinct', Rule::in($combinations)],
+            'price_cents.*' => ['nullable', 'integer', 'min:1', $maximum],
+            'food' => ['nullable', 'array'],
+            'food.*.offers' => ['required', 'boolean'],
+            'food.*.description' => ['exclude_unless:food.*.offers,1', 'required', 'string', 'max:150'],
+            'food.*.price_cents' => ['exclude_unless:food.*.offers,1', 'required', 'integer', 'min:0', $maximum],
         ];
     }
 
@@ -45,33 +40,37 @@ class UpdateListingPricingRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return ['price_cents.*' => __('listings.pricing.daily_rate')];
+        return [
+            'price_cents.*' => __('listings.pricing.daily_rate'),
+            'food.*.description' => __('listings.food_manager.description'),
+            'food.*.price_cents' => __('listings.food_manager.daily_price'),
+        ];
     }
 
     /**
-     * @return array<int|string, int|null> cents by rate id
+     * What each rate becomes; a rate left out of the form keeps its values.
+     *
+     * @return array<int|string, array{daily_rate_cents: int|null, food_description: string|null, food_daily_price_cents: int|null}>
      */
-    public function prices(): array
+    public function rates(): array
     {
-        return $this->validated('price_cents', []);
-    }
+        $validated = $this->validated();
+        $prices = $validated['price_cents'] ?? [];
+        $foods = $validated['food'] ?? [];
+        $rates = [];
 
-    /**
-     * @return array{description: string, daily_price_cents: int, compatibilities: list<string>}|null
-     */
-    public function food(): ?array
-    {
-        if (! $this->boolean('offers_food')) {
-            return null;
+        foreach (array_unique([...array_keys($prices), ...array_keys($foods)]) as $rateId) {
+            $food = $foods[$rateId] ?? null;
+            $offers = (bool) ($food['offers'] ?? false);
+
+            $rates[$rateId] = [
+                'daily_rate_cents' => $prices[$rateId] ?? null,
+                'food_description' => $offers ? $food['description'] : null,
+                'food_daily_price_cents' => $offers ? $food['price_cents'] : null,
+            ];
         }
 
-        $validated = $this->validated();
-
-        return [
-            'description' => $validated['food_description'],
-            'daily_price_cents' => $validated['food_price_cents'],
-            'compatibilities' => array_values($validated['food_compatibilities']),
-        ];
+        return $rates;
     }
 
     protected function prepareForValidation(): void
@@ -79,17 +78,26 @@ class UpdateListingPricingRequest extends FormRequest
         $prices = [];
 
         foreach ((array) $this->input('prices', []) as $rateId => $typed) {
-            $typed = is_scalar($typed) ? trim((string) $typed) : '';
-            // An unreadable amount stays as text, so the integer rule reports it next to the field.
-            $prices[$rateId] = $typed === '' ? null : (Money::toCents($typed) ?? $typed);
+            $prices[$rateId] = $this->cents($typed);
         }
 
-        $this->merge(['price_cents' => $prices]);
+        $foods = [];
 
-        $food = $this->input('food_price');
-
-        if (is_scalar($food) && trim((string) $food) !== '') {
-            $this->merge(['food_price_cents' => Money::toCents((string) $food) ?? $food]);
+        foreach ((array) $this->input('food', []) as $rateId => $food) {
+            $food = (array) $food;
+            $foods[$rateId] = [...$food, 'price_cents' => $this->cents($food['price'] ?? null)];
         }
+
+        $this->merge(['price_cents' => $prices, 'food' => $foods]);
+    }
+
+    /**
+     * An unreadable amount stays as text, so the integer rule reports it next to the field.
+     */
+    private function cents(mixed $typed): int|string|null
+    {
+        $typed = is_scalar($typed) ? trim((string) $typed) : '';
+
+        return $typed === '' ? null : (Money::toCents($typed) ?? $typed);
     }
 }

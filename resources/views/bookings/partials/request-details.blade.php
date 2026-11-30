@@ -41,7 +41,7 @@
                 </p>
                 @if ($details->daily_rate_cents !== null)
                     <p class="text-sm">
-                        {{ $details->uses_host_food ? __('bookings.uses_host_food', ['description' => $listing->food?->description ?? '']) : __('bookings.brings_own_food') }}
+                        {{ $details->uses_host_food ? __('bookings.uses_host_food', ['description' => $details->food_description ?? '']) : __('bookings.brings_own_food') }}
                     </p>
                 @endif
                 @if ($details->medication_instructions)

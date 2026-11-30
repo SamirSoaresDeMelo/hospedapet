@@ -15,6 +15,7 @@ final readonly class QuoteLine
         public bool $usesHostFood,
         public int $foodDailyCents,
         public int $nights,
+        public ?string $foodDescription = null,
     ) {}
 
     public function ratesCents(): int

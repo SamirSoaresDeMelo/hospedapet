@@ -72,14 +72,10 @@ it('lists the accepted kinds of pet with their daily rates', function () {
         ->assertSee(__('listings.pets.unpriced'));
 });
 
-it('removes a kind of pet and stops offering the food to it (RF-09)', function () {
+it('removes a kind of pet with the food offered to it (RF-09)', function () {
     $listing = Listing::factory()->create();
-    $listing->rates()->create(['species' => PetSpecies::Cat, 'size' => PetSize::Small, 'daily_rate_cents' => 5000]);
-    $food = $listing->food()->create(['description' => 'Golden', 'daily_price_cents' => 800]);
-    $food->compatibilities()->createMany([
-        ['species' => PetSpecies::Dog, 'size' => PetSize::Small],
-        ['species' => PetSpecies::Cat, 'size' => PetSize::Small],
-    ]);
+    $listing->rates()->create(['species' => PetSpecies::Cat, 'size' => PetSize::Small, 'daily_rate_cents' => 5000, 'food_description' => 'Whiskas', 'food_daily_price_cents' => 700]);
+    smallDogRate($listing)->update(['food_description' => 'Golden', 'food_daily_price_cents' => 800]);
 
     $this->actingAs($listing->host)
         ->deleteJson(route('listings.pet-types.destroy', [$listing, smallDogRate($listing)]))
@@ -87,7 +83,7 @@ it('removes a kind of pet and stops offering the food to it (RF-09)', function (
         ->assertJsonPath('message', __('listings.pets.removed'));
 
     expect(savedRates($listing))->toBe(['cat.small' => 5000])
-        ->and($food->compatibilities()->get()->map(fn ($item) => "{$item->species->value}.{$item->size->value}")->all())->toBe(['cat.small']);
+        ->and($listing->rates()->sole()->food_description)->toBe('Whiskas');
 });
 
 it('keeps a kind of pet used by a confirmed stay ahead (RN-23)', function () {
@@ -137,7 +133,6 @@ it('saves the daily rates typed in reais and leaves the blank ones unset (RF-08)
     $this->actingAs($listing->host)
         ->putJson(route('listings.pricing.update', $listing), [
             'prices' => [smallDogRate($listing)->id => '80,00', $large->id => '1.250,5', $cat->id => ''],
-            'offers_food' => '0',
         ])
         ->assertOk()
         ->assertJsonPath('message', __('listings.pricing.saved'));
@@ -160,7 +155,7 @@ it('refuses a daily rate that is not a positive amount', function (string $typed
     $rate = smallDogRate($listing);
 
     $this->actingAs($listing->host)
-        ->putJson(route('listings.pricing.update', $listing), ['prices' => [$rate->id => $typed], 'offers_food' => '0'])
+        ->putJson(route('listings.pricing.update', $listing), ['prices' => [$rate->id => $typed]])
         ->assertJsonValidationErrors("price_cents.{$rate->id}");
 
     expect(savedRates($listing))->toBe(['dog.small' => 6000]);
@@ -175,7 +170,7 @@ it('ignores the rates of another listing', function () {
     $other = Listing::factory()->create(['user_id' => $listing->user_id]);
 
     $this->actingAs($listing->host)
-        ->putJson(route('listings.pricing.update', $listing), ['prices' => [smallDogRate($other)->id => '1,00'], 'offers_food' => '0'])
+        ->putJson(route('listings.pricing.update', $listing), ['prices' => [smallDogRate($other)->id => '1,00']])
         ->assertOk();
 
     expect(savedRates($other))->toBe(['dog.small' => 6000]);
@@ -192,5 +187,5 @@ it('lets only the host change the kinds of pet and the rates', function (string 
 })->with([
     'add' => ['POST', 'listings.pet-types.store', fn ($listing) => $listing, ['species' => 'cat', 'size' => 'small']],
     'remove' => ['DELETE', 'listings.pet-types.destroy', fn ($listing) => [$listing, smallDogRate($listing)], []],
-    'price' => ['PUT', 'listings.pricing.update', fn ($listing) => $listing, ['prices' => [], 'offers_food' => '0']],
+    'price' => ['PUT', 'listings.pricing.update', fn ($listing) => $listing, ['prices' => []]],
 ]);

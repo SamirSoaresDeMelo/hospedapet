@@ -3,125 +3,108 @@
 use App\Enums\PetSize;
 use App\Enums\PetSpecies;
 use App\Models\Listing;
+use App\Models\ListingRate;
 use App\Models\User;
 
-function foodPayload(array $overrides = []): array
+/**
+ * The food of one kind of pet, as the "Valores" step sends it.
+ *
+ * @return array<string, mixed>
+ */
+function foodPayload(ListingRate $rate, array $overrides = []): array
 {
-    return array_replace([
-        'offers_food' => '1',
-        'food_description' => 'Golden Fórmula Adultos',
-        'food_price' => '8,40',
-        'food_compatibilities' => ['dog.small'],
-    ], $overrides);
+    return ['food' => [$rate->id => array_replace([
+        'offers' => '1',
+        'description' => 'Golden Fórmula Adultos',
+        'price' => '8,40',
+    ], $overrides)]];
 }
 
 /**
- * @return list<string>
+ * @return array{0: string|null, 1: int|null}
  */
-function foodCompatibilities(Listing $listing): array
+function savedFood(ListingRate $rate): array
 {
-    return $listing->food->compatibilities()->get()
-        ->map(fn ($item) => "{$item->species->value}.{$item->size->value}")
-        ->sort()->values()->all();
+    $rate->refresh();
+
+    return [$rate->food_description, $rate->food_daily_price_cents];
 }
 
-it('offers food to the combinations the listing accepts (RF-09)', function () {
-    $listing = Listing::factory()->create();
-    $listing->rates()->create(['species' => PetSpecies::Cat, 'size' => PetSize::Small, 'daily_rate_cents' => 5000]);
-
-    $this->actingAs($listing->host)
-        ->put(route('listings.pricing.update', $listing), foodPayload(['food_compatibilities' => ['dog.small', 'cat.small']]))
-        ->assertSessionHasNoErrors()
-        ->assertRedirect(route('listings.edit', $listing));
-
-    $listing->refresh();
-    expect($listing->food->description)->toBe('Golden Fórmula Adultos')
-        ->and($listing->food->daily_price_cents)->toBe(840)
-        ->and(foodCompatibilities($listing))->toBe(['cat.small', 'dog.small']);
+beforeEach(function () {
+    $this->listing = Listing::factory()->create();
+    $this->dog = $this->listing->rates()->sole();
+    $this->cat = $this->listing->rates()->create(['species' => PetSpecies::Cat, 'size' => PetSize::Small, 'daily_rate_cents' => 5000]);
 });
 
-it('replaces the food and its compatibilities when saved again', function () {
-    $listing = Listing::factory()->create();
-    $listing->rates()->create(['species' => PetSpecies::Dog, 'size' => PetSize::Large, 'daily_rate_cents' => 9000]);
-    $this->actingAs($listing->host)->put(route('listings.pricing.update', $listing), foodPayload());
+it('offers each kind of pet its own food (RF-09, RN-08)', function () {
+    // Keyed by rate id, so the two foods are joined keeping their keys.
+    $payload = ['food' => foodPayload($this->dog)['food'] + foodPayload($this->cat, ['description' => 'Whiskas Gatos Adultos', 'price' => '6'])['food']];
 
-    $this->put(route('listings.pricing.update', $listing), foodPayload([
-        'food_description' => 'Premier',
-        'food_price' => '0',
-        'food_compatibilities' => ['dog.large'],
-    ]))->assertSessionHasNoErrors();
+    $this->actingAs($this->listing->host)
+        ->putJson(route('listings.pricing.update', $this->listing), $payload)
+        ->assertOk()
+        ->assertJsonPath('message', __('listings.pricing.saved'));
 
-    $listing->refresh();
-    expect($listing->food->description)->toBe('Premier')
-        ->and($listing->food->daily_price_cents)->toBe(0)
-        ->and(foodCompatibilities($listing))->toBe(['dog.large']);
+    expect(savedFood($this->dog))->toBe(['Golden Fórmula Adultos', 840])
+        ->and(savedFood($this->cat))->toBe(['Whiskas Gatos Adultos', 600]);
 });
 
-it('stops offering food', function () {
-    $listing = Listing::factory()->create();
-    $this->actingAs($listing->host)->put(route('listings.pricing.update', $listing), foodPayload());
+it('stops offering food to one kind of pet and keeps the others', function () {
+    $this->dog->update(['food_description' => 'Golden', 'food_daily_price_cents' => 800]);
+    $this->cat->update(['food_description' => 'Whiskas', 'food_daily_price_cents' => 600]);
 
-    $this->put(route('listings.pricing.update', $listing), ['offers_food' => '0'])
-        ->assertSessionHasNoErrors()
-        ->assertSessionHas('success', __('listings.pricing.saved'));
+    $this->actingAs($this->listing->host)
+        ->putJson(route('listings.pricing.update', $this->listing), foodPayload($this->dog, ['offers' => '0', 'description' => 'Golden']))
+        ->assertOk();
 
-    expect($listing->refresh()->food)->toBeNull();
-    $this->assertDatabaseCount('listing_food_compatibilities', 0);
+    expect(savedFood($this->dog))->toBe([null, null])
+        ->and(savedFood($this->cat))->toBe(['Whiskas', 600]);
 });
 
-it('refuses food for a combination without a daily rate (RF-09)', function () {
-    $listing = Listing::factory()->create();
+it('accepts food at no extra cost', function () {
+    $this->actingAs($this->listing->host)
+        ->putJson(route('listings.pricing.update', $this->listing), foodPayload($this->dog, ['price' => '0']))
+        ->assertOk();
 
-    $this->actingAs($listing->host)
-        ->put(route('listings.pricing.update', $listing), foodPayload(['food_compatibilities' => ['cat.large']]))
-        ->assertSessionHasErrors(['food_compatibilities' => __('listings.food_manager.not_accepted')]);
-
-    expect($listing->refresh()->food)->toBeNull();
+    expect(savedFood($this->dog))->toBe(['Golden Fórmula Adultos', 0]);
 });
 
 it('refuses incomplete food data next to the field', function (array $overrides, string $field) {
-    $listing = Listing::factory()->create();
+    $this->actingAs($this->listing->host)
+        ->putJson(route('listings.pricing.update', $this->listing), foodPayload($this->dog, $overrides))
+        ->assertJsonValidationErrors("food.{$this->dog->id}.{$field}");
 
-    $this->actingAs($listing->host)
-        ->put(route('listings.pricing.update', $listing), foodPayload($overrides))
-        ->assertSessionHasErrors($field);
-
-    expect($listing->refresh()->food)->toBeNull();
+    expect(savedFood($this->dog))->toBe([null, null]);
 })->with([
-    'no description' => [['food_description' => ''], 'food_description'],
-    'no price' => [['food_price' => ''], 'food_price_cents'],
-    'price as text' => [['food_price' => 'grátis'], 'food_price_cents'],
-    'no compatible combination' => [['food_compatibilities' => []], 'food_compatibilities'],
-    'unknown combination' => [['food_compatibilities' => ['bird.small']], 'food_compatibilities.0'],
+    'no description' => [['description' => ''], 'description'],
+    'description too long' => [['description' => str_repeat('a', 151)], 'description'],
+    'no price' => [['price' => ''], 'price_cents'],
+    'price as text' => [['price' => 'grátis'], 'price_cents'],
+    'price above the maximum' => [['price' => '10.000,01'], 'price_cents'],
 ]);
 
-it('asks for the kinds of pet before the prices', function () {
-    $listing = Listing::factory()->create();
-    $listing->rates()->delete();
+it('shows the food of each kind of pet in the editor', function () {
+    $this->dog->update(['food_description' => 'Golden', 'food_daily_price_cents' => 800]);
 
-    $this->actingAs($listing->host)->get(route('listings.section', [$listing, 'pricing']))
+    $this->actingAs($this->listing->host)->get(route('listings.section', [$this->listing, 'pricing']))
+        ->assertOk()
+        ->assertSee('value="Golden"', escape: false)
+        ->assertSee('x-data="{ offers: true }"', escape: false)
+        ->assertSee('x-data="{ offers: false }"', escape: false);
+});
+
+it('asks for the kinds of pet before the prices', function () {
+    $this->listing->rates()->delete();
+
+    $this->actingAs($this->listing->host)->get(route('listings.section', [$this->listing, 'pricing']))
         ->assertOk()
         ->assertSee(__('listings.pricing.needs_pets'));
 });
 
 it('lets only the host change the food', function () {
-    $listing = Listing::factory()->create();
-
     $this->actingAs(User::factory()->create())
-        ->put(route('listings.pricing.update', $listing), foodPayload())
+        ->putJson(route('listings.pricing.update', $this->listing), foodPayload($this->dog))
         ->assertForbidden();
 
-    expect($listing->refresh()->food)->toBeNull();
+    expect(savedFood($this->dog))->toBe([null, null]);
 });
-
-it('starts the food switch on only when the listing offers food', function (bool $offers) {
-    $listing = Listing::factory()->create();
-
-    if ($offers) {
-        $this->actingAs($listing->host)->put(route('listings.pricing.update', $listing), foodPayload());
-    }
-
-    $this->actingAs($listing->host)->get(route('listings.section', [$listing, 'pricing']))
-        ->assertOk()
-        ->assertSee('x-data="{ offers: '.($offers ? 'true' : 'false').' }"', escape: false);
-})->with(['offering food' => [true], 'not offering food' => [false]]);

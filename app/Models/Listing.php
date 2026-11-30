@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use App\Enums\ListingStatus;
+use App\Enums\PetSize;
+use App\Enums\PetSpecies;
 use Database\Factories\ListingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['title', 'description', 'zip_code', 'street', 'street_number', 'neighborhood', 'city', 'state', 'capacity'])]
 class Listing extends Model
@@ -44,11 +45,11 @@ class Listing extends Model
     }
 
     /**
-     * @return HasOne<ListingFood, $this>
+     * The priced rate of a species and size: only those are offered to pet owners (RF-08).
      */
-    public function food(): HasOne
+    public function rateFor(PetSpecies $species, PetSize $size): ?ListingRate
     {
-        return $this->hasOne(ListingFood::class);
+        return $this->rates->first(fn (ListingRate $rate): bool => $rate->isPriced() && $rate->species === $species && $rate->size === $size);
     }
 
     /**

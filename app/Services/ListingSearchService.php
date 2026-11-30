@@ -53,9 +53,10 @@ class ListingSearchService
             ->when($filters['city'] ?? null, fn (Builder $query, string $city) => $query->whereLike('city', "%{$city}%"))
             ->when($filters['neighborhood'] ?? null, fn (Builder $query, string $name) => $query->whereLike('neighborhood', "%{$name}%"))
             ->whereHas('rates', $matchingRate)
+            // RN-08: the food is offered to each kind of pet on its own.
             ->when($filters['host_food'] ?? false, fn (Builder $query) => $query->whereHas(
-                'food.compatibilities',
-                fn (Builder $inner) => $this->matchPet($inner, $species, $size),
+                'rates',
+                fn (Builder $inner) => $this->matchPet($inner->priced()->offeringFood(), $species, $size),
             ))
             ->when($period, function (Builder $query, array $period) use ($petCount): void {
                 [$startsAt, $endsAt] = $period;
@@ -67,7 +68,7 @@ class ListingSearchService
                         ->where('ends_at', '>', $startsAt))
                     ->whereNotIn('id', $this->capacity->listingsWithoutRoom($startsAt, $endsAt, $petCount));
             })
-            ->with(['rates' => $matchingRate, 'food', 'photos'])
+            ->with(['rates' => $matchingRate, 'photos'])
             ->withCount('reviews')
             ->withAvg('reviews', 'rating')
             ->withMin(['rates as cheapest_rate_cents' => $matchingRate], 'daily_rate_cents')

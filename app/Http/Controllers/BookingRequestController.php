@@ -27,7 +27,7 @@ class BookingRequestController extends Controller
         abort_if((int) $listing->user_id === $request->user()->id, 403, __('bookings.request.own_listing'));
 
         return view('bookings.request', [
-            'listing' => $listing->load(['rates', 'food.compatibilities']),
+            'listing' => $listing->load('rates'),
             'page' => ListingPage::from($listing),
             'pets' => $request->user()->pets()->active()->orderBy('name')->get(),
             'summary' => session('booking_summary'),

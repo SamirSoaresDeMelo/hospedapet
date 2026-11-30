@@ -83,11 +83,11 @@
 
             <dt class="font-semibold text-ink-surface">{{ __('listings.food_manager.title') }}</dt>
             <dd class="text-ink">
-                @if ($listing->food)
-                    {{ $listing->food->description }} · <x-money :cents="$listing->food->daily_price_cents" /> {{ __('listings.pricing.per_pet_day') }}
-                @else
+                @forelse ($listing->rates->filter(fn ($rate) => $rate->offersFood()) as $rate)
+                    <span class="block">{{ $rate->species->label() }} {{ mb_strtolower($rate->size->label()) }}: {{ $rate->food_description }} · <x-money :cents="$rate->food_daily_price_cents" /> {{ __('listings.pricing.per_pet_day') }}</span>
+                @empty
                     <span class="text-neutral-600">{{ __('listings.food_not_offered') }}</span>
-                @endif
+                @endforelse
             </dd>
 
             <dt class="font-semibold text-ink-surface">{{ __('listings.editor.sections.availability') }}</dt>

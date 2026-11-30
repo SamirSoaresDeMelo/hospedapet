@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Listing;
-use App\Models\ListingRate;
 use App\Models\Pet;
 use App\Support\Quote;
 use App\Support\QuoteLine;
@@ -38,13 +37,12 @@ class PricingService
             throw ValidationException::withMessages(['ends_at' => __('bookings.request.too_long', ['max' => $maximum])]);
         }
 
-        $food = $listing->food;
         $lines = [];
 
         foreach ($choices as $index => $choice) {
             $pet = $choice['pet'];
             $field = 'pets.'.($pet->getKey() ?? $index);
-            $rate = $listing->rates->first(fn (ListingRate $rate): bool => $rate->isPriced() && $rate->species === $pet->species && $rate->size === $pet->size);
+            $rate = $listing->rateFor($pet->species, $pet->size);
 
             if ($rate === null) {
                 throw ValidationException::withMessages([$field => __('bookings.request.pet_not_accepted', ['name' => $pet->name])]);
@@ -52,11 +50,19 @@ class PricingService
 
             $usesHostFood = $choice['uses_host_food'];
 
-            if ($usesHostFood && ! $food?->isCompatibleWith($pet->species, $pet->size)) {
+            // RN-08: each kind of pet has its own food, when the host offers one.
+            if ($usesHostFood && ! $rate->offersFood()) {
                 throw ValidationException::withMessages([$field => __('bookings.request.food_not_compatible', ['name' => $pet->name])]);
             }
 
-            $lines[] = new QuoteLine($pet, $rate->daily_rate_cents, $usesHostFood, $usesHostFood ? $food->daily_price_cents : 0, $nights);
+            $lines[] = new QuoteLine(
+                $pet,
+                $rate->daily_rate_cents,
+                $usesHostFood,
+                $usesHostFood ? $rate->food_daily_price_cents : 0,
+                $nights,
+                $usesHostFood ? $rate->food_description : null,
+            );
         }
 
         return new Quote($nights, $lines, config('hospedapet.service_fee_percent'));

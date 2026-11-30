@@ -75,7 +75,7 @@
                     <section x-ref="section-{{ $key }}" x-show="active === @js($key)" @if ($key !== $section) style="display: none" @endif aria-label="{{ __("listings.editor.sections.{$key}") }}"
                              x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-x-4" x-transition:enter-end="opacity-100 translate-x-0">
                         @if ($key === $section)
-                            @include("listings.editor.{$key}", ['listing' => $exists ? $listing->load(['photos', 'rates', 'food.compatibilities', 'unavailablePeriods']) : $listing, 'checklist' => $checklist])
+                            @include("listings.editor.{$key}", ['listing' => $exists ? $listing->load(['photos', 'rates', 'unavailablePeriods']) : $listing, 'checklist' => $checklist])
                         @endif
                     </section>
                 @endforeach

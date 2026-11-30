@@ -54,14 +54,14 @@ class DemoSeeder extends Seeder
         $apartment = $this->listing($carol, 'Apto São Luiz', 'Jardim São Luiz', 2,
             'Apartamento térreo e tranquilo, com área gramada e rotina de passeios duas vezes ao dia. Envio fotos e vídeos todos os dias.',
             ['dog.small' => 6000, 'dog.medium' => 8000, 'cat.small' => 5000],
-            ['Golden Fórmula Adultos', 1000, ['dog.small', 'dog.medium']], '#C1633A');
+            ['dog.small' => ['Golden Fórmula Adultos Pequeno Porte', 1000], 'dog.medium' => ['Golden Fórmula Adultos', 1100], 'cat.small' => ['Whiskas Gatos Adultos', 900]], '#C1633A');
         $farm = $this->listing($carol, 'Chácara Morada do Parque', 'Morada do Parque', 5,
             'Chácara com muito espaço para cães de grande porte correrem, piscina para pets e monitoramento 24 horas.',
             ['dog.medium' => 8500, 'dog.large' => 10000],
-            ['Premier Raças Grandes', 1200, ['dog.large']], '#3E5C4E');
+            ['dog.large' => ['Premier Raças Grandes', 1200]], '#3E5C4E');
         $house = $this->listing($bruno, 'Casa com quintal no Ibituruna', 'Ibituruna', 3,
             'Casa com quintal murado e sombra o dia todo. Trabalho em casa, então os pets nunca ficam sozinhos.',
-            ['dog.small' => 5500, 'dog.medium' => 7000, 'dog.large' => 9000], null, '#E0A458');
+            ['dog.small' => 5500, 'dog.medium' => 7000, 'dog.large' => 9000], [], '#E0A458');
         $house->unavailablePeriods()->create(['starts_at' => $this->day(25), 'ends_at' => $this->day(32)]);
 
         // Past stays, already released and reviewed (RF-28).
@@ -111,9 +111,9 @@ class DemoSeeder extends Seeder
 
     /**
      * @param  array<string, int>  $rates  cents by "species.size"
-     * @param  array{0: string, 1: int, 2: list<string>}|null  $food
+     * @param  array<string, array{0: string, 1: int}>  $foods  description and cents by "species.size" (RN-08)
      */
-    private function listing(User $host, string $title, string $neighborhood, int $capacity, string $description, array $rates, ?array $food, string $color): Listing
+    private function listing(User $host, string $title, string $neighborhood, int $capacity, string $description, array $rates, array $foods, string $color): Listing
     {
         $listing = new Listing([
             'title' => $title,
@@ -130,17 +130,13 @@ class DemoSeeder extends Seeder
 
         foreach ($rates as $combination => $cents) {
             [$species, $size] = explode('.', $combination);
-            $listing->rates()->create(['species' => $species, 'size' => $size, 'daily_rate_cents' => $cents]);
-        }
-
-        if ($food !== null) {
-            [$foodDescription, $price, $compatible] = $food;
-            $saved = $listing->food()->create(['description' => $foodDescription, 'daily_price_cents' => $price]);
-
-            foreach ($compatible as $combination) {
-                [$species, $size] = explode('.', $combination);
-                $saved->compatibilities()->create(['species' => $species, 'size' => $size]);
-            }
+            $listing->rates()->create([
+                'species' => $species,
+                'size' => $size,
+                'daily_rate_cents' => $cents,
+                'food_description' => $foods[$combination][0] ?? null,
+                'food_daily_price_cents' => $foods[$combination][1] ?? null,
+            ]);
         }
 
         foreach (range(1, 3) as $position) {
@@ -184,7 +180,7 @@ class DemoSeeder extends Seeder
     {
         $startsAt = $this->day($startDay);
         $endsAt = $this->day($endDay);
-        $listing->load(['rates', 'food.compatibilities']);
+        $listing->load('rates');
         $quote = $this->pricing->quote($listing, $startsAt, $endsAt, array_map(fn (array $pet): array => ['pet' => $pet[0], 'uses_host_food' => $pet[1]], $pets));
         $requestedAt = min($startsAt->subDays(4), CarbonImmutable::now()->subHours(6));
 
@@ -209,6 +205,7 @@ class DemoSeeder extends Seeder
                 'daily_rate_cents' => $line->dailyRateCents,
                 'uses_host_food' => $line->usesHostFood,
                 'food_daily_price_cents' => $line->usesHostFood ? $line->foodDailyCents : null,
+                'food_description' => $line->foodDescription,
             ]);
         }
 
