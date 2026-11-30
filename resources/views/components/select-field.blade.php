@@ -2,12 +2,12 @@
     A select in the dropdown style of the search filters: a field that opens an animated list.
     With a name it sends a hidden input; with x-model on it, it edits a variable of the parent scope.
 --}}
-@props(['name' => null, 'label', 'options' => [], 'value' => null, 'placeholder' => null, 'id' => null])
+@props(['name' => null, 'label', 'options' => [], 'value' => null, 'placeholder' => null, 'id' => null, 'fresh' => false])
 
 @php
     $key = $name === null ? null : str_replace(['[', ']'], ['.', ''], $name);
     $id ??= $key === null ? 'select_'.\Illuminate\Support\Str::random(6) : str_replace('.', '_', $key);
-    $current = (string) ($key === null ? $value : old($key, $value));
+    $current = (string) ($key === null || $fresh ? $value : old($key, $value));
     $pairs = collect($options)->map(fn ($text, $optionValue) => [(string) $optionValue, (string) $text])->values();
 @endphp
 
@@ -44,7 +44,7 @@
         </template>
     </ul>
 
-    @if ($key !== null)
+    @if ($key !== null && ! $fresh)
         @error($key)
             <p class="text-sm text-red-700">{{ $message }}</p>
         @enderror
