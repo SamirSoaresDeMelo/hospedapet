@@ -89,7 +89,7 @@
                 </div>
 
                 <div class="flex justify-end">
-                    <x-button type="submit" variant="tertiary" class="h-[47px] px-8">{{ __('profile.change_password') }}</x-button>
+                    <x-button type="submit" variant="tertiary" class="px-8">{{ __('profile.change_password') }}</x-button>
                 </div>
             </form>
         </section>
@@ -103,7 +103,7 @@
                 <p class="text-sm text-neutral-600">{{ __('profile.delete_hint') }}</p>
             </div>
             <div>
-                <button type="button" x-data x-on:click="$dispatch('open-dialog', 'delete-account')" class="inline-flex h-[47px] items-center justify-center rounded-lg bg-red-700 px-6 font-body text-lg font-semibold text-neutral-0 transition-colors duration-200 hover:bg-red-800">{{ __('profile.delete_action') }}</button>
+                <x-button variant="danger" x-data x-on:click="$dispatch('open-dialog', 'delete-account')">{{ __('profile.delete_action') }}</x-button>
             </div>
         </section>
     </x-card>
@@ -117,8 +117,8 @@
             <x-field id="delete_password" name="password" type="password" bag="userDeletion" :label="__('auth.screens.password')" required autocomplete="current-password" />
 
             <div class="flex flex-wrap justify-end gap-3">
-                <x-button variant="tertiary" class="h-[47px] px-6" x-on:click="open = false">{{ __('layout.confirm.cancel') }}</x-button>
-                <button type="submit" class="inline-flex h-[47px] items-center justify-center rounded-lg bg-red-700 px-6 font-body text-lg font-semibold text-neutral-0 transition-colors duration-200 hover:bg-red-800">{{ __('profile.delete_action') }}</button>
+                <x-button variant="tertiary" x-on:click="open = false">{{ __('layout.confirm.cancel') }}</x-button>
+                <x-button type="submit" variant="danger">{{ __('profile.delete_action') }}</x-button>
             </div>
         </form>
     </x-dialog>
