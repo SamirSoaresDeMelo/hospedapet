@@ -11,7 +11,7 @@ beforeEach(function () {
     $this->listing = Listing::factory()->draft()->create(['user_id' => $this->host->id]);
 });
 
-it('uploads a photo and shows it on the edit page (RF-07)', function () {
+it('uploads a photo and shows it on the data step (RF-07)', function () {
     $this->actingAs($this->host)
         ->post(route('listings.photos.store', $this->listing), ['photo' => UploadedFile::fake()->image('quintal.jpg')])
         ->assertSessionHasNoErrors()
@@ -20,7 +20,7 @@ it('uploads a photo and shows it on the edit page (RF-07)', function () {
     $photo = $this->listing->photos()->sole();
     Storage::disk('public')->assertExists($photo->path);
 
-    $this->get(route('listings.edit', $this->listing))->assertOk()->assertSee($photo->url())->assertSee('Capa');
+    $this->get(route('listings.section', [$this->listing, 'data']))->assertOk()->assertSee($photo->url())->assertSee('Capa');
 });
 
 it('accepts only JPG, PNG or WebP images of up to 5 MB (RNF-04)', function (Closure $file) {

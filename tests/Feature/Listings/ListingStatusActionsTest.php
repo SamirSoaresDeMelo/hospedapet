@@ -34,28 +34,62 @@ it('publishes a draft with a photo (RF-11)', function () {
 it('explains that a photo is needed to publish (RF-07)', function () {
     $listing = hostListing($this->host, photos: 0);
 
-    $this->actingAs($this->host)->get(route('listings.edit', $listing))
+    $this->actingAs($this->host)->get(route('listings.section', [$listing, 'publish']))
         ->assertOk()
-        ->assertSee(__('listings.photo_required_to_publish'));
+        ->assertSee(__('listings.checklist.items.photos'));
 
     $this->post(route('listings.publish', $listing))
-        ->assertSessionHasErrors(['status' => __('listings.photo_required_to_publish')]);
+        ->assertSessionHasErrors(['status' => __('listings.checklist.required.photos')]);
 
     expect($listing->refresh()->status)->toBe(ListingStatus::Draft);
 });
 
 it('explains that a daily rate is needed to publish (RF-08)', function () {
     $listing = hostListing($this->host);
-    $listing->rates()->delete();
+    $listing->rates()->update(['daily_rate_cents' => null]);
 
-    $this->actingAs($this->host)->get(route('listings.edit', $listing))
+    $this->actingAs($this->host)->get(route('listings.section', [$listing, 'publish']))
         ->assertOk()
-        ->assertSee(__('listings.rate_required_to_publish'));
+        ->assertSee(__('listings.checklist.items.prices'));
 
     $this->post(route('listings.publish', $listing))
-        ->assertSessionHasErrors(['status' => __('listings.rate_required_to_publish')]);
+        ->assertSessionHasErrors(['status' => __('listings.checklist.required.prices')]);
 
     expect($listing->refresh()->status)->toBe(ListingStatus::Draft);
+});
+
+it('explains that the address is needed to publish, showing the progress', function () {
+    $listing = hostListing($this->host);
+    $listing->update(['city' => null]);
+
+    $this->actingAs($this->host)->get(route('listings.section', [$listing, 'publish']))
+        ->assertOk()
+        ->assertSee('80%')
+        ->assertSee(__('listings.checklist.complete_to_publish'));
+
+    $this->postJson(route('listings.publish', $listing))
+        ->assertJsonValidationErrors(['status' => __('listings.checklist.required.address')]);
+
+    expect($listing->refresh()->status)->toBe(ListingStatus::Draft);
+});
+
+it('publishes in the background and sends the new status to the editor', function () {
+    $listing = hostListing($this->host);
+
+    $this->actingAs($this->host)->postJson(route('listings.publish', $listing))
+        ->assertOk()
+        ->assertJsonPath('listing.status', ListingStatus::Published->value)
+        ->assertJsonPath('listing.checklist.prices', true)
+        ->assertJsonPath('reload', ['publish'])
+        ->assertJsonPath('redirect', null);
+});
+
+it('sends the editor back to the list after archiving in the background', function () {
+    $listing = hostListing($this->host, ListingStatus::Paused);
+
+    $this->actingAs($this->host)->postJson(route('listings.archive', $listing))
+        ->assertOk()
+        ->assertJsonPath('redirect', route('listings.index'));
 });
 
 it('pauses a published listing and publishes it again', function () {
@@ -93,7 +127,7 @@ it('explains why a listing with confirmed stays cannot be archived', function ()
 });
 
 it('offers only the actions allowed from the current status', function (ListingStatus $status, array $offered, array $hidden) {
-    $response = $this->actingAs($this->host)->get(route('listings.edit', hostListing($this->host, $status)))->assertOk();
+    $response = $this->actingAs($this->host)->get(route('listings.section', [hostListing($this->host, $status), 'publish']))->assertOk();
 
     foreach ($offered as $action) {
         $response->assertSee(__("listings.status_actions.{$action}"));

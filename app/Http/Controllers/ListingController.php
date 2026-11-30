@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SaveListingRequest;
 use App\Models\Listing;
 use App\Services\ListingService;
+use App\Support\ListingEditorResponse;
 use App\Support\ListingPage;
 use App\Support\LocalDateTime;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -48,32 +50,50 @@ class ListingController extends Controller
         return view('listings.show', ['listing' => $page]);
     }
 
+    /**
+     * The editor of a new listing: only its first step is open until it is saved.
+     */
     public function create(): View
     {
-        return view('listings.form', ['listing' => new Listing]);
+        return view('listings.editor', ['listing' => new Listing, 'section' => 'data']);
     }
 
     /**
-     * The listing is saved as a draft; photos are added on the edit page before publishing.
+     * New listings start as drafts and only reach the search when published (RF-11).
      */
-    public function store(SaveListingRequest $request, ListingService $listings): RedirectResponse
+    public function store(SaveListingRequest $request, ListingService $listings): JsonResponse|RedirectResponse
     {
         $listing = $listings->create($request->user(), $request->validated());
 
-        return redirect()->route('listings.edit', $listing)->with('success', __('listings.manage.created'));
+        if (! $request->expectsJson()) {
+            return redirect()->route('listings.edit', $listing)->with('success', __('listings.manage.created'));
+        }
+
+        return response()->json([
+            'message' => __('listings.manage.created'),
+            'listing' => ListingEditorResponse::summary($listing),
+            'edit_url' => route('listings.edit', $listing),
+            'section_url' => route('listings.section', [$listing, '__section__']),
+            'reload' => ['data', 'publish'],
+        ], 201);
     }
 
-    public function edit(Listing $listing): View
+    public function edit(Request $request, Listing $listing): View
     {
         Gate::authorize('manage', $listing);
 
-        return view('listings.form', ['listing' => $listing]);
+        $section = in_array($request->query('tab'), ListingEditorResponse::SECTIONS, true) ? $request->query('tab') : 'data';
+
+        return view('listings.editor', ['listing' => $listing, 'section' => $section]);
     }
 
-    public function update(SaveListingRequest $request, Listing $listing, ListingService $listings): RedirectResponse
+    /**
+     * The first step: title and description.
+     */
+    public function update(SaveListingRequest $request, Listing $listing, ListingService $listings): JsonResponse|RedirectResponse
     {
         $listings->update($listing, $request->validated());
 
-        return redirect()->route('listings.edit', $listing)->with('success', __('listings.manage.updated'));
+        return ListingEditorResponse::make($request, $listing, __('listings.manage.updated'), ['data']);
     }
 }

@@ -21,7 +21,7 @@ it('marks a period as unavailable, typed as dd/mm/aaaa hh:mm (RF-10)', function 
     expect($period->starts_at->format('Y-m-d H:i'))->toBe('2026-12-20 10:00')
         ->and($period->ends_at->format('Y-m-d H:i'))->toBe('2026-12-27 18:00');
 
-    $this->get(route('listings.edit', $listing))->assertSee('De 20/12/2026 10:00 até 27/12/2026 18:00');
+    $this->get(route('listings.section', [$listing, 'availability']))->assertSee('De 20/12/2026 10:00 até 27/12/2026 18:00');
 });
 
 it('refuses a period that overlaps a confirmed stay (RN-23)', function (BookingStatus $status) {
