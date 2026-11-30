@@ -21,6 +21,8 @@
     x-data="{ open: @js($panel !== null), panel: @js($panel ?? 'email'), email: @js($email) }"
     x-on:open-auth.window="open = true; panel = $event.detail || 'email'"
     x-on:keydown.escape.window="open = false"
+    x-on:close-auth="open = false"
+    x-effect="document.documentElement.classList.toggle('overflow-hidden', open)"
 >
     <x-auth-dialog x-show="open" x-transition.opacity.duration.300ms :style="$panel === null ? 'display: none' : null">
         <x-slot:back x-show="panel !== 'email'" x-transition.opacity x-on:click="panel = 'email'"></x-slot:back>
