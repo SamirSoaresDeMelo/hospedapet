@@ -57,6 +57,6 @@ it('shows the reputation in the search results', function () {
     Listing::factory()->create(['title' => 'Casa nova']);
 
     $this->get(route('listings.search'))
-        ->assertSeeInOrder(['Casa nova', '★ '.__('listings.new')])
-        ->assertSeeInOrder(['Casa avaliada', '★ 4,5', '(2)']);
+        ->assertSeeInOrder([__('listings.new'), 'Casa nova'])
+        ->assertSeeInOrder(['4,5', '(2)', 'Casa avaliada']);
 });

@@ -61,7 +61,7 @@ class ListingSearchService
                         ->where('ends_at', '>', $startsAt))
                     ->whereNotIn('id', $this->capacity->listingsWithoutRoom($startsAt, $endsAt, $petCount));
             })
-            ->with(['rates' => $matchingRate, 'food'])
+            ->with(['rates' => $matchingRate, 'food', 'photos'])
             ->withCount('reviews')
             ->withAvg('reviews', 'rating')
             ->latest('published_at')
