@@ -1,6 +1,7 @@
 @php
     // Opened by the button, by /pets/create, or again after a refused attempt, with what was typed.
-    $openNew = request()->boolean('new') || old('_pet_form') === 'create';
+    $sentForm = old('_pet_form');
+    $openNew = request()->boolean('new') || $sentForm === 'create';
 @endphp
 
 <x-page :title="__('pets.title')">
@@ -39,14 +40,32 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('pets.edit', $pet) }}" class="underline">{{ __('pets.edit_action') }}</a>
-                    <form method="POST" action="{{ route('pets.archive', $pet) }}" onsubmit="return confirm(@js(__('pets.confirm_archive')))">
+                    <button type="button" x-data x-on:click="$dispatch('open-dialog', 'edit-pet-{{ $pet->id }}')" class="font-semibold text-ink-surface underline">{{ __('pets.edit_action') }}</button>
+                    <form method="POST" action="{{ route('pets.destroy', $pet) }}"
+                          x-data x-on:submit.prevent="$dispatch('confirm-action', { title: @js(__('pets.confirm_delete_title', ['name' => $pet->name])), message: @js(__('pets.confirm_delete')), confirm: @js(__('pets.delete')), danger: true, form: $el })">
                         @csrf
-                        <button type="submit" class="text-red-700 underline">{{ __('pets.archive') }}</button>
+                        @method('DELETE')
+                        <button type="submit" class="font-semibold text-red-700 underline">{{ __('pets.delete') }}</button>
                     </form>
                 </div>
             </div>
         </x-card>
+
+        @php($formKey = "edit-{$pet->id}")
+        <x-dialog :name="'edit-pet-'.$pet->id" :title="__('pets.edit_title', ['name' => $pet->name])" :show="(int) request()->query('edit') === $pet->id || $sentForm === $formKey">
+            <form method="POST" action="{{ route('pets.update', $pet) }}" enctype="multipart/form-data" class="flex flex-col gap-4">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="_pet_form" value="{{ $formKey }}">
+
+                @include('pets.partials.fields', ['prefix' => "pet_{$pet->id}_", 'fresh' => $sentForm !== $formKey])
+
+                <div class="flex items-center justify-end gap-4">
+                    <button type="button" x-on:click="open = false" class="underline">{{ __('pets.cancel') }}</button>
+                    <x-button type="submit" class="px-8">{{ __('pets.save') }}</x-button>
+                </div>
+            </form>
+        </x-dialog>
     @empty
         <p>{{ __('pets.none') }}</p>
     @endforelse
@@ -57,7 +76,7 @@
             @csrf
             <input type="hidden" name="_pet_form" value="create">
 
-            @include('pets.partials.fields', ['pet' => new \App\Models\Pet])
+            @include('pets.partials.fields', ['pet' => new \App\Models\Pet, 'prefix' => 'new_pet_', 'fresh' => $sentForm !== 'create'])
 
             <div class="flex items-center justify-end gap-4">
                 <button type="button" x-on:click="open = false" class="underline">{{ __('pets.cancel') }}</button>

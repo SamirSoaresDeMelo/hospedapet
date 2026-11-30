@@ -6,6 +6,7 @@ use App\Http\Requests\SavePetRequest;
 use App\Models\Pet;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -34,11 +35,14 @@ class PetController extends Controller
         return redirect()->route('pets.index')->with('success', __('pets.created'));
     }
 
-    public function edit(Pet $pet): View
+    /**
+     * The form is a modal of the pets page; this address opens it there.
+     */
+    public function edit(Pet $pet): RedirectResponse
     {
         Gate::authorize('manage', $pet);
 
-        return view('pets.form', ['pet' => $pet]);
+        return redirect()->route('pets.index', ['edit' => $pet->id]);
     }
 
     public function update(SavePetRequest $request, Pet $pet): RedirectResponse
@@ -49,15 +53,24 @@ class PetController extends Controller
     }
 
     /**
-     * RN-23: pets are archived, never deleted.
+     * The owner deletes the pet. One that took part in bookings is archived instead, so their
+     * history keeps it (RN-23); for the owner, both leave the list.
      */
-    public function archive(Pet $pet): RedirectResponse
+    public function destroy(Pet $pet): RedirectResponse
     {
         Gate::authorize('manage', $pet);
 
-        $pet->forceFill(['archived_at' => now()])->save();
+        if (DB::table('booking_pets')->where('pet_id', $pet->id)->exists()) {
+            $pet->forceFill(['archived_at' => now()])->save();
+        } else {
+            $pet->delete();
 
-        return redirect()->route('pets.index')->with('success', __('pets.archived'));
+            if ($pet->photo_path !== null) {
+                Storage::disk('public')->delete($pet->photo_path);
+            }
+        }
+
+        return redirect()->route('pets.index')->with('success', __('pets.deleted'));
     }
 
     private function save(SavePetRequest $request, Pet $pet): void

@@ -2,6 +2,7 @@
 
 use App\Enums\PetSize;
 use App\Enums\PetSpecies;
+use App\Models\Booking;
 use App\Models\Pet;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -95,15 +96,55 @@ it('edits a pet, replacing and removing the photo', function () {
     Storage::disk('public')->assertMissing($second);
 });
 
-it('archives a pet without deleting it (RN-23)', function () {
-    $pet = Pet::factory()->create(['user_id' => $this->owner->id, 'name' => 'Rex']);
+it('deletes a pet that never took part in a booking, with its photo', function () {
+    $this->actingAs($this->owner)->post(route('pets.store'), petPayload(['name' => 'Rex', 'photo' => UploadedFile::fake()->image('rex.jpg')]));
+    $pet = Pet::sole();
 
-    $this->actingAs($this->owner)->post(route('pets.archive', $pet))->assertSessionHasNoErrors();
+    $this->delete(route('pets.destroy', $pet))
+        ->assertRedirect(route('pets.index'))
+        ->assertSessionHas('success', __('pets.deleted'));
+
+    $this->assertDatabaseCount('pets', 0);
+    Storage::disk('public')->assertMissing($pet->photo_path);
+    $this->get(route('pets.index'))->assertDontSee('Rex');
+});
+
+it('keeps a deleted pet that took part in a booking, archived for the history (RN-23)', function () {
+    $pet = Pet::factory()->create(['user_id' => $this->owner->id, 'name' => 'Rex']);
+    Booking::factory()->create(['pet_owner_id' => $this->owner->id])->pets()->attach($pet);
+
+    $this->actingAs($this->owner)->delete(route('pets.destroy', $pet))->assertSessionHas('success', __('pets.deleted'));
 
     expect($pet->refresh()->archived_at)->not->toBeNull();
     $this->assertDatabaseCount('pets', 1);
     $this->get(route('pets.index'))->assertDontSee('Rex');
     $this->get(route('pets.edit', $pet))->assertForbidden();
+});
+
+it('confirms the deletion with the site dialog', function () {
+    Pet::factory()->create(['user_id' => $this->owner->id, 'name' => 'Rex']);
+
+    $this->actingAs($this->owner)->get(route('pets.index'))
+        ->assertSee(__('pets.confirm_delete_title', ['name' => 'Rex']))
+        ->assertSee("\$dispatch('confirm-action'", escape: false);
+});
+
+it('edits a pet in a modal of the list, reopened with what was typed after a refused attempt', function () {
+    $pet = Pet::factory()->create(['user_id' => $this->owner->id, 'name' => 'Rex']);
+
+    $this->actingAs($this->owner)->get(route('pets.edit', $pet))->assertRedirect(route('pets.index', ['edit' => $pet->id]));
+    $this->get(route('pets.index', ['edit' => $pet->id]))
+        ->assertSee("\$dispatch('open-dialog', 'edit-pet-{$pet->id}')", escape: false)
+        ->assertSee('action="'.route('pets.update', $pet).'"', escape: false);
+
+    $this->from(route('pets.index'))
+        ->put(route('pets.update', $pet), petPayload(['_pet_form' => "edit-{$pet->id}", 'name' => 'Rex Novo', 'size' => 'gigante']))
+        ->assertSessionHasErrors('size');
+
+    $this->get(route('pets.index'))
+        ->assertSee('value="Rex Novo"', escape: false)
+        // The modal of the new pet stays empty: the error belongs to the edit.
+        ->assertSee('id="new_pet_name" type="text" name="name" value=""', escape: false);
 });
 
 it('keeps other users away from a pet (RNF-04)', function () {
@@ -113,7 +154,7 @@ it('keeps other users away from a pet (RNF-04)', function () {
     $this->get(route('pets.index'))->assertDontSee('Alheio');
     $this->get(route('pets.edit', $pet))->assertForbidden();
     $this->put(route('pets.update', $pet), petPayload())->assertForbidden();
-    $this->post(route('pets.archive', $pet))->assertForbidden();
+    $this->delete(route('pets.destroy', $pet))->assertForbidden();
 
     expect($pet->refresh()->name)->toBe('Alheio')
         ->and($pet->archived_at)->toBeNull();
