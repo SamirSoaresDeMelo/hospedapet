@@ -84,8 +84,9 @@
                         </form>
                     @else
                         <a href="{{ route('listings.search') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.search') }}</a>
-                        <a href="{{ route('login') }}" class="block px-4 py-2 font-body text-sm font-semibold text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.log_in') }}</a>
-                        <a href="{{ route('register') }}" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.register') }}</a>
+                        {{-- The modal opens over the current page; the links are the fallback without JavaScript. --}}
+                        <a href="{{ route('login') }}" x-on:click.prevent="$dispatch('open-auth', 'email')" class="block px-4 py-2 font-body text-sm font-semibold text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.log_in') }}</a>
+                        <a href="{{ route('register') }}" x-on:click.prevent="$dispatch('open-auth', 'register')" class="block px-4 py-2 font-body text-sm text-ink hover:bg-neutral-100 leading-[normal]">{{ __('layout.register') }}</a>
                     @endauth
                 </x-slot>
             </x-dropdown>

@@ -16,7 +16,8 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(): View
     {
-        return view('auth.login');
+        // The sign in modal opens over the home page (layouts/auth-modal).
+        return view('home');
     }
 
     /**
@@ -28,7 +29,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return redirect()->intended($this->pageBeforeSignIn($request));
     }
 
     /**
@@ -43,5 +44,19 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
+    }
+
+    /**
+     * The page where the modal was opened, or the dashboard when it was opened over the home page
+     * or by the sign in address.
+     */
+    private function pageBeforeSignIn(Request $request): string
+    {
+        $previous = url()->previous();
+        $path = '/'.ltrim((string) parse_url($previous, PHP_URL_PATH), '/');
+
+        return in_array($path, ['/', '/login', '/register'], true) || ! str_starts_with($previous, url('/'))
+            ? route('dashboard', absolute: false)
+            : $previous;
     }
 }
