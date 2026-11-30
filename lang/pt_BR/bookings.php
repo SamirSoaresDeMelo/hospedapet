@@ -15,6 +15,13 @@ return [
         ],
     ],
     'lists_label' => 'Tipo de reserva',
+    'filter_label' => 'Filtrar por situação',
+    'all_statuses' => 'Todas',
+    'deadlines' => [
+        'answer' => 'Responda até :date',
+        'pay' => 'Pague até :date',
+        'return' => 'Confirme a devolução até :date',
+    ],
     'search_action' => 'Buscar hospedagem',
     'roles' => [
         'pet_owner' => 'Tutor',
