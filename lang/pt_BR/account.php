@@ -13,4 +13,5 @@ return [
     'reputation' => 'Reputação',
     'view_public_profile' => 'Ver meu perfil público',
     'anonymized_name' => 'Conta excluída',
+    'deletion_blocked' => 'Você tem reservas em andamento ou pagamentos aguardando liberação. A conta poderá ser excluída quando elas forem concluídas.',
 ];

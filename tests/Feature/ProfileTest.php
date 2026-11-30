@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\BookingStatus;
+use App\Models\Booking;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -226,4 +228,32 @@ test('profile pages require authentication', function () {
     $this->get('/profile')->assertRedirect('/login');
     $this->patch('/profile', [])->assertRedirect('/login');
     $this->delete('/profile', [])->assertRedirect('/login');
+});
+
+test('the account cannot be deleted while a booking is open or awaits its release', function (string $role, BookingStatus $status, array $attributes) {
+    $booking = Booking::factory()->status($status)->create(['price_cents' => 47250, 'base_amount_cents' => 45000, ...$attributes]);
+    $user = $role === 'host' ? $booking->host : $booking->petOwner;
+
+    $this->actingAs($user)
+        ->from('/profile')
+        ->delete('/profile', ['password' => 'password'])
+        ->assertSessionHasErrorsIn('userDeletion', ['password' => __('account.deletion_blocked')])
+        ->assertRedirect('/profile');
+
+    expect($user->fresh()->anonymized_at)->toBeNull();
+})->with([
+    'requested, as pet owner' => ['pet_owner', BookingStatus::Requested, []],
+    'confirmed, as host' => ['host', BookingStatus::Confirmed, []],
+    'in progress, as pet owner' => ['pet_owner', BookingStatus::InProgress, []],
+    'completed without release, as host' => ['host', BookingStatus::Completed, []],
+]);
+
+test('the account can be deleted once its bookings are over and released', function () {
+    $booking = Booking::factory()->status(BookingStatus::Completed)->create(['price_cents' => 47250, 'released_at' => now()]);
+
+    $this->actingAs($booking->petOwner)
+        ->delete('/profile', ['password' => 'password'])
+        ->assertRedirect('/');
+
+    expect($booking->petOwner->fresh()->anonymized_at)->not->toBeNull();
 });
