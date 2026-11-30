@@ -1,75 +1,57 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
+@php
+    $section = 'text-base font-semibold text-ink-surface';
+@endphp
+
+<x-guest-layout :title="__('auth.screens.register_title')" :back="route('login', array_filter(['email' => request()->query('email')]))">
+    <x-auth-heading :title="__('auth.screens.register_title')" :subtitle="__('auth.screens.register_subtitle')" />
+
+    <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-6">
         @csrf
 
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
-        </div>
+        <fieldset class="flex flex-col gap-3">
+            <legend class="{{ $section }} mb-3">{{ __('auth.screens.name_section') }}</legend>
+            <x-field name="name" :label="__('auth.screens.full_name')" maxlength="100" required autofocus autocomplete="name" />
+            <p class="text-sm text-neutral-600">{{ __('auth.screens.name_hint') }}</p>
+        </fieldset>
 
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+        {{-- RF-01: contact data, shown only to the other party of a booking (RNF-03). --}}
+        <fieldset class="flex flex-col gap-3">
+            <legend class="{{ $section }} mb-3">{{ __('auth.screens.contact_section') }}</legend>
+            <x-field name="email" type="email" :label="__('auth.screens.email')" :value="request()->query('email')" maxlength="100" required autocomplete="username" />
+            <x-field name="phone" type="tel" :label="__('account.phone')" :placeholder="__('auth.screens.phone_placeholder')" maxlength="15" required autocomplete="tel-national" />
+        </fieldset>
 
-        <!-- Contact and location (RF-01) -->
-        @foreach (['phone' => ['tel', 'tel-national', 15], 'city' => ['text', 'address-level2', 60], 'neighborhood' => ['text', 'address-level3', 60]] as $field => [$type, $autocomplete, $max])
-            <div class="mt-4">
-                <x-input-label :for="$field" :value="__('account.'.$field)" />
-                <x-text-input :id="$field" class="block mt-1 w-full" :type="$type" :name="$field" :value="old($field)" :maxlength="$max" :autocomplete="$autocomplete" required />
-                <x-input-error :messages="$errors->get($field)" class="mt-2" />
+        <fieldset class="flex flex-col gap-3">
+            <legend class="{{ $section }} mb-3">{{ __('auth.screens.address_section') }}</legend>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <x-field name="city" :label="__('account.city')" maxlength="60" required autocomplete="address-level2" />
+                <x-field name="neighborhood" :label="__('account.neighborhood')" maxlength="60" required autocomplete="address-level3" />
             </div>
-        @endforeach
+            <p class="text-sm text-neutral-600">{{ __('auth.screens.address_hint') }}</p>
+        </fieldset>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        <fieldset class="flex flex-col gap-3">
+            <legend class="{{ $section }} mb-3">{{ __('auth.screens.password_section') }}</legend>
+            <x-field name="password" type="password" :label="__('auth.screens.password')" required autocomplete="new-password" />
+            <x-field name="password_confirmation" type="password" :label="__('auth.screens.password_confirmation')" required autocomplete="new-password" />
+        </fieldset>
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <!-- Consent (RF-04) -->
-        <div class="mt-4">
-            <label class="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
-                <input type="checkbox" name="terms" value="1" required class="mt-0.5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+        {{-- RF-04: without the acceptance there is no account. --}}
+        <div class="flex flex-col gap-1">
+            <label class="flex items-start gap-3 text-sm text-ink">
+                <input type="checkbox" name="terms" value="1" required @checked(old('terms')) class="mt-0.5 size-4 rounded border-neutral-300 text-primary focus:ring-primary">
                 <span>
                     {{ __('account.accept_prefix') }}
-                    <a href="{{ route('legal.terms') }}" target="_blank" class="underline">{{ __('legal.terms_title') }}</a>
+                    <a href="{{ route('legal.terms') }}" target="_blank" class="font-medium underline">{{ __('legal.terms_title') }}</a>
                     {{ __('account.accept_and') }}
-                    <a href="{{ route('legal.privacy') }}" target="_blank" class="underline">{{ __('legal.privacy_title') }}</a>.
+                    <a href="{{ route('legal.privacy') }}" target="_blank" class="font-medium underline">{{ __('legal.privacy_title') }}</a>.
                 </span>
             </label>
-            <x-input-error :messages="$errors->get('terms')" class="mt-2" />
+            @error('terms')
+                <p class="text-sm text-red-700">{{ $message }}</p>
+            @enderror
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
+        <x-button type="submit" class="w-full">{{ __('auth.screens.agree_and_continue') }}</x-button>
     </form>
 </x-guest-layout>

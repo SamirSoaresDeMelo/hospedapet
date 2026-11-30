@@ -1,39 +1,14 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
-        @csrf
+<x-guest-layout :title="__('auth.screens.reset_title')">
+    <x-auth-heading :title="__('auth.screens.reset_title')" :subtitle="__('auth.screens.reset_subtitle')" />
 
-        <!-- Password Reset Token -->
+    <form method="POST" action="{{ route('password.store') }}" class="flex flex-col gap-4">
+        @csrf
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+        <x-field name="email" type="email" :label="__('auth.screens.email')" :value="$request->email" required autocomplete="username" />
+        <x-field name="password" type="password" :label="__('auth.screens.new_password')" required autofocus autocomplete="new-password" />
+        <x-field name="password_confirmation" type="password" :label="__('auth.screens.password_confirmation')" required autocomplete="new-password" />
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
+        <x-button type="submit" class="w-full">{{ __('auth.screens.reset_button') }}</x-button>
     </form>
 </x-guest-layout>
