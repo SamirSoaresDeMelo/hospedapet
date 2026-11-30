@@ -113,3 +113,15 @@ it('lets only the host change the food', function () {
 
     expect($listing->refresh()->food)->toBeNull();
 });
+
+it('starts the food switch on only when the listing offers food', function (bool $offers) {
+    $listing = Listing::factory()->create();
+
+    if ($offers) {
+        $this->actingAs($listing->host)->put(route('listings.pricing.update', $listing), foodPayload());
+    }
+
+    $this->actingAs($listing->host)->get(route('listings.section', [$listing, 'pricing']))
+        ->assertOk()
+        ->assertSee('x-data="{ offers: '.($offers ? 'true' : 'false').' }"', escape: false);
+})->with(['offering food' => [true], 'not offering food' => [false]]);
