@@ -64,9 +64,9 @@
 
                 <div class="flex flex-col gap-4 pt-5">
                     @if ($booking->canBeCancelled())
-                        <a href="{{ route('bookings.cancel.confirm', $booking) }}" class="inline-flex h-[55px] items-center justify-center rounded-lg border border-ink px-6 font-body text-lg font-semibold text-ink hover:bg-ink/5">{{ __('bookings.cancel') }}</a>
+                        <a href="{{ route('bookings.cancel.confirm', $booking) }}" class="inline-flex h-[47px] items-center justify-center rounded-lg border border-ink px-6 font-body text-lg font-semibold text-ink hover:bg-ink/5">{{ __('bookings.cancel') }}</a>
                     @endif
-                    <a href="{{ route('bookings.index') }}" class="inline-flex h-[53px] items-center justify-center rounded-lg bg-secondary px-6 font-body text-lg font-semibold text-neutral-0 hover:bg-secondary/90">{{ __('bookings.confirmed.continue') }}</a>
+                    <a href="{{ route('bookings.index') }}" class="inline-flex h-[47px] items-center justify-center rounded-lg bg-secondary px-6 font-body text-lg font-semibold text-neutral-0 hover:bg-secondary/90">{{ __('bookings.confirmed.continue') }}</a>
                 </div>
             </dl>
         </div>

@@ -17,7 +17,7 @@
              this.danger = Boolean(detail.danger);
              this.form = detail.form ?? null;
              this.open = true;
-             this.$nextTick(() => document.getElementById('confirm-dialog-accept')?.focus());
+             this.$nextTick(() => document.getElementById('confirm-dialog-cancel')?.focus());
          },
          accept() {
              this.open = false;
@@ -36,10 +36,8 @@
                     <h2 id="confirm-dialog-title" class="font-display text-2xl font-bold text-ink-surface" x-text="title"></h2>
                     <p id="confirm-dialog-message" class="text-ink" x-text="message"></p>
                     <div class="mt-2 flex flex-wrap justify-end gap-3">
-                        <x-button variant="tertiary" class="h-[47px] px-6" x-on:click="open = false">{{ __('layout.confirm.cancel') }}</x-button>
-                        <button type="button" id="confirm-dialog-accept" x-on:click="accept()" x-text="confirmLabel"
-                                class="inline-flex h-[47px] items-center justify-center rounded-lg px-6 font-body text-lg font-semibold text-neutral-0 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-                                :class="danger ? 'bg-red-700 hover:bg-red-800' : 'bg-primary hover:bg-primary/90'"></button>
+                        <x-button variant="tertiary" id="confirm-dialog-cancel" x-on:click="open = false">{{ __('layout.confirm.cancel') }}</x-button>
+                        <x-button class="px-6" x-on:click="accept()" x-text="confirmLabel" x-bind:class="danger && '!bg-red-700 hover:!bg-red-800'"></x-button>
                     </div>
                 </section>
             </div>
