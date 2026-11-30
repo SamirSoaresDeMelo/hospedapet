@@ -257,3 +257,34 @@ test('the account can be deleted once its bookings are over and released', funct
 
     expect($booking->petOwner->fresh()->anonymized_at)->not->toBeNull();
 });
+
+test('the profile uses the components of the site', function () {
+    $user = User::factory()->create(['phone' => '38999990000']);
+
+    $this->actingAs($user)->get('/profile')
+        ->assertOk()
+        ->assertSee(__('profile.data_title'))
+        ->assertSee('photoCropper', escape: false)
+        ->assertSee('x-phone-mask', escape: false)
+        ->assertSee('value="38999990000"', escape: false)
+        ->assertSee("\$dispatch('open-dialog', 'delete-account')", escape: false)
+        ->assertDontSee('Profile Information');
+});
+
+test('a refused password change shows its errors in the password form', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->from('/profile')
+        ->put(route('password.update'), ['current_password' => 'errada', 'password' => 'nova-senha-123', 'password_confirmation' => 'nova-senha-123'])
+        ->assertSessionHasErrorsIn('updatePassword', 'current_password');
+
+    $this->get('/profile')->assertSee(__('validation.current_password'));
+});
+
+test('a refused account deletion reopens its dialog with the reason', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->from('/profile')->delete('/profile', ['password' => 'errada']);
+
+    $this->get('/profile')->assertSee('open: true', escape: false);
+});
