@@ -21,7 +21,9 @@ test('new users can register', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('profile.edit'));
+
+    $this->get(route('profile.edit'))->assertSee(__('profile.welcome_text'));
 
     $user = User::sole();
     expect($user->phone)->toBe('38999990000')
