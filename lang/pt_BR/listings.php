@@ -2,16 +2,12 @@
 
 return [
     'reviews_count' => ':count avaliações',
-    'superhost' => 'Superhost',
     'new' => 'Novo',
     'photo' => 'Foto :number do anúncio',
 
     'hosted_by' => 'Espaço hospedado por :name',
     'show_more' => 'Mostrar mais',
     'show_less' => 'Mostrar menos',
-
-    'amenities_title' => 'O que esse lugar oferece',
-    'show_all_amenities' => 'Mostrar todas as comodidades',
 
     'pricing_title' => 'Preços por diária',
     'pricing_fee_note' => 'Valores por pet, com a taxa de serviço de 5% inclusa.',
@@ -44,36 +40,20 @@ return [
     'keyboard_shortcuts' => 'Atalhos de teclado',
     'clear_dates' => 'Limpar datas',
 
-    'rare_find_title' => 'Achado raro!',
-    'rare_find_body' => 'Este anfitrião está quase sempre lotado.',
     'from_price' => 'a partir de',
     'per_night' => 'noite',
     'book' => 'Reservar',
     'not_charged_yet' => 'Você ainda não será cobrado',
     'own_listing' => 'Este é o seu anúncio.',
 
-    'rating_categories' => [
-        'cleanliness' => 'Limpeza',
-        'care' => 'Cuidado',
-        'communication' => 'Comunicação',
-        'location' => 'Localização',
-        'check_in' => 'Check-in',
-        'value' => 'Valor',
-    ],
     'show_all_reviews' => 'Mostrar todas as :count avaliações',
     'no_reviews_yet' => 'Este anúncio ainda não tem avaliações.',
 
     'meet_your_host' => 'Conheça seu anfitrião',
-    'verified_host' => 'Anfitrião verificado',
     'reviews_label' => 'avaliações',
     'stars_label' => 'estrelas',
     'months_hosting' => 'meses hospedando',
-    'is_superhost' => ':name é superhost',
-    'superhost_description' => 'Superhosts são anfitriões experientes, com ótimas avaliações e que se empenham em oferecer estadias incríveis para os hóspedes.',
-    'host_info' => 'Informações do anfitrião',
     'host_profile' => 'Ver o perfil do anfitrião',
-    'response_rate' => 'Taxa de resposta: :rate',
-    'response_time' => 'Responde em até :time',
 
     'statuses' => [
         'draft' => 'Rascunho',

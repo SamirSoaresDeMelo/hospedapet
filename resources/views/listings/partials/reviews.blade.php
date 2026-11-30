@@ -13,19 +13,6 @@
     </h2>
 
     @if ($hasReviews)
-        <dl class="flex flex-col gap-2 font-sf text-ink">
-            @foreach ($listing['rating_breakdown'] ?? [] as $category => $score)
-                <div class="flex items-center">
-                    <dt class="w-[174px] text-sm leading-[normal]">{{ __("listings.rating_categories.{$category}") }}</dt>
-                    <dd class="flex items-center gap-3">
-                        <span class="relative h-1 w-[104px] rounded bg-neutral-200">
-                            <span class="absolute inset-y-0 left-0 rounded bg-ink" style="width: {{ $score / 5 * 100 }}%"></span>
-                        </span>
-                        <span class="text-xs font-medium leading-[26px]">{{ number_format($score, 1, ',', '') }}</span>
-                    </dd>
-                </div>
-            @endforeach
-        </dl>
 
         {{-- Reviews arrive already sorted newest first (RF-13); the view keeps that order. --}}
         <div class="grid gap-y-[39px] md:grid-cols-2 md:gap-x-[61px]">
