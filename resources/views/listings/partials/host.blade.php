@@ -7,11 +7,14 @@
 
     <div class="flex flex-col gap-12 lg:flex-row lg:items-start lg:gap-[104px]">
         <div class="flex flex-col items-center gap-10 overflow-clip rounded-xl bg-neutral-50 px-6 py-[31px] shadow-elevation-3 sm:flex-row sm:gap-[100px] sm:self-start sm:pl-20 sm:pr-3">
-            <div class="flex w-[126px] flex-col items-center">
-                <img src="{{ $host['photo'] ?? asset('images/placeholders/avatar-host.svg') }}" alt="" class="size-[100px] rounded-full object-cover">
-                <div class="flex w-full flex-col items-center gap-1">
-                    <p class="w-full text-center text-[40px] font-medium text-ink-surface leading-[normal]">{{ $host['name'] }}</p>
-                </div>
+            <div class="flex w-full max-w-[220px] flex-col items-center gap-3">
+                {{-- The placeholder draws its own verified badge, so only an uploaded photo is cut round. --}}
+                @if ($host['photo'])
+                    <img src="{{ $host['photo'] }}" alt="" class="size-[100px] shrink-0 rounded-full object-cover">
+                @else
+                    <img src="{{ asset('images/placeholders/avatar-host.svg') }}" alt="" class="size-[100px] shrink-0">
+                @endif
+                <p class="w-full break-words text-center text-[32px] font-medium leading-tight text-ink-surface">{{ $host['name'] }}</p>
             </div>
 
             <dl class="flex w-[190px] flex-col gap-3">
