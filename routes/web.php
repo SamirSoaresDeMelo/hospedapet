@@ -8,6 +8,7 @@ use App\Http\Controllers\BookingRequestController;
 use App\Http\Controllers\BookingResponseController;
 use App\Http\Controllers\ConfirmReturnController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingPhotoController;
 use App\Http\Controllers\MessageController;
@@ -26,9 +27,7 @@ use App\Http\Controllers\UpdateListingRatesController;
 use App\Http\Controllers\WalletController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', HomeController::class)->name('home');
 
 Route::view('/listings/preview', 'listings.show', [
     'listing' => [
