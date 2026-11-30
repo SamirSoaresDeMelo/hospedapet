@@ -2,7 +2,6 @@
 @php
     use App\Enums\ListingStatus;
     use App\Enums\PetSize;
-    use App\Support\Money;
 
     $status = $listing->status;
     $percent = $checklist->percent();
@@ -71,7 +70,6 @@
                         {{ $rate->species->label() }} · {{ $rate->size->label() }}:
                         @if ($rate->isPriced())
                             <x-money :cents="$rate->daily_rate_cents" class="font-semibold" />
-                            <span class="text-neutral-600">({{ __('listings.rate_manager.owner_sees') }} <x-money :cents="Money::withServiceFee($rate->daily_rate_cents)" />)</span>
                         @else
                             <span class="text-primary">{{ __('listings.pets.unpriced') }}</span>
                         @endif

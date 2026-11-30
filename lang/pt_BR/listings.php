@@ -4,13 +4,24 @@ return [
     'reviews_count' => ':count avaliações',
     'new' => 'Novo',
     'photo' => 'Foto :number do anúncio',
+    'gallery' => [
+        'title' => 'Fotos do anúncio',
+        'open' => 'Ver a foto :number em tela cheia',
+        'show_all' => 'Mostrar todas as fotos',
+        'more' => '+:count',
+        'counter' => ':current de :total',
+        'previous' => 'Foto anterior',
+        'next' => 'Próxima foto',
+        'close' => 'Fechar',
+        'none' => 'Sem fotos',
+    ],
 
     'hosted_by' => 'Espaço hospedado por :name',
     'show_more' => 'Mostrar mais',
     'show_less' => 'Mostrar menos',
 
     'pricing_title' => 'Preços por diária',
-    'pricing_fee_note' => 'Valores por pet, com a taxa de serviço de 5% inclusa.',
+    'pricing_fee_note' => 'Valores por pet.',
     'species_label' => 'Espécie',
     'size_label' => 'Porte',
     'daily_rate_label' => 'Diária',
@@ -26,7 +37,7 @@ return [
 
     'food_title' => 'Ração oferecida',
     'food_price_prefix' => 'Adicional de',
-    'food_price_suffix' => 'por pet por dia, com a taxa de serviço inclusa.',
+    'food_price_suffix' => 'por pet por dia.',
     'food_compatible_with' => 'Compatível com:',
     'food_not_offered' => 'Este anfitrião não oferece ração.',
 
@@ -179,7 +190,7 @@ return [
 
     'pricing' => [
         'title' => 'Diária e ração de cada pet',
-        'hint' => 'Informe quanto você recebe por pet por diária e, se quiser, a ração que oferece a cada tipo de pet. O tutor vê os valores com a taxa de serviço de :fee%.',
+        'hint' => 'Informe quanto você recebe por pet por diária e, se quiser, a ração que oferece a cada tipo de pet.',
         'daily_rate_label' => 'Diária por pet',
         'needs_pets' => 'Adicione os tipos de pet aceitos para definir as diárias.',
         'go_to_pets' => 'Ir para Vagas e pets',
@@ -217,7 +228,6 @@ return [
     ],
 
     'rate_manager' => [
-        'owner_sees' => 'O tutor vê',
         'used_by_stays' => 'Há estadias confirmadas com :species de porte :size: esse tipo de pet não pode ser removido.',
     ],
 
