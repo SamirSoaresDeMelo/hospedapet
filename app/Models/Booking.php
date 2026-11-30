@@ -188,6 +188,22 @@ class Booking extends Model
     }
 
     /**
+     * RF-23: the deadline the user has to act on, highlighted in the panel: answer, pay or confirm
+     * the return. Null when nothing waits for this user.
+     *
+     * @return array{action: string, due: CarbonInterface}|null
+     */
+    public function deadlineFor(User $user): ?array
+    {
+        return match (true) {
+            $this->canBeAnsweredBy($user) => ['action' => 'answer', 'due' => ($this->response_due_at ?? $this->starts_at)->min($this->starts_at)],
+            $this->canBePaidBy($user) => ['action' => 'pay', 'due' => ($this->payment_due_at ?? $this->starts_at)->min($this->starts_at)],
+            $this->canConfirmReturn($user) => ['action' => 'return', 'due' => $this->automaticReleaseAt()],
+            default => null,
+        };
+    }
+
+    /**
      * RF-16: the pet owner may give up before paying, the host only after accepting.
      */
     public function canBeWithdrawnBy(User $user): bool

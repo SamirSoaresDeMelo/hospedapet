@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -45,13 +46,19 @@ class BookingController extends Controller
 
     private function list(User $user, string $role): View
     {
+        // RF-23: an optional filter by status; an unknown value shows every booking.
+        $status = BookingStatus::tryFrom((string) request()->query('status'));
+
         return view('bookings.index', [
             'role' => $role,
+            'status' => $status,
             'bookings' => Booking::query()
                 ->where(Booking::column($role), $user->id)
+                ->when($status, fn ($query) => $query->where('status', $status))
                 ->with(['listing', 'petOwner', 'host', 'pets'])
                 ->latest('id')
-                ->paginate(20),
+                ->paginate(20)
+                ->withQueryString(),
             'counts' => [
                 'pet_owner' => Booking::query()->where('pet_owner_id', $user->id)->count(),
                 'host' => Booking::query()->where('host_id', $user->id)->count(),
