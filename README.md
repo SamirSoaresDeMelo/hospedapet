@@ -4,7 +4,7 @@ Marketplace web de hospedagem domiciliar para pets. Qualquer pessoa pode anuncia
 
 Projeto acadêmico da disciplina de Gerência de Projetos de Software, desenvolvido pela **Equipe LifeTech**. O objetivo é entregar um MVP funcional, sem operação comercial e sem movimentação financeira real.
 
-> **Status:** em desenvolvimento. Congelamento de funcionalidades em 15/11/2026, encerramento em 27/11/2026 e apresentação em 04/12/2026.
+> **Status:** MVP concluído, com todos os fluxos do escopo implementados e testados. Apresentação em 04/12/2026.
 
 ---
 
@@ -15,6 +15,7 @@ Projeto acadêmico da disciplina de Gerência de Projetos de Software, desenvolv
 - [Stack](#stack)
 - [Arquitetura](#arquitetura)
 - [Como rodar localmente](#como-rodar-localmente)
+- [Dados de demonstração](#dados-de-demonstração)
 - [Rotinas agendadas e e-mails](#rotinas-agendadas-e-e-mails)
 - [Testes](#testes)
 - [Documentação do projeto](#documentação-do-projeto)
@@ -27,26 +28,36 @@ Projeto acadêmico da disciplina de Gerência de Projetos de Software, desenvolv
 
 **Conta e perfil**
 - Conta única: o mesmo usuário atua como tutor e/ou anfitrião
-- Cadastro, login, redefinição de senha por e-mail, consentimento LGPD e exclusão de conta com anonimização
-- Cadastro de pets (espécie, porte, raça, idade, necessidades especiais)
+- Cadastro e login em um modal sobre a página atual, com redefinição de senha no próprio modal
+- Consentimento LGPD, edição do perfil com foto e exclusão de conta com anonimização
+- Cadastro de pets em modal, com foto recortada em 1:1: cães, gatos, pássaros, coelhos, porquinhos-da-índia, hamsters e tartarugas, em três portes
 
 **Anúncios (anfitrião)**
-- Anúncio com endereço, fotos e número de vagas (pets simultâneos)
-- Diária por espécie × porte
-- Ração oferecida, com valor adicional e compatibilidade por espécie × porte
-- Calendário de indisponibilidade; publicar, pausar e arquivar
+- Editor em etapas, salvo sem recarregar a página: dados e fotos, endereço, vagas e tipos de pet, valores, disponibilidade e publicação
+- A etapa de publicação mostra o progresso, o que falta e um resumo do anúncio
+- Diária por espécie × porte e, para cada tipo de pet, uma ração própria opcional com valor adicional
+- Períodos de indisponibilidade; publicar, pausar e arquivar
+- Um anúncio publicado sempre mantém ao menos um tipo de pet com diária; arquivar encerra as solicitações em aberto
 
 **Busca e reserva (tutor)**
-- Busca por cidade/bairro, período, espécie, porte, quantidade de pets, preço e ração compatível
-- Solicitação de reserva com escolha de ração por pet, instruções de remédios e petshop (informativo)
+- Barra de busca que se expande, com cidade, período em calendário e espécie
+- Resultados com filtros em linha (preço, espécie, porte, bairro, quantidade de pets, ração) e ordenação
+- Página do anúncio com galeria em tela cheia, calendário que já desabilita as noites indisponíveis e preço que acompanha as datas escolhidas
+- Solicitação de reserva com resumo de valores calculado em tempo real, escolha de ração por pet, remédios e petshop (informativo)
 - Pagamento simulado, cancelamento, interrupção e confirmação de devolução do pet
 
 **Núcleo e comunicação**
 - Máquina de estados da reserva com histórico de eventos
 - Controle de capacidade por vagas, sem excesso mesmo com pagamentos simultâneos
-- Carteira simulada com saldo e extrato; taxa de serviço de 5%
+- Carteira com saldo e extrato; taxa de serviço de 5%
 - Painel de reservas (visões de tutor e de anfitrião), mensagens por reserva, notificações internas e por e-mail
-- Avaliação pós-estadia e reputação do anfitrião
+- Telefone e e-mail das partes visíveis entre elas somente depois do pagamento, como o endereço completo
+- Avaliação pós-estadia e reputação do anúncio e do anfitrião
+
+**Páginas institucionais**
+- Central de Ajuda, Opções de cancelamento, Recursos para anfitriões, Dos nossos fundadores e Informações da empresa
+- Formulário "Reporte um problema", que registra o relato no log da aplicação
+- Páginas de erro (404, 403, 419, 500…) em português
 
 Fora do escopo do MVP: pagamento real, saque, SMS/push, painel administrativo, reagendamento, app nativo. A lista completa está na Declaração do Escopo.
 
@@ -62,12 +73,14 @@ O detalhamento (RN-01 a RN-24) está na **Especificação de Requisitos de Softw
 | Prazos | O anfitrião responde em até 48 h; o tutor paga em até 24 h após o aceite; ambos os prazos vencem no início da estadia |
 | Capacidade | A soma de pets em reservas confirmadas ou em andamento nunca excede as vagas do anúncio, verificada na mesma transação do pagamento |
 | Valores | Valor base `V` = diárias + ração; preço ao tutor `P = V × 1,05`; valores congelados na solicitação |
+| Ração | Opcional, definida por tipo de pet (espécie × porte), com descrição e valor por dia próprios |
 | Cancelamento | Pelo anfitrião: 100% de reembolso. Pelo tutor: 100% com 12 h ou mais de antecedência, 50% com menos |
 | Interrupção | Pelo tutor: imediata, sem reembolso. Pelo anfitrião: exige aceite do tutor; reembolso da parte restante + 15% da parte cumprida |
 | Liberação | Após o fim da estadia, o tutor confirma a devolução do pet; sem confirmação, a liberação é automática em 3 dias |
+| Privacidade | Endereço completo, telefone e e-mail só aparecem entre as partes com a reserva paga; a exclusão de conta apaga rua, número e CEP dos anúncios |
 | Dinheiro | Valores sempre em **centavos (inteiros)**. Tutor e anfitrião são arredondados; a plataforma recebe a diferença, então a soma sempre fecha |
 
-Os parâmetros (taxa, prazos, percentuais) ficam em `config/hospedapet.php`, nunca fixos no código.
+Os parâmetros (taxa, prazos, percentuais) ficam em `config/hospedapet.php`, nunca fixos no código. As páginas institucionais leem os mesmos valores, então os textos acompanham as regras.
 
 ---
 
@@ -75,19 +88,19 @@ Os parâmetros (taxa, prazos, percentuais) ficam em `config/hospedapet.php`, nun
 
 | Camada | Tecnologia |
 |---|---|
-| Back-end | PHP 8.2+, Laravel 11+ |
-| Front-end | Blade + Alpine.js, assets com Vite |
-| Banco de dados | MySQL 8 (InnoDB) |
+| Back-end | PHP 8.3+, Laravel 13 |
+| Front-end | Blade + Alpine.js 3 + Tailwind CSS 3, assets com Vite |
+| Banco de dados | MySQL 8 (InnoDB); SQLite no desenvolvimento e nos testes |
 | Rotinas | Agendador do Laravel (`schedule:run` a cada minuto) |
 | E-mail | Notificações do Laravel (canal `mail`) via SMTP |
-| Testes | PHPUnit (`php artisan test`) |
-| Estilo de código | Laravel Pint (PSR-12) |
+| Testes | Pest (`php artisan test`) |
+| Estilo de código | Laravel Pint |
 
 ---
 
 ## Arquitetura
 
-Aplicação monolítica MVC. Controllers ficam finos e as regras de negócio ficam em classes de serviço testáveis.
+Aplicação monolítica MVC. Controllers ficam finos e as regras de negócio ficam em classes de serviço testáveis. O detalhamento está em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```
 app/
@@ -99,11 +112,14 @@ app/
 ├── Notifications/    # notificações internas e e-mails
 ├── Policies/         # autorização por recurso
 ├── Services/         # regras de negócio (estados, capacidade, preços, liquidação)
+├── Support/          # objetos de apoio (cotação, checklist do anúncio, textos das políticas)
+├── View/             # componentes e view composers do Blade
 └── Console/Commands/ # rotinas agendadas (expirações, conclusão, liberação)
 config/hospedapet.php # parâmetros de negócio
 lang/pt_BR/           # todos os textos da interface
-resources/views/      # Blade, organizado por módulo
-docs/                 # documentos do projeto (TAP, Escopo, ERS, EAP, Cronograma)
+resources/views/      # Blade, organizado por módulo (pages/ e errors/ incluídos)
+resources/js/         # componentes Alpine (editor do anúncio, galeria, calendário, cotação…)
+docs/                 # documentos do projeto
 ```
 
 Os nomes de domínio em inglês estão no [glossário do CONTRIBUTING](CONTRIBUTING.md#glossário-de-domínio).
@@ -112,7 +128,7 @@ Os nomes de domínio em inglês estão no [glossário do CONTRIBUTING](CONTRIBUT
 
 ## Como rodar localmente
 
-**Pré-requisitos:** PHP 8.2+, Composer, Node.js 20+, MySQL 8.
+**Pré-requisitos:** PHP 8.3+ (com a extensão GD), Composer, Node.js 20+ e MySQL 8, ou SQLite.
 
 ```bash
 git clone <url-do-repositorio> hospedapet
@@ -139,24 +155,49 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Crie as tabelas com os dados fictícios de demonstração e suba a aplicação:
+Para usar SQLite, basta `DB_CONNECTION=sqlite`: o banco fica em `database/database.sqlite`.
+
+Crie as tabelas e suba a aplicação:
 
 ```bash
-php artisan migrate --seed
+php artisan migrate
 php artisan storage:link
 
 npm run dev          # em um terminal
 php artisan serve    # em outro terminal
 ```
 
-Acesse `http://localhost:8000`.
+Acesse `http://localhost:8000`. O banco começa vazio; para preenchê-lo, veja [Dados de demonstração](#dados-de-demonstração).
 
-A foto de perfil aceita até 5 MB. O PHP vem limitado a 2 MB por arquivo, então ajuste o `php.ini` e reinicie o servidor:
+Fotos de perfil, de pets e de anúncios aceitam até 5 MB. O PHP vem limitado a 2 MB por arquivo, então ajuste o `php.ini` e reinicie o servidor:
 
 ```ini
 upload_max_filesize = 5M
 post_max_size = 8M
 ```
+
+---
+
+## Dados de demonstração
+
+O `DatabaseSeeder` não cria nada: os dados fictícios (RNF-03) são criados somente quando pedidos.
+
+```bash
+php artisan db:seed --class=DemoSeeder
+```
+
+Para recomeçar do zero, apagando os dados locais: `php artisan migrate:fresh` e depois o comando acima. O seeder não roda em produção nem duas vezes no mesmo banco.
+
+Todas as contas usam a senha `password`. Quatro delas percorrem o fluxo inteiro, com uma reserva em cada estado:
+
+| Conta | Papel na demonstração |
+|---|---|
+| `carol@example.com` | Anfitriã: responde uma solicitação, tem uma estadia em andamento e uma a liberar |
+| `bruno@example.com` | Anfitrião: tem uma reserva aceita aguardando pagamento |
+| `lucia@example.com` | Tutora: paga, confirma uma devolução e avalia |
+| `marcos@example.com` | Tutor: tem reservas solicitadas, confirmadas e concluídas |
+
+Em volta delas, o seeder cria cerca de 110 anfitriões e tutores com seus pets de todas as espécies, 100 anúncios em Montes Claros e cidades vizinhas, um ano de estadias com avaliações e lançamentos na carteira, reservas futuras e mensagens. As datas são relativas ao dia em que o seeder roda, então os prazos aparecem em andamento na apresentação.
 
 ---
 
@@ -174,21 +215,21 @@ Em produção, configure o cron:
 * * * * * cd /caminho/do/projeto && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Para e-mails em desenvolvimento, use `MAIL_MAILER=log`, que grava os e-mails em `storage/logs`, ou um SMTP de testes (Mailpit, Mailtrap). Uma falha no envio de e-mail nunca desfaz a operação nem a notificação interna.
+Para e-mails em desenvolvimento, use `MAIL_MAILER=log`, que grava os e-mails em `storage/logs`, ou um SMTP de testes (Mailpit, Mailtrap). Uma falha no envio de e-mail nunca desfaz a operação nem a notificação interna. Os relatos do formulário "Reporte um problema" também vão para `storage/logs`.
 
 ---
 
 ## Testes
 
 ```bash
-php artisan test            # toda a suíte
-php artisan test --filter=Booking
-./vendor/bin/pint --test    # verificação de estilo
+php artisan test --compact          # toda a suíte
+php artisan test --filter=Booking   # só os testes de um assunto
+./vendor/bin/pint --test            # verificação de estilo
 ```
 
-As regras de estados, capacidade e liquidação ficam na suíte unitária, com tempo simulado (RNF-11): `php artisan test --testsuite=Unit`. As regras ainda sem implementação aparecem como pendentes (`todo`).
+As regras de estados, capacidade e liquidação ficam na suíte unitária, com tempo simulado (RNF-11): `php artisan test --testsuite=Unit`.
 
-A suíte roda em SQLite na memória. O teste de confirmações simultâneas para a última vaga (RNF-05) precisa de MySQL, em um banco cujo nome termine em `_test`, que é recriado a cada execução. No PowerShell:
+A suíte roda em SQLite na memória, onde as regras de integridade do banco (gatilhos e restrições `CHECK`) não existem: elas só são criadas no MySQL. O teste de confirmações simultâneas para a última vaga (RNF-05) precisa de MySQL, em um banco cujo nome termine em `_test`, que é recriado a cada execução. No PowerShell:
 
 ```powershell
 $env:DB_CONNECTION='mysql'; $env:DB_DATABASE='hospedapet_test'
@@ -202,7 +243,7 @@ Ações centrais e regras de negócio têm testes obrigatórios. Veja a [políti
 
 ## Documentação do projeto
 
-Documentos de gerência estão no `drive` compartilhado.
+Documentos de gerência (TAP, Declaração do Escopo, ERS, EAP e Cronograma) estão no `drive` compartilhado. A arquitetura do código está em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 As tarefas estão no Jira, com um épico por ramo da EAP. Cada branch, commit e PR referencia a chave da tarefa.
 
@@ -215,7 +256,6 @@ As tarefas estão no Jira, com um épico por ramo da EAP. Cada branch, commit e 
 | Henrique Cardoso de Souza | Gerente do projeto / Tech Lead |
 | Samir Soares de Melo | Desenvolvimento back-end |
 | Pedro Lucas Barbosa Fernandes | Desenvolvimento front-end / UX |
-| Davi Alexandre Neves da Silveira | Banco de dados e qualidade (DBA / QA) |
 
 Patrocinadora: Janine Fabiana Prates Teixeira Oliveira.
 
