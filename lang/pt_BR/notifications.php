@@ -4,7 +4,6 @@ return [
     'title' => 'Notificações',
     'none' => 'Você não tem notificações.',
     'unread' => '{1} 1 notificação não lida|[2,*] :count notificações não lidas',
-    'mark_all_read' => 'Marcar todas como lidas',
     'greeting' => 'Olá, :name!',
     'open_booking' => 'Ver a reserva',
     'salutation' => 'Equipe HospedaPet',

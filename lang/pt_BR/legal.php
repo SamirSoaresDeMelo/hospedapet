@@ -14,7 +14,6 @@ return [
     'version' => 'Versão :version',
     'updated_at' => 'Última atualização em 29 de novembro de 2026',
     'contents' => 'Nesta página',
-    'clause' => 'Cláusula :number',
     'terms_title' => 'Termos de uso',
     'privacy_title' => 'Política de privacidade',
     'definitions_title' => 'Definições',

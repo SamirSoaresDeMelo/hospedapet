@@ -2,13 +2,6 @@
 
 return [
     'title' => 'Hospedagem domiciliar para pets',
-    'search_label' => 'Buscar hospedagem',
-    'where' => 'Onde?',
-    'where_placeholder' => 'Buscar cidade',
-    'check_in' => 'Entrada',
-    'check_out' => 'Saída',
-    'pets' => 'Pets',
-    'search' => 'Buscar',
     'popular' => 'Anfitriões muito procurados',
     'large_dogs' => 'Acomodações ideais para cães de grande porte',
     'see_all' => 'Ver todos na busca',
