@@ -56,25 +56,75 @@ class DemoSeeder extends Seeder
     /** Other cities of the region, so the city filter has something to choose. */
     private const OTHER_CITIES = ['Bocaiúva', 'Janaúba', 'Pirapora', 'Francisco Sá', 'Salinas'];
 
-    private const PLACES = [
-        'Casa com quintal', 'Apartamento pet friendly', 'Chácara espaçosa', 'Sobrado com área verde',
-        'Casa térrea aconchegante', 'Lar tranquilo para gatos', 'Casa com varanda', 'Sítio com muito espaço',
-        'Apartamento com tela de proteção', 'Casa com jardim murado',
+    /**
+     * Kinds of place, each with the pets it takes ("species.size") and how often it shows up:
+     * most hosts take dogs and cats, a few specialize in cats, birds or small pets.
+     */
+    private const PROFILES = [
+        'dogs_and_cats' => [
+            'weight' => 14,
+            'places' => ['Casa com quintal', 'Apartamento pet friendly', 'Chácara espaçosa', 'Sobrado com área verde', 'Casa térrea aconchegante', 'Casa com varanda', 'Sítio com muito espaço', 'Casa com jardim murado'],
+            'pets' => ['dog.small', 'dog.medium', 'dog.large', 'cat.small', 'cat.medium', 'cat.large'],
+        ],
+        'cats' => [
+            'weight' => 2,
+            'places' => ['Lar tranquilo para gatos', 'Apartamento com tela de proteção'],
+            'pets' => ['cat.small', 'cat.medium', 'cat.large'],
+        ],
+        'birds' => [
+            'weight' => 2,
+            'places' => ['Casa com viveiro para pássaros', 'Varanda ampla para aves'],
+            'pets' => ['bird.small', 'bird.medium', 'bird.large'],
+        ],
+        'small_pets' => [
+            'weight' => 3,
+            'places' => ['Cantinho para pets pequenos', 'Lar para coelhos e roedores', 'Casa com jardim para pets pequenos'],
+            'pets' => ['rabbit.small', 'rabbit.medium', 'guinea_pig.small', 'hamster.small', 'turtle.small', 'turtle.medium', 'bird.small'],
+        ],
+    ];
+
+    /** Base daily rates in cents, before the variation of each host. */
+    private const RATES = [
+        'dog.small' => 5000, 'dog.medium' => 7000, 'dog.large' => 9000,
+        'cat.small' => 4500, 'cat.medium' => 5000, 'cat.large' => 5500,
+        'bird.small' => 2500, 'bird.medium' => 3000, 'bird.large' => 4500,
+        'rabbit.small' => 3000, 'rabbit.medium' => 3500, 'guinea_pig.small' => 2500,
+        'hamster.small' => 2000, 'turtle.small' => 2500, 'turtle.medium' => 3000,
     ];
 
     private const DESCRIPTIONS = [
-        'Quintal gramado e murado, com sombra o dia todo.',
-        'Passeios duas vezes ao dia, de manhã cedo e no fim da tarde.',
-        'Trabalho em casa, então os pets nunca ficam sozinhos.',
-        'Envio fotos e vídeos todos os dias para o tutor acompanhar.',
-        'Todas as janelas têm tela de proteção.',
-        'Tenho experiência com pets idosos e com remédios de uso contínuo.',
-        'Há uma área coberta para os dias de chuva.',
-        'Moro perto de uma praça arborizada, ótima para os passeios.',
-        'Cada pet tem sua caminha e potes próprios.',
-        'Já cuidei de pets de amigos e vizinhos por muitos anos.',
-        'Ambiente calmo, sem crianças pequenas em casa.',
-        'Tenho um cão dócil que adora companhia.',
+        'shared' => [
+            'Trabalho em casa, então os pets nunca ficam sozinhos.',
+            'Envio fotos e vídeos todos os dias para o tutor acompanhar.',
+            'Tenho experiência com pets idosos e com remédios de uso contínuo.',
+            'Já cuidei de pets de amigos e vizinhos por muitos anos.',
+            'Ambiente calmo, sem crianças pequenas em casa.',
+        ],
+        'dogs_and_cats' => [
+            'Quintal gramado e murado, com sombra o dia todo.',
+            'Passeios duas vezes ao dia, de manhã cedo e no fim da tarde.',
+            'Todas as janelas têm tela de proteção.',
+            'Há uma área coberta para os dias de chuva.',
+            'Moro perto de uma praça arborizada, ótima para os passeios.',
+            'Cada pet tem sua caminha e potes próprios.',
+            'Tenho um cão dócil que adora companhia.',
+        ],
+        'cats' => [
+            'Todas as janelas têm tela de proteção.',
+            'Arranhadores, prateleiras e caixas de areia limpas todos os dias.',
+            'Casa silenciosa, sem cães.',
+        ],
+        'birds' => [
+            'Viveiro amplo, protegido do sol forte e da chuva.',
+            'Gaiolas limpas todos os dias e água sempre fresca.',
+            'Casa sem gatos, tranquila para as aves.',
+        ],
+        'small_pets' => [
+            'Casa sem cães e gatos, tranquila para pets pequenos.',
+            'Gaiolas e terrários limpos todos os dias.',
+            'Ofereço verduras frescas de acordo com a dieta de cada pet.',
+            'Tenho experiência com coelhos, roedores e tartarugas.',
+        ],
     ];
 
     private const COLORS = ['#C1633A', '#3E5C4E', '#E0A458', '#7A4E3B', '#5B7F95', '#A3B18A', '#B5838D', '#6D597A', '#D08C60', '#4A6670'];
@@ -82,11 +132,31 @@ class DemoSeeder extends Seeder
     private const FOODS = [
         'dog' => ['Golden Fórmula Adultos', 'Premier Pet Adultos', 'Royal Canin Mini Adult', 'Pedigree Nutrição Essencial', 'Biofresh Adultos', 'Quatree Supreme'],
         'cat' => ['Whiskas Gatos Adultos', 'Golden Gatos Castrados', 'Premier Gatos Adultos', 'Royal Canin Indoor'],
+        'bird' => ['Megazoo Calopsitas', 'Alcon Club Periquitos', 'Nutrópica Papagaios'],
+        'rabbit' => ['Nutricon Coelhos', 'Supra Funny Bunny'],
+        'guinea_pig' => ['Alcon Club Porquinho-da-índia', 'Nutrópica Porquinho-da-índia'],
+        'hamster' => ['Alcon Club Hamster', 'Zootekna Hamster'],
+        'turtle' => ['Reptolife Tartarugas', 'Alcon Reptomix'],
     ];
+
+    /** The sizes each species comes in, the most common first and repeated. */
+    private const SIZES = [
+        'dog' => ['small', 'medium', 'large'],
+        'cat' => ['small', 'small', 'medium'],
+        'bird' => ['small', 'small', 'medium', 'large'],
+        'rabbit' => ['small', 'medium'],
+        'guinea_pig' => ['small'],
+        'hamster' => ['small'],
+        'turtle' => ['small', 'medium'],
+    ];
+
+    /** How common each species is among the pet owners, in shares of 100. */
+    private const SPECIES_SHARES = ['dog' => 45, 'cat' => 25, 'bird' => 9, 'rabbit' => 7, 'guinea_pig' => 6, 'hamster' => 5, 'turtle' => 3];
 
     private const PET_NAMES = [
         'Thor', 'Mel', 'Luna', 'Bob', 'Nina', 'Max', 'Belinha', 'Fred', 'Lola', 'Pipoca', 'Simba', 'Amora', 'Toby', 'Mia',
         'Paçoca', 'Bidu', 'Frida', 'Zeca', 'Cacau', 'Pandora', 'Rex', 'Jade', 'Chico', 'Kiara', 'Oliver', 'Maya', 'Bento', 'Duda',
+        'Piu', 'Kiwi', 'Floquinho', 'Pingo', 'Bolinha', 'Manteiga', 'Tico', 'Teco', 'Lua', 'Jujuba',
     ];
 
     private const BREEDS = [
@@ -96,6 +166,15 @@ class DemoSeeder extends Seeder
         'cat.small' => ['Siamês', 'Persa', 'Vira-lata', 'Angorá'],
         'cat.medium' => ['Maine Coon', 'Ragdoll', 'Vira-lata'],
         'cat.large' => ['Maine Coon', 'Savannah'],
+        'bird.small' => ['Periquito', 'Calopsita', 'Canário'],
+        'bird.medium' => ['Agapornis', 'Calopsita'],
+        'bird.large' => ['Papagaio', 'Arara'],
+        'rabbit.small' => ['Mini Lop', 'Holandês Anão'],
+        'rabbit.medium' => ['Lionhead', 'Fuzzy Lop'],
+        'guinea_pig.small' => ['Inglês', 'Peruano', 'Abissínio'],
+        'hamster.small' => ['Sírio', 'Anão Russo', 'Chinês'],
+        'turtle.small' => ['Tigre-d\'água'],
+        'turtle.medium' => ['Jabuti-piranga', 'Tigre-d\'água'],
     ];
 
     /** Comments by rating (RN-21). */
@@ -229,13 +308,32 @@ class DemoSeeder extends Seeder
 
     private function crowdPet(User $owner): Pet
     {
-        $species = $this->faker->randomElement([PetSpecies::Dog, PetSpecies::Dog, PetSpecies::Cat]);
-        $size = $species === PetSpecies::Cat
-            ? $this->faker->randomElement([PetSize::Small, PetSize::Small, PetSize::Medium])
-            : $this->faker->randomElement(PetSize::cases());
+        $species = PetSpecies::from($this->weighted(self::SPECIES_SHARES));
+        $size = PetSize::from($this->faker->randomElement(self::SIZES[$species->value]));
+        $maximumAge = in_array($species, [PetSpecies::Hamster, PetSpecies::GuineaPig], true) ? 5 : 14;
 
         return $this->pet($owner, $this->faker->randomElement(self::PET_NAMES), $species, $size,
-            $this->faker->randomElement(self::BREEDS["{$species->value}.{$size->value}"] ?? ['Vira-lata']), $this->faker->numberBetween(1, 14));
+            $this->faker->randomElement(self::BREEDS["{$species->value}.{$size->value}"] ?? ['Sem raça definida']), $this->faker->numberBetween(1, $maximumAge));
+    }
+
+    /**
+     * One of the keys, drawn in proportion to its weight.
+     *
+     * @param  array<string, int>  $weights
+     */
+    private function weighted(array $weights): string
+    {
+        $draw = $this->faker->numberBetween(1, array_sum($weights));
+
+        foreach ($weights as $key => $weight) {
+            $draw -= $weight;
+
+            if ($draw <= 0) {
+                return $key;
+            }
+        }
+
+        return array_key_first($weights);
     }
 
     private function crowdListing(User $host, int $index): Listing
@@ -244,11 +342,13 @@ class DemoSeeder extends Seeder
         $city = $inOtherCity ? $this->faker->randomElement(self::OTHER_CITIES) : 'Montes Claros';
         $neighborhood = $inOtherCity ? 'Centro' : $this->faker->randomElement(array_keys(self::NEIGHBORHOODS));
         $preposition = $inOtherCity ? 'em' : self::NEIGHBORHOODS[$neighborhood];
-        $place = $this->faker->randomElement(self::PLACES);
+        $profile = $this->weighted(array_map(fn (array $kind): int => $kind['weight'], self::PROFILES));
+        $place = $this->faker->randomElement(self::PROFILES[$profile]['places']);
         $title = $inOtherCity ? "{$place} em {$city}" : "{$place} {$preposition} {$neighborhood}";
 
-        $description = implode(' ', $this->faker->randomElements(self::DESCRIPTIONS, $this->faker->numberBetween(2, 4)));
-        [$rates, $foods] = $this->crowdPrices(str_contains($place, 'gatos'));
+        $sentences = [...self::DESCRIPTIONS[$profile], ...self::DESCRIPTIONS['shared']];
+        $description = implode(' ', $this->faker->randomElements($sentences, $this->faker->numberBetween(2, 4)));
+        [$rates, $foods] = $this->crowdPrices(self::PROFILES[$profile]['pets']);
 
         $status = match (true) {
             $index % 25 === 0 => ListingStatus::Archived,
@@ -269,22 +369,21 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * RF-08 and RN-08: the kinds of pet accepted with their daily rates, and the food of some.
+     * RF-08 and RN-08: some of the kinds of pet the place takes, with their daily rates, and the
+     * food of some of them.
      *
+     * @param  list<string>  $accepted  "species.size" the kind of place takes
      * @return array{0: array<string, int>, 1: array<string, array{0: string, 1: int}>}
      */
-    private function crowdPrices(bool $catsOnly): array
+    private function crowdPrices(array $accepted): array
     {
-        $base = ['dog.small' => 5000, 'dog.medium' => 7000, 'dog.large' => 9000, 'cat.small' => 4500, 'cat.medium' => 5000, 'cat.large' => 5500];
-        $combinations = $catsOnly
-            ? ['cat.small', 'cat.medium']
-            : $this->faker->randomElements(array_keys($base), $this->faker->numberBetween(1, 4));
+        $combinations = $this->faker->randomElements($accepted, $this->faker->numberBetween(1, min(4, count($accepted))));
 
         $rates = [];
         $foods = [];
 
         foreach ($combinations as $combination) {
-            $rates[$combination] = $base[$combination] + $this->faker->numberBetween(-3, 8) * 500;
+            $rates[$combination] = max(1500, self::RATES[$combination] + $this->faker->numberBetween(-3, 8) * 500);
 
             if ($this->faker->boolean(45)) {
                 $foods[$combination] = [$this->faker->randomElement(self::FOODS[explode('.', $combination)[0]]), $this->faker->numberBetween(6, 15) * 100];

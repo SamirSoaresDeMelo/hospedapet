@@ -2,8 +2,10 @@
 
 use App\Enums\BookingStatus;
 use App\Enums\ListingStatus;
+use App\Enums\PetSpecies;
 use App\Models\Booking;
 use App\Models\Listing;
+use App\Models\ListingRate;
 use App\Models\Message;
 use App\Models\Pet;
 use App\Models\Review;
@@ -40,6 +42,12 @@ it('fills the search with a crowd of hosts, pets, reviews and wallet entries', f
         ->and(Review::count())->toBeGreaterThan(100)
         ->and(Message::count())->toBeGreaterThan(0)
         ->and(WalletEntry::whereNotNull('user_id')->count())->toBeGreaterThan(100);
+
+    // Every species has pets and listings that take them.
+    foreach (PetSpecies::cases() as $species) {
+        expect(Pet::where('species', $species)->exists())->toBeTrue("No {$species->value} pet")
+            ->and(ListingRate::where('species', $species)->exists())->toBeTrue("No listing for {$species->value}");
+    }
 
     // RN-01: nobody books the own listing.
     expect(Booking::whereColumn('pet_owner_id', 'host_id')->exists())->toBeFalse();
