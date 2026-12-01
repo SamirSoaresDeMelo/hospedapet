@@ -26,10 +26,6 @@
                 {{ __('layout.become_host') }}
             </a>
 
-            <button type="button" class="shrink-0 rounded-full" aria-label="{{ __('layout.language') }}">
-                <img src="{{ asset('images/icons/globe.svg') }}" alt="" class="size-[18px]">
-            </button>
-
             @auth
                 {{-- RF-26: the counter of unread notifications. --}}
                 @php
