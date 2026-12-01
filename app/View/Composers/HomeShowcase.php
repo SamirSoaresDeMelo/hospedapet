@@ -34,8 +34,7 @@ class HomeShowcase
                 ->get(),
             'places' => [
                 'all' => $this->places(null),
-                PetSpecies::Dog->value => $this->places(PetSpecies::Dog),
-                PetSpecies::Cat->value => $this->places(PetSpecies::Cat),
+                ...collect(PetSpecies::cases())->mapWithKeys(fn (PetSpecies $species): array => [$species->value => $this->places($species)])->all(),
             ],
         ]);
     }

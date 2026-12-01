@@ -9,8 +9,6 @@ return [
     'places' => 'O que você procura?',
     'tabs' => [
         'all' => 'Popular',
-        'dog' => 'Cães',
-        'cat' => 'Gatos',
     ],
     'no_places' => 'Ainda não há anúncios para esses pets.',
     'listings_count' => '{1} 1 hospedagem|[2,*] :count hospedagens',
