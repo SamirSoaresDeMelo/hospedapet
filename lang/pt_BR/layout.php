@@ -5,7 +5,6 @@ return [
     'brand_second_line' => 'Pet',
     'home' => 'Página inicial do HospedaPet',
     'become_host' => 'Torne-se um anfitrião',
-    'language' => 'Idioma',
     'open_menu' => 'Abrir menu',
     'log_in' => 'Entrar',
     'register' => 'Cadastrar-se',
