@@ -7,6 +7,7 @@ use App\Models\Listing;
 use App\Models\ListingPhoto;
 use App\Models\ListingRate;
 use App\Models\Review;
+use App\Services\CapacityService;
 
 /**
  * The data of the public listing page (RF-13), in the shape its Blade partials read.
@@ -59,6 +60,7 @@ class ListingPage
                 'check_in' => null,
                 'check_out' => null,
                 'min_date' => now()->toDateString(),
+                'blocked' => app(CapacityService::class)->unavailableNights($listing),
             ],
             'rating' => $reputation->average,
             'reviews_count' => $reputation->count,

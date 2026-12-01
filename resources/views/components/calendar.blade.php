@@ -24,7 +24,7 @@
                     <button type="button" class="flex h-9 items-center justify-center transition-colors duration-150 disabled:cursor-default"
                             :class="{ 'bg-neutral-200': isBetween(day) }" :disabled="! isSelectable(day)" x-on:click="{{ $pick }}; $dispatch('change')">
                         <span class="flex size-9 items-center justify-center rounded-full transition-colors duration-150"
-                              :class="{ 'bg-ink-surface text-neutral-50': isEdge(day), 'text-neutral-300': ! isEdge(day) && ! isSelectable(day), 'text-ink hover:ring-1 hover:ring-inset hover:ring-ink': ! isEdge(day) && isSelectable(day), 'invisible': ! day.inMonth }"
+                              :class="{ 'bg-ink-surface text-neutral-50': isEdge(day), 'text-neutral-300': ! isEdge(day) && ! isSelectable(day), 'line-through': ! isEdge(day) && ! isSelectable(day) && isBlocked(day) && ! isPast(day), 'text-ink hover:ring-1 hover:ring-inset hover:ring-ink': ! isEdge(day) && isSelectable(day), 'invisible': ! day.inMonth }"
                               x-text="day.day"></span>
                     </button>
                 </template>

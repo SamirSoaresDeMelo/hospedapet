@@ -15,6 +15,7 @@
                  'checkIn' => $listing['calendar']['check_in'],
                  'checkOut' => $listing['calendar']['check_out'],
                  'minDate' => $listing['calendar']['min_date'],
+                 'blocked' => $listing['calendar']['blocked'],
                  'labels' => [
                      'nightsOne' => trans_choice('listings.nights_in', 1, ['count' => ':count', 'city' => $listing['city']]),
                      'nightsMany' => trans_choice('listings.nights_in', 2, ['count' => ':count', 'city' => $listing['city']]),

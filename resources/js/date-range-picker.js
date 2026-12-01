@@ -19,10 +19,13 @@ const monthName = (timestamp, style) =>
 
 /**
  * A calendar of two months. In range mode it picks a check in and a check out; with single: true
- * it picks one day, kept in checkIn.
+ * it picks one day, kept in checkIn. Blocked days start a night the listing cannot take: no stay
+ * starts on them or goes through them, but one may end on them.
  */
-export default function dateRangePicker({ month, checkIn = null, checkOut = null, minDate, labels = {}, single = false }) {
+export default function dateRangePicker({ month, checkIn = null, checkOut = null, minDate, labels = {}, single = false, blocked = [] }) {
     const [initialYear, initialMonth] = month.split('-').map(Number);
+    const blockedDays = new Set(blocked);
+    const sortedBlocked = [...blocked].sort();
 
     return {
         viewYear: initialYear,
@@ -97,8 +100,27 @@ export default function dateRangePicker({ month, checkIn = null, checkOut = null
             return day.iso < this.minDate;
         },
 
+        isBlocked(day) {
+            return blockedDays.has(day.iso);
+        },
+
+        // The first blocked night after the check in: the last day the stay may end on.
+        get lastCheckOut() {
+            return this.checkIn ? (sortedBlocked.find((iso) => iso > this.checkIn) ?? null) : null;
+        },
+
         isSelectable(day) {
-            return day.inMonth && !this.isPast(day);
+            if (!day.inMonth || this.isPast(day)) {
+                return false;
+            }
+
+            const choosingCheckOut = !this.single && this.checkIn && !this.checkOut && day.iso > this.checkIn;
+
+            if (choosingCheckOut) {
+                return this.lastCheckOut === null || day.iso <= this.lastCheckOut;
+            }
+
+            return !this.isBlocked(day);
         },
 
         isEdge(day) {

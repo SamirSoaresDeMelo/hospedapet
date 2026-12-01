@@ -174,3 +174,19 @@ it('lists the listings without room for the pets', function () {
         ->and($full(2))->toBe([$this->listing->id])
         ->and($full(2))->not->toContain($free->id);
 });
+
+it('lists the nights blocked by the host or without a free slot, from noon to noon (RF-10, RN-03)', function () {
+    $this->listing->unavailablePeriods()->create(['starts_at' => at('20 10:00'), 'ends_at' => at('22 18:00')]);
+    // Full from the 10th at 10:00 to the 12th at 10:00; one slot left on the 12th.
+    stay($this->listing, '10 10:00', '12 10:00', 3);
+    stay($this->listing, '12 10:00', '13 10:00', 2);
+
+    expect($this->capacity->unavailableNights($this->listing, 31))
+        ->toBe(['2026-12-09', '2026-12-10', '2026-12-11', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22']);
+});
+
+it('lists no night when nothing blocks the listing', function () {
+    stay($this->listing, '10 10:00', '12 10:00', 1, BookingStatus::Requested);
+
+    expect($this->capacity->unavailableNights($this->listing))->toBe([]);
+});
