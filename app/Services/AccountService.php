@@ -44,10 +44,12 @@ class AccountService
         $photos = $user->pets()->pluck('photo_path')->push($user->photo_path)->filter()->all();
 
         DB::transaction(function () use ($user): void {
-            // Listings leave the search and are kept for the history (RN-23).
+            // Listings leave the search and are kept for the history (RN-23). The street, number and
+            // CEP point to the person's home (RNF-03); the neighborhood and the city stay, as public.
             $user->listings()
                 ->where('status', '!=', ListingStatus::Archived->value)
                 ->update(['status' => ListingStatus::Archived->value, 'archived_at' => now()]);
+            $user->listings()->update(['street' => null, 'street_number' => null, 'zip_code' => null]);
 
             // Pets are kept for the history (RN-23), without photo and free text.
             $user->pets()->update(['photo_path' => null, 'special_needs' => null]);
