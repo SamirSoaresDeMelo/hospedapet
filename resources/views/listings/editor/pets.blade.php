@@ -41,7 +41,7 @@
             <p class="rounded-xl border border-dashed border-neutral-300 px-4 py-6 text-center text-neutral-600">{{ __('listings.pets.none') }}</p>
         @else
             <ul class="grid gap-3 sm:grid-cols-2">
-                @foreach ($listing->rates->sortBy(fn ($rate) => $rate->species->value.array_search($rate->size, PetSize::cases(), true)) as $rate)
+                @foreach ($listing->rates->sortBy(fn ($rate) => array_search($rate->species, PetSpecies::cases(), true).array_search($rate->size, PetSize::cases(), true)) as $rate)
                     <li class="flex animate-fade-in-up items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-0 px-4 py-3">
                         <div class="flex items-center gap-3">
                             <span class="flex size-10 items-center justify-center rounded-full bg-primary-light text-primary" aria-hidden="true">

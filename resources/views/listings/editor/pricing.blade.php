@@ -1,8 +1,9 @@
 {{-- Step "Valores": for each kind of pet, its daily rate (RF-08) and its own food (RF-09, RN-08). Expects $listing. --}}
 @php
     use App\Enums\PetSize;
+    use App\Enums\PetSpecies;
 
-    $rates = $listing->rates->sortBy(fn ($rate) => $rate->species->value.array_search($rate->size, PetSize::cases(), true));
+    $rates = $listing->rates->sortBy(fn ($rate) => array_search($rate->species, PetSpecies::cases(), true).array_search($rate->size, PetSize::cases(), true));
 @endphp
 
 @if ($rates->isEmpty())
