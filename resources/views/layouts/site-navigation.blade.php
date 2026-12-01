@@ -11,12 +11,8 @@
          x-data="searchBar(@js(['city' => $searchCity, 'species' => $searchSpeciesValue, 'speciesOptions' => $searchSpecies]))"
          x-on:click.outside="close()" x-on:focusout="leave($event)" x-on:keydown.escape.window="close()">
     <nav class="relative flex items-center gap-6 px-4 pb-4 pt-6 sm:px-12">
-        <a href="{{ url('/') }}" class="flex shrink-0 items-start gap-2.5" aria-label="{{ __('layout.home') }}">
-            <img src="{{ asset('images/brand/logo.png') }}" alt="" class="size-[52px] rounded-lg object-cover">
-            <span class="flex w-20 flex-col font-display text-xl font-bold leading-[19px] text-ink">
-                <span>{{ __('layout.brand_first_line') }}</span>
-                <span>{{ __('layout.brand_second_line') }}</span>
-            </span>
+        <a href="{{ url('/') }}" class="shrink-0 rounded-lg transition-opacity duration-150 hover:opacity-90" aria-label="{{ __('layout.home') }}">
+            <img src="{{ asset('images/brand/hospedapet-icon-text-right-light.png') }}" alt="" class="h-[52px] w-auto">
         </a>
 
         @include('layouts.search-bar')
