@@ -1,23 +1,42 @@
 @php
     $columns = [
-        ['title' => 'layout.footer.support', 'width' => 'sm:w-[199px]', 'links' => ['layout.footer.help_center', 'layout.footer.cancellation_options', 'layout.footer.report_problem']],
-        ['title' => 'layout.footer.hosting', 'width' => 'sm:w-[289px]', 'links' => ['layout.footer.list_your_space', 'layout.footer.host_resources']],
-        ['title' => 'layout.footer.company', 'width' => 'sm:w-[289px]', 'links' => ['layout.footer.founders']],
+        ['title' => 'layout.footer.support', 'width' => 'sm:w-[199px]', 'links' => [
+            'layout.footer.help_center' => route('pages.help'),
+            'layout.footer.cancellation_options' => route('pages.cancellation'),
+            'layout.footer.report_problem' => route('pages.report'),
+        ]],
+        ['title' => 'layout.footer.hosting', 'width' => 'sm:w-[289px]', 'links' => [
+            'layout.footer.list_your_space' => route('listings.create'),
+            'layout.footer.host_resources' => route('pages.host-resources'),
+        ]],
+        ['title' => 'layout.footer.company', 'width' => 'sm:w-[289px]', 'links' => [
+            'layout.footer.founders' => route('pages.founders'),
+        ]],
     ];
     $legalLinks = [
         'layout.footer.privacy' => route('legal.privacy'),
         'layout.footer.terms' => route('legal.terms'),
-        'layout.footer.company_info' => '#',
+        'layout.footer.company_info' => route('pages.company'),
+    ];
+    // The profiles of HospedaPet on each network.
+    $socialLinks = [
+        'social-1' => ['Facebook', 'https://www.facebook.com/hospedapet'],
+        'social-2' => ['X (Twitter)', 'https://x.com/hospedapet'],
+        'social-3' => ['Instagram', 'https://www.instagram.com/hospedapet'],
     ];
 @endphp
 
 <footer class="flex flex-col gap-[65px] bg-ink px-4 pb-6 pt-16 sm:px-10 lg:px-20">
     <div class="flex flex-wrap items-start gap-x-6 gap-y-10">
+        <a href="{{ route('home') }}" class="w-full shrink-0 sm:w-[199px]" aria-label="{{ __('layout.home') }}">
+            <img src="{{ asset('images/brand/hospedapet-icon-text-right-dark.png') }}" alt="" class="h-16 w-auto rounded-xl">
+        </a>
+
         @foreach ($columns as $column)
             <div class="flex w-full flex-col items-start gap-4 {{ $column['width'] }}">
                 <h2 class="text-lg font-semibold text-primary leading-[normal]">{{ __($column['title']) }}</h2>
-                @foreach ($column['links'] as $link)
-                    <a href="#" class="text-base text-primary-light hover:underline leading-[normal]">{{ __($link) }}</a>
+                @foreach ($column['links'] as $link => $url)
+                    <a href="{{ $url }}" class="text-base text-primary-light hover:underline leading-[normal]">{{ __($link) }}</a>
                 @endforeach
             </div>
         @endforeach
@@ -35,20 +54,13 @@
                 @endforeach
             </div>
 
-            <div class="flex items-start gap-10">
-                <button type="button" class="flex items-center gap-1 font-medium underline">
-                    <img src="{{ asset('images/icons/globe-primary.svg') }}" alt="">
-                    {{ __('layout.footer.current_language') }}
-                </button>
-
-                <div class="flex items-start gap-4" aria-label="{{ __('layout.footer.social_media') }}">
-                    @foreach (['social-1', 'social-2', 'social-3'] as $icon)
-                        <a href="#">
-                            <img src="{{ asset("images/icons/{$icon}.svg") }}" alt="" class="size-6">
-                        </a>
-                    @endforeach
-                </div>
-            </div>
+            <nav class="flex items-start gap-4" aria-label="{{ __('layout.footer.social_media') }}">
+                @foreach ($socialLinks as $icon => [$network, $url])
+                    <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" class="transition-opacity duration-150 hover:opacity-80" aria-label="{{ __('layout.footer.social_profile', ['network' => $network]) }}">
+                        <img src="{{ asset("images/icons/{$icon}.svg") }}" alt="" class="size-6">
+                    </a>
+                @endforeach
+            </nav>
         </div>
     </div>
 </footer>

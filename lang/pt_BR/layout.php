@@ -1,8 +1,6 @@
 <?php
 
 return [
-    'brand_first_line' => 'Hospeda',
-    'brand_second_line' => 'Pet',
     'home' => 'Página inicial do HospedaPet',
     'become_host' => 'Torne-se um anfitrião',
     'open_menu' => 'Abrir menu',
@@ -46,7 +44,7 @@ return [
         'privacy' => 'Privacidade',
         'terms' => 'Termos',
         'company_info' => 'Informações da empresa',
-        'current_language' => 'Português (BR)',
         'social_media' => 'Redes sociais',
+        'social_profile' => 'HospedaPet no :network (abre em uma nova aba)',
     ],
 ];
