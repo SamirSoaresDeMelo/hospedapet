@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Listing;
 use App\Services\BookingRequestService;
+use App\Services\CapacityService;
 use App\Support\ListingPage;
 use App\Support\LocalDateTime;
 use App\Support\Quote;
 use App\Support\QuoteLine;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -19,7 +21,7 @@ use Illuminate\View\View;
  */
 class BookingRequestController extends Controller
 {
-    public function create(Request $request, Listing $listing): View
+    public function create(Request $request, Listing $listing, CapacityService $capacity): View
     {
         abort_unless(Gate::allows('view', $listing), 404);
 
@@ -31,6 +33,8 @@ class BookingRequestController extends Controller
             'page' => ListingPage::from($listing),
             'pets' => $request->user()->pets()->active()->orderBy('name')->get(),
             'summary' => session('booking_summary'),
+            // RF-10 and RN-03: the nights the calendar does not offer.
+            'blockedNights' => $capacity->unavailableNights($listing),
             // The days chosen on the listing page or in the search come in the query string.
             'startsAt' => is_string($request->query('starts_at')) ? LocalDateTime::fromTyped($request->query('starts_at')) : null,
             'endsAt' => is_string($request->query('ends_at')) ? LocalDateTime::fromTyped($request->query('ends_at')) : null,
@@ -38,13 +42,20 @@ class BookingRequestController extends Controller
     }
 
     /**
-     * Checks every rule and shows the amounts, without sending anything.
+     * Checks every rule and shows the amounts, without sending anything. The request page asks for
+     * them in the background on every change of the form.
      */
-    public function review(StoreBookingRequest $request, Listing $listing, BookingRequestService $requests): RedirectResponse
+    public function review(StoreBookingRequest $request, Listing $listing, BookingRequestService $requests): JsonResponse|RedirectResponse
     {
         abort_unless(Gate::allows('view', $listing), 404);
 
         $quote = $requests->quote($listing, $request->user(), $request->toData());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'html' => view('bookings.partials.request-summary', ['summary' => $this->summary($quote)])->render(),
+            ]);
+        }
 
         return redirect()->route('bookings.request.create', $listing)
             ->withInput()

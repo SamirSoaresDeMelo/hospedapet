@@ -1,8 +1,9 @@
 {{--
     The period of a stay: the days in a calendar dropdown (as in the search bar) and the check in and
-    check out times in dropdown selects. Sends $start and $end as "2026-12-05T14:00".
+    check out times in dropdown selects. Sends $start and $end as "2026-12-05T14:00". $blocked lists the
+    nights the listing cannot take (CapacityService::unavailableNights), disabled in the calendar.
 --}}
-@props(['start', 'end', 'label', 'startValue' => null, 'endValue' => null])
+@props(['start', 'end', 'label', 'startValue' => null, 'endValue' => null, 'blocked' => []])
 
 @php
     use App\Support\LocalDateTime;
@@ -19,7 +20,7 @@
 @endphp
 
 <div class="flex flex-col gap-4"
-     x-data="dateRangePicker(@js(['month' => $checkIn ? substr($checkIn, 0, 7) : now()->format('Y-m'), 'checkIn' => $checkIn, 'checkOut' => $checkOut, 'minDate' => now()->toDateString()]))">
+     x-data="dateRangePicker(@js(['month' => $checkIn ? substr($checkIn, 0, 7) : now()->format('Y-m'), 'checkIn' => $checkIn, 'checkOut' => $checkOut, 'minDate' => now()->toDateString(), 'blocked' => $blocked]))">
     <div class="flex flex-col gap-4" x-data="{ open: false, startTime: @js(LocalDateTime::time($startValue) ?? '12:00'), endTime: @js(LocalDateTime::time($endValue) ?? '12:00') }">
         <input type="hidden" name="{{ $start }}" value="{{ $startValue }}" :value="moment(checkIn, startTime)">
         <input type="hidden" name="{{ $end }}" value="{{ $endValue }}" :value="moment(checkOut, endTime)">
@@ -45,7 +46,7 @@
                 <x-calendar pick="select(day); if (checkIn && checkOut) open = false" />
                 <div class="mt-3 flex items-center justify-between border-t border-neutral-200 pt-3 text-sm">
                     <span class="text-neutral-600" x-text="checkIn && ! checkOut ? @js(__('listings.select_check_out')) : @js(__('listings.select_check_in'))"></span>
-                    <button type="button" x-on:click="clear()" class="font-semibold text-ink-surface underline">{{ __('listings.clear_dates') }}</button>
+                    <button type="button" x-on:click="clear(); $dispatch('change')" class="font-semibold text-ink-surface underline">{{ __('listings.clear_dates') }}</button>
                 </div>
             </div>
 

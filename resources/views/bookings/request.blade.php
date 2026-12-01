@@ -5,6 +5,7 @@
     $rates = $listing->rates->filter->isPriced()->keyBy(fn ($rate) => "{$rate->species->value}.{$rate->size->value}");
     $chosen = array_map('intval', (array) old('pets', []));
     $hasPetShop = (bool) old('has_pet_shop', false);
+    $summaryHtml = $summary === null ? '' : view('bookings.partials.request-summary', ['summary' => $summary])->render();
 @endphp
 
 <x-page :title="__('bookings.request.title')" width="max-w-5xl">
@@ -15,15 +16,16 @@
 
     <x-flash />
 
-    {{-- Any change after the summary hides the send button until the summary is updated. --}}
-    <div class="grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start" x-data="{ dirty: false }">
-        <form id="booking-request" method="POST" action="{{ route('bookings.request.review', $listing) }}" class="flex flex-col gap-6" @input="dirty = true" @change="dirty = true">
+    {{-- The summary follows every change of the form; the request is sent only with a current one. --}}
+    <div class="grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start"
+         x-data="bookingQuote(@js(['url' => route('bookings.request.review', $listing), 'failed' => __('bookings.request.quote_failed'), 'html' => $summaryHtml]))">
+        <form id="booking-request" x-ref="form" method="POST" action="{{ route('bookings.request.store', $listing) }}" class="flex flex-col gap-6" @input="schedule()" @change="schedule()">
             @csrf
 
             <x-card>
                 <h2 class="text-lg font-semibold text-ink-surface">{{ __('bookings.request.period') }}</h2>
                 <p class="text-sm text-neutral-600">{{ __('bookings.request.period_hint', ['max' => config('hospedapet.max_nights')]) }}</p>
-                <x-date-range-field start="starts_at" end="ends_at" :label="__('bookings.request.dates')" :start-value="$startsAt" :end-value="$endsAt" />
+                <x-date-range-field start="starts_at" end="ends_at" :label="__('bookings.request.dates')" :start-value="$startsAt" :end-value="$endsAt" :blocked="$blockedNights" />
             </x-card>
 
             <x-card>
@@ -127,52 +129,25 @@
                 </div>
             </x-card>
 
-            <div class="flex justify-end">
-                <x-button type="submit" variant="tertiary" class="px-8" :disabled="$pets->isEmpty()">{{ __('bookings.request.review') }}</x-button>
-            </div>
         </form>
 
         <aside class="lg:sticky lg:top-6">
             <x-card>
-                <h2 class="text-lg font-semibold text-ink-surface">{{ __('bookings.request.summary') }}</h2>
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-lg font-semibold text-ink-surface">{{ __('bookings.request.summary') }}</h2>
+                    <svg x-show="state === 'loading'" x-transition.opacity style="display: none" class="size-5 animate-spin text-primary" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" class="opacity-25" /><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>
+                </div>
 
-                @if ($summary === null)
-                    <p class="text-sm text-neutral-600">{{ __('bookings.request.summary_hint') }}</p>
-                @else
-                    <dl class="flex flex-col gap-2 text-ink">
-                        @foreach ($summary['lines'] as $line)
-                            <div class="flex justify-between gap-4">
-                                <dt>{{ $line['name'] }}: <x-money :cents="$line['daily_rate_cents']" /> × {{ trans_choice('bookings.request.nights', $summary['nights']) }}</dt>
-                                <dd class="whitespace-nowrap"><x-money :cents="$line['rates_cents']" /></dd>
-                            </div>
-                            @if ($line['food_cents'] > 0)
-                                <div class="flex justify-between gap-4 text-sm">
-                                    <dt>{{ __('bookings.request.food_of', ['name' => $line['name']]) }}</dt>
-                                    <dd class="whitespace-nowrap"><x-money :cents="$line['food_cents']" /></dd>
-                                </div>
-                            @endif
-                        @endforeach
-                        <div class="flex justify-between gap-4 border-t border-neutral-200 pt-2">
-                            <dt>{{ __('bookings.request.base') }}</dt>
-                            <dd class="whitespace-nowrap"><x-money :cents="$summary['base_cents']" /></dd>
-                        </div>
-                        <div class="flex justify-between gap-4">
-                            <dt>{{ __('bookings.request.service_fee', ['percent' => $summary['fee_percent']]) }}</dt>
-                            <dd class="whitespace-nowrap"><x-money :cents="$summary['fee_cents']" /></dd>
-                        </div>
-                        <div class="flex justify-between gap-4 border-t border-neutral-200 pt-2 text-lg font-semibold text-ink-surface">
-                            <dt>{{ __('bookings.request.total') }}</dt>
-                            <dd class="whitespace-nowrap"><x-money :cents="$summary['price_cents']" /></dd>
-                        </div>
-                    </dl>
+                <p x-show="state === 'idle'" x-transition.opacity class="text-sm text-neutral-600" @if ($summary !== null) style="display: none" @endif>{{ __('bookings.request.summary_hint') }}</p>
+                <p x-show="state === 'error'" x-transition.opacity role="alert" class="text-sm font-medium text-red-700" x-text="message" style="display: none"></p>
 
+                {{-- The amounts stay on screen while the next ones load, faded. --}}
+                <div x-show="html !== '' && state !== 'idle' && state !== 'error'" class="flex flex-col gap-4 transition-opacity duration-200" :class="state === 'loading' && 'opacity-50'" @if ($summary === null) style="display: none" @endif>
+                    <div x-html="html">{!! $summaryHtml !!}</div>
                     <p class="text-sm text-neutral-600">{{ __('bookings.request.not_charged') }}</p>
+                </div>
 
-                    <div x-show="! dirty" x-transition.opacity.duration.200ms>
-                        <x-button type="submit" form="booking-request" formaction="{{ route('bookings.request.store', $listing) }}" class="w-full">{{ __('bookings.request.send') }}</x-button>
-                    </div>
-                    <p x-show="dirty" x-transition.opacity.duration.200ms style="display: none" class="text-sm font-medium text-primary">{{ __('bookings.request.summary_outdated') }}</p>
-                @endif
+                <x-button type="submit" form="booking-request" class="w-full" x-bind:disabled="state !== 'ready'" :disabled="$summary === null">{{ __('bookings.request.send') }}</x-button>
             </x-card>
         </aside>
     </div>

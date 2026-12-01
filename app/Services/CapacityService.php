@@ -10,6 +10,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -105,6 +106,39 @@ class CapacityService
         }, self::ATTEMPTS);
 
         $booking->refresh();
+    }
+
+    /**
+     * The nights that cannot take even one more pet: blocked by the host (RF-10) or with every slot
+     * taken (RN-03). A night goes from noon to noon, the hours the request form starts with; the
+     * calendars disable these nights and the request still checks the exact hours.
+     *
+     * @return list<string> the day each night starts, as "Y-m-d"
+     */
+    public function unavailableNights(Listing $listing, int $days = 365): array
+    {
+        $first = CarbonImmutable::today()->setTime(12, 0);
+        $last = $first->addDays($days);
+
+        $blocks = $listing->unavailablePeriods()->where('starts_at', '<', $last)->where('ends_at', '>', $first)->get();
+        $stays = $this->occupying($first, $last)->where('listing_id', $listing->id)->get();
+
+        if ($blocks->isEmpty() && $stays->isEmpty()) {
+            return [];
+        }
+
+        $nights = [];
+
+        for ($night = $first; $night < $last; $night = $night->addDay()) {
+            $morning = $night->addDay();
+            $overlaps = fn (Model $item): bool => $item->starts_at < $morning && $item->ends_at > $night;
+
+            if ($blocks->contains($overlaps) || $this->peak($stays->filter($overlaps), $night) >= $listing->capacity) {
+                $nights[] = $night->toDateString();
+            }
+        }
+
+        return $nights;
     }
 
     /**
