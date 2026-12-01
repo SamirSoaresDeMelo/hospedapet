@@ -20,6 +20,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicProfileController;
 use App\Http\Controllers\PublishListingController;
 use App\Http\Controllers\ReorderListingPhotosController;
+use App\Http\Controllers\ReportProblemController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\UnavailablePeriodController;
@@ -106,6 +107,17 @@ Route::get('/listings/{listing}', [ListingController::class, 'show'])->whereNumb
 
 Route::view('/terms', 'legal.terms')->name('legal.terms');
 Route::view('/privacy', 'legal.privacy')->name('legal.privacy');
+
+// The institutional pages of the footer.
+Route::name('pages.')->group(function () {
+    Route::view('/help', 'pages.help')->name('help');
+    Route::view('/cancellation-policy', 'pages.cancellation')->name('cancellation');
+    Route::view('/host-resources', 'pages.host-resources')->name('host-resources');
+    Route::view('/founders', 'pages.founders')->name('founders');
+    Route::view('/company', 'pages.company')->name('company');
+    Route::get('/report-a-problem', [ReportProblemController::class, 'create'])->name('report');
+    Route::post('/report-a-problem', [ReportProblemController::class, 'store'])->middleware('throttle:5,1')->name('report.store');
+});
 
 Route::get('/users/{user}', PublicProfileController::class)
     ->whereNumber('user')
