@@ -108,9 +108,21 @@ it('asks for a new password inside the modal, sending it in the background (RF-0
 
     $this->postJson(route('password.email'), ['email' => 'lucia@example.com'])
         ->assertOk()
-        ->assertJson(['status' => __('passwords.sent')]);
+        ->assertJson(['status' => __('passwords.sent_if_registered')]);
 
     Notification::assertSentTo($user, ResetPassword::class);
+});
+
+it('answers the same whether the e-mail has an account or not (RF-02)', function () {
+    Notification::fake();
+    User::factory()->create(['email' => 'lucia@example.com']);
+
+    $registered = $this->postJson(route('password.email'), ['email' => 'lucia@example.com'])->assertOk()->json();
+    $repeated = $this->postJson(route('password.email'), ['email' => 'lucia@example.com'])->assertOk()->json();
+    $unknown = $this->postJson(route('password.email'), ['email' => 'ninguem@example.com'])->assertOk()->json();
+
+    expect($unknown)->toBe($registered)->and($repeated)->toBe($registered);
+    Notification::assertSentTimes(ResetPassword::class, 1);
 });
 
 it('answers a refused request for a new password with the message of the field', function () {
