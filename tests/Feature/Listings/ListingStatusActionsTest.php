@@ -5,6 +5,9 @@ use App\Enums\ListingStatus;
 use App\Models\Booking;
 use App\Models\Listing;
 use App\Models\User;
+use App\Notifications\BookingCancelled;
+use App\Notifications\BookingDeclined;
+use Illuminate\Support\Facades\Notification;
 
 beforeEach(function () {
     $this->host = User::factory()->create();
@@ -110,6 +113,25 @@ it('archives a listing and returns to the list (RN-23)', function () {
         ->assertRedirect(route('listings.index'));
 
     expect($listing->refresh()->status)->toBe(ListingStatus::Archived);
+});
+
+it('closes the open requests when archiving, so none is accepted or paid later (RF-11)', function () {
+    Notification::fake();
+    $listing = hostListing($this->host, ListingStatus::Published);
+    $requested = Booking::factory()->for($listing)->status(BookingStatus::Requested)->create();
+    $accepted = Booking::factory()->for($listing)->status(BookingStatus::Accepted)->create();
+
+    $this->actingAs($this->host)->post(route('listings.archive', $listing))->assertSessionHasNoErrors();
+
+    expect($requested->refresh()->status)->toBe(BookingStatus::Declined)
+        ->and($accepted->refresh()->status)->toBe(BookingStatus::Cancelled);
+
+    Notification::assertSentTo($requested->petOwner, BookingDeclined::class);
+    Notification::assertSentTo($accepted->petOwner, BookingCancelled::class);
+
+    $this->post(route('bookings.accept', $requested))->assertSessionHasErrors();
+    $this->actingAs($accepted->petOwner)->post(route('bookings.pay', $accepted))->assertSessionHasErrors();
+    expect($accepted->refresh()->status)->toBe(BookingStatus::Cancelled);
 });
 
 it('explains why a listing with confirmed stays cannot be archived', function () {

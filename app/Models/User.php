@@ -49,6 +49,18 @@ class User extends Authenticatable
     }
 
     /**
+     * The phone kept as digits, written as (38) 99999-0000 or (38) 3221-0000.
+     */
+    public function formattedPhone(): ?string
+    {
+        if ($this->phone === null || ! preg_match('/^(\d{2})(\d{4,5})(\d{4})$/', $this->phone, $parts)) {
+            return $this->phone;
+        }
+
+        return "({$parts[1]}) {$parts[2]}-{$parts[3]}";
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

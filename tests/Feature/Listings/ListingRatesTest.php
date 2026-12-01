@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\BookingStatus;
+use App\Enums\ListingStatus;
 use App\Enums\PetSize;
 use App\Enums\PetSpecies;
 use App\Models\Booking;
@@ -99,7 +100,7 @@ it('keeps a kind of pet used by a confirmed stay ahead (RN-23)', function () {
 });
 
 it('removes a kind of pet whose stays are over or were never confirmed', function (BookingStatus $status, int $endsInDays) {
-    $listing = Listing::factory()->create();
+    $listing = Listing::factory()->draft()->create();
     $startsAt = now()->addDays($endsInDays - 1);
     $booking = Booking::factory()->for($listing)->status($status)->create(['starts_at' => $startsAt, 'ends_at' => $startsAt->copy()->addDay()]);
     $booking->pets()->attach(Pet::factory()->create(['user_id' => $booking->pet_owner_id]));
@@ -125,8 +126,8 @@ it('does not remove a kind of pet through another listing', function () {
     expect(savedRates($listing))->toBe(['dog.small' => 6000]);
 });
 
-it('saves the daily rates typed in reais and leaves the blank ones unset (RF-08)', function () {
-    $listing = Listing::factory()->create();
+it('saves the daily rates typed in reais and leaves the blank ones of a draft unset (RF-08)', function () {
+    $listing = Listing::factory()->draft()->create();
     $cat = $listing->rates()->create(['species' => PetSpecies::Cat, 'size' => PetSize::Small, 'daily_rate_cents' => 4000]);
     $large = $listing->rates()->create(['species' => PetSpecies::Dog, 'size' => PetSize::Large, 'daily_rate_cents' => null]);
 
@@ -138,6 +139,29 @@ it('saves the daily rates typed in reais and leaves the blank ones unset (RF-08)
         ->assertJsonPath('message', __('listings.pricing.saved'));
 
     expect(savedRates($listing))->toBe(['cat.small' => null, 'dog.large' => 125050, 'dog.small' => 8000]);
+});
+
+it('keeps a published listing with at least one priced kind of pet (RF-08)', function (ListingStatus $status) {
+    $listing = Listing::factory()->create(['status' => $status]);
+    $listing->rates()->create(['species' => PetSpecies::Cat, 'size' => PetSize::Small, 'daily_rate_cents' => null]);
+
+    $this->actingAs($listing->host)
+        ->deleteJson(route('listings.pet-types.destroy', [$listing, smallDogRate($listing)]))
+        ->assertJsonValidationErrors(['pets' => __('listings.pets.last_priced')]);
+
+    expect(savedRates($listing))->toBe(['cat.small' => null, 'dog.small' => 6000]);
+})->with([ListingStatus::Published, ListingStatus::Paused]);
+
+it('does not let a published listing lose a daily rate already set (RF-08)', function () {
+    $listing = Listing::factory()->create();
+    $cat = $listing->rates()->create(['species' => PetSpecies::Cat, 'size' => PetSize::Small, 'daily_rate_cents' => null]);
+    $rate = smallDogRate($listing);
+
+    $this->actingAs($listing->host)
+        ->putJson(route('listings.pricing.update', $listing), ['prices' => [$rate->id => '', $cat->id => '']])
+        ->assertJsonValidationErrors(["price_cents.{$rate->id}" => __('listings.pricing.rate_required')]);
+
+    expect(savedRates($listing))->toBe(['cat.small' => null, 'dog.small' => 6000]);
 });
 
 it('shows the host only the daily rate typed, without the service fee (RF-08)', function () {

@@ -22,6 +22,16 @@ class SchemaRules
         self::forbid('DELETE', $table, 'deleted');
     }
 
+    /**
+     * Undoes forbidDelete(), for a table whose rows other rules protect.
+     */
+    public static function allowDelete(string $table): void
+    {
+        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::unprepared("DROP TRIGGER IF EXISTS {$table}_no_delete");
+        }
+    }
+
     public static function appendOnly(string $table): void
     {
         self::forbidDelete($table);

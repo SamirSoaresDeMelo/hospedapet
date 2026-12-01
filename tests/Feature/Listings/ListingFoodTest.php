@@ -61,6 +61,14 @@ it('stops offering food to one kind of pet and keeps the others', function () {
         ->and(savedFood($this->cat))->toBe(['Whiskas', 600]);
 });
 
+it('keeps the daily rate when only the food is sent', function () {
+    $this->actingAs($this->listing->host)
+        ->putJson(route('listings.pricing.update', $this->listing), foodPayload($this->dog))
+        ->assertOk();
+
+    expect($this->dog->refresh()->daily_rate_cents)->toBe(6000);
+});
+
 it('accepts food at no extra cost', function () {
     $this->actingAs($this->listing->host)
         ->putJson(route('listings.pricing.update', $this->listing), foodPayload($this->dog, ['price' => '0']))
