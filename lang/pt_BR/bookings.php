@@ -66,9 +66,9 @@ return [
     'payment' => [
         'title' => 'Pagamento simulado',
         'pay' => 'Pagar a reserva',
-        'button' => 'Confirmar pagamento simulado',
+        'button' => 'Confirmar pagamento',
         'due' => 'Pague até :date para garantir as vagas.',
-        'warning' => 'O pagamento é simulado: nenhum dinheiro é movimentado. O valor fica retido pela plataforma até a devolução do pet. As vagas são conferidas no momento do pagamento.',
+        'warning' => '',
         'no_room' => 'Não há mais vagas para esse período: o pagamento não foi feito. A reserva continua aceita até expirar, ou você pode desistir dela.',
     ],
     'confirmed' => [
@@ -93,7 +93,7 @@ return [
     'uses_host_food' => 'Ração do anfitrião: :description',
     'brings_own_food' => 'Leva a própria ração',
     'medication' => 'Remédios',
-    'wallet' => 'Lançamentos na carteira simulada',
+    'wallet' => 'Lançamentos',
 
     'total' => 'Valor da reserva',
     'price' => 'Valor pago',
