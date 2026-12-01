@@ -80,3 +80,14 @@ test('after the reset the sign in opens on the password step, with the confirmat
         return true;
     });
 });
+
+test('the reset e-mail is in portuguese and carries the HospedaPet logo', function () {
+    $user = User::factory()->create();
+    $mail = (new ResetPassword('token'))->toMail($user);
+    $html = (string) $mail->render();
+
+    expect($mail->subject)->toBe('Redefina a sua senha do HospedaPet')
+        ->and($html)->toContain(asset('images/brand/hospedapet-icon-text-right-light.png'))
+        ->and($html)->toContain('Redefinir senha')
+        ->and($html)->not->toContain('Reset Password');
+});
