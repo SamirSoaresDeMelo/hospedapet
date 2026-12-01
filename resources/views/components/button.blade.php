@@ -1,4 +1,5 @@
-@props(['variant' => 'primary'])
+{{-- A button, or a link that looks like one when it has an $href. --}}
+@props(['variant' => 'primary', 'href' => null])
 
 @php
 // Every variant has the same height, so buttons side by side always match. The focus ring is
@@ -11,6 +12,16 @@ $variantClasses = match ($variant) {
 };
 @endphp
 
-<button {{ $attributes->merge(['type' => 'button', 'class' => "inline-flex h-[47px] items-center justify-center whitespace-nowrap rounded-lg font-body text-lg font-semibold transition leading-[normal] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink/60 disabled:cursor-not-allowed disabled:opacity-50 {$variantClasses}"]) }}>
-    {{ $slot }}
-</button>
+@php
+$classes = "inline-flex h-[47px] items-center justify-center whitespace-nowrap rounded-lg font-body text-lg font-semibold transition leading-[normal] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink/60 disabled:cursor-not-allowed disabled:opacity-50 {$variantClasses}";
+@endphp
+
+@if ($href !== null)
+    <a href="{{ $href }}" {{ $attributes->merge(['class' => $classes]) }}>
+        {{ $slot }}
+    </a>
+@else
+    <button {{ $attributes->merge(['type' => 'button', 'class' => $classes]) }}>
+        {{ $slot }}
+    </button>
+@endif
