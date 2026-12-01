@@ -53,7 +53,29 @@ test('password can be reset with valid token', function () {
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect(route('login'));
+            ->assertRedirect(route('login', ['email' => $user->email]));
+
+        return true;
+    });
+});
+
+test('after the reset the sign in opens on the password step, with the confirmation', function () {
+    Notification::fake();
+    $user = User::factory()->create(['email' => 'lucia@example.com']);
+    $this->post('/forgot-password', ['email' => $user->email]);
+
+    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        $this->followingRedirects()
+            ->post('/reset-password', [
+                'token' => $notification->token,
+                'email' => $user->email,
+                'password' => 'nova-senha-123',
+                'password_confirmation' => 'nova-senha-123',
+            ])
+            ->assertOk()
+            ->assertSee("panel: 'password'", escape: false)
+            ->assertSee('value="lucia@example.com"', escape: false)
+            ->assertSee(__('passwords.reset'));
 
         return true;
     });
