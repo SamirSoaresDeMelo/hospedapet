@@ -11,6 +11,8 @@ use App\Models\ListingPhoto;
 use App\Models\ListingRate;
 use App\Models\UnavailablePeriod;
 use App\Models\User;
+use App\Notifications\BookingCancelled;
+use App\Notifications\BookingDeclined;
 use App\Support\ListingChecklist;
 use Carbon\CarbonInterface;
 use Closure;
@@ -26,7 +28,11 @@ use Throwable;
  */
 class ListingService
 {
-    public function __construct(private readonly CapacityService $capacity) {}
+    public function __construct(
+        private readonly CapacityService $capacity,
+        private readonly BookingLifecycleService $lifecycle,
+        private readonly BookingNotifier $notifier,
+    ) {}
 
     /**
      * New listings start as drafts and only reach the search when published.
@@ -91,12 +97,18 @@ class ListingService
     /**
      * The listing stops accepting a species and size, with the food offered to it.
      *
-     * @throws ValidationException when a confirmed stay ahead has such a pet (RN-23)
+     * @throws ValidationException when a confirmed stay ahead has such a pet (RN-23), or when a
+     *                             listing out of draft would have no priced kind of pet left (RF-08)
      */
     public function removePetType(ListingRate $rate): void
     {
         DB::transaction(function () use ($rate): void {
             $locked = $this->lock($rate->listing);
+            $othersPriced = $locked->rates()->priced()->whereKeyNot($rate->id)->exists();
+
+            if ($locked->status !== ListingStatus::Draft && ! $othersPriced) {
+                throw ValidationException::withMessages(['pets' => __('listings.pets.last_priced')]);
+            }
 
             if ($this->hasStaysAheadFor($locked, $rate->species, $rate->size)) {
                 throw ValidationException::withMessages(['pets' => __('listings.rate_manager.used_by_stays', [
@@ -114,15 +126,28 @@ class ListingService
      * offered to it. A blank rate stays unset; a null food stops offering it. Bookings already
      * requested keep the values copied at the request (RN-24).
      *
-     * @param  array<int|string, array{daily_rate_cents: int|null, food_description: string|null, food_daily_price_cents: int|null}>  $rates  by rate id
+     * @param  array<int|string, array{daily_rate_cents?: int|null, food_description?: string|null, food_daily_price_cents?: int|null}>  $rates  by rate id, only the parts that change
+     *
+     * @throws ValidationException when a listing out of draft would lose a daily rate already set (RF-08)
      */
     public function priceRates(Listing $listing, array $rates): void
     {
         DB::transaction(function () use ($listing, $rates): void {
-            foreach ($this->lock($listing)->rates()->get() as $rate) {
-                if (array_key_exists($rate->id, $rates)) {
-                    $rate->update($rates[$rate->id]);
+            $locked = $this->lock($listing);
+
+            foreach ($locked->rates()->get() as $rate) {
+                if (! array_key_exists($rate->id, $rates)) {
+                    continue;
                 }
+
+                // Out of draft, a kind of pet leaves the listing by being removed, not by losing its rate.
+                $clearsRate = array_key_exists('daily_rate_cents', $rates[$rate->id]) && $rates[$rate->id]['daily_rate_cents'] === null;
+
+                if ($locked->status !== ListingStatus::Draft && $rate->isPriced() && $clearsRate) {
+                    throw ValidationException::withMessages(["price_cents.{$rate->id}" => __('listings.pricing.rate_required')]);
+                }
+
+                $rate->update($rates[$rate->id]);
             }
         });
     }
@@ -259,7 +284,9 @@ class ListingService
 
     /**
      * RN-23: archiving takes the place of deleting and cannot be undone. Like closing an account
-     * (RF-05), it waits for the confirmed and running stays to end.
+     * (RF-05), it waits for the confirmed and running stays to end. The requests still open are
+     * closed, so none is accepted or paid afterwards (RF-11): the pending ones are declined and
+     * the accepted ones, not paid yet, cancelled.
      *
      * @throws ValidationException when the change is not allowed or stays are still ahead
      */
@@ -275,8 +302,29 @@ class ListingService
                 throw ValidationException::withMessages(['status' => __('listings.archive_blocked_by_stays')]);
             }
 
+            $this->closeOpenRequests($locked);
             $locked->archived_at = now();
         });
+    }
+
+    private function closeOpenRequests(Listing $listing): void
+    {
+        $open = $listing->bookings()
+            ->whereIn('status', [BookingStatus::Requested, BookingStatus::Accepted])
+            ->lockForUpdate()
+            ->get();
+
+        foreach ($open as $booking) {
+            $reason = __('listings.archived_booking_reason');
+
+            if ($booking->status === BookingStatus::Requested) {
+                $this->lifecycle->transition($booking, BookingStatus::Declined, $listing->host, $reason);
+                $this->notifier->notify($booking, new BookingDeclined($booking), 'pet_owner');
+            } else {
+                $this->lifecycle->transition($booking, BookingStatus::Cancelled, $listing->host, $reason);
+                $this->notifier->notify($booking, new BookingCancelled($booking), 'pet_owner');
+            }
+        }
     }
 
     /**

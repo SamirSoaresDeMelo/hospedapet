@@ -48,26 +48,24 @@ class UpdateListingPricingRequest extends FormRequest
     }
 
     /**
-     * What each rate becomes; a rate left out of the form keeps its values.
+     * What each rate becomes: only the parts sent change, so a rate left out, or a price or a
+     * food left out, keeps its values.
      *
-     * @return array<int|string, array{daily_rate_cents: int|null, food_description: string|null, food_daily_price_cents: int|null}>
+     * @return array<int|string, array{daily_rate_cents?: int|null, food_description?: string|null, food_daily_price_cents?: int|null}>
      */
     public function rates(): array
     {
         $validated = $this->validated();
-        $prices = $validated['price_cents'] ?? [];
-        $foods = $validated['food'] ?? [];
         $rates = [];
 
-        foreach (array_unique([...array_keys($prices), ...array_keys($foods)]) as $rateId) {
-            $food = $foods[$rateId] ?? null;
-            $offers = (bool) ($food['offers'] ?? false);
+        foreach ($validated['price_cents'] ?? [] as $rateId => $cents) {
+            $rates[$rateId]['daily_rate_cents'] = $cents;
+        }
 
-            $rates[$rateId] = [
-                'daily_rate_cents' => $prices[$rateId] ?? null,
-                'food_description' => $offers ? $food['description'] : null,
-                'food_daily_price_cents' => $offers ? $food['price_cents'] : null,
-            ];
+        foreach ($validated['food'] ?? [] as $rateId => $food) {
+            $offers = (bool) $food['offers'];
+            $rates[$rateId]['food_description'] = $offers ? $food['description'] : null;
+            $rates[$rateId]['food_daily_price_cents'] = $offers ? $food['price_cents'] : null;
         }
 
         return $rates;

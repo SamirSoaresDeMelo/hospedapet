@@ -184,6 +184,7 @@ return [
         'remove' => 'Remover',
         'remove_confirm' => ':type deixa de ser aceito, e a ração deixa de ser oferecida a ele.',
         'already_accepted' => 'Este anúncio já aceita essa espécie e esse porte.',
+        'last_priced' => 'O anúncio publicado precisa de pelo menos um tipo de pet com diária. Adicione e precifique outro tipo antes de remover este, ou arquive o anúncio.',
         'priced' => 'Diária:',
         'unpriced' => 'Sem diária definida',
     ],
@@ -202,6 +203,7 @@ return [
         'per_pet_day' => 'por pet por dia',
         'save' => 'Salvar valores',
         'saved' => 'Valores salvos.',
+        'rate_required' => 'Informe a diária. Para deixar de aceitar este tipo de pet, remova-o em Vagas e pets.',
     ],
 
     'checklist' => [
@@ -281,6 +283,7 @@ return [
     'photo_order_outdated' => 'As fotos mudaram enquanto você as reorganizava. Recarregue a página e tente de novo.',
     'photo_required_to_publish' => 'Adicione pelo menos uma foto para publicar o anúncio.',
     'rate_required_to_publish' => 'Informe pelo menos uma diária para publicar o anúncio.',
+    'archived_booking_reason' => 'O anfitrião arquivou o anúncio.',
     'archive_blocked_by_stays' => 'O anúncio tem estadias confirmadas ou em andamento. Ele poderá ser arquivado quando elas terminarem; até lá, você pode pausá-lo.',
     'status_change_not_allowed' => 'Essa ação não está disponível para o anúncio no estado atual. Recarregue a página.',
 ];
