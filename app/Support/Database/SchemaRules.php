@@ -17,6 +17,18 @@ class SchemaRules
         }
     }
 
+    /**
+     * Removes a rule added by check(), to replace it.
+     */
+    public static function dropCheck(string $table, string $name): void
+    {
+        match (DB::getDriverName()) {
+            'mysql', 'mariadb' => DB::statement("ALTER TABLE {$table} DROP CHECK {$table}_{$name}"),
+            'pgsql' => DB::statement("ALTER TABLE {$table} DROP CONSTRAINT {$table}_{$name}"),
+            default => null,
+        };
+    }
+
     public static function forbidDelete(string $table): void
     {
         self::forbid('DELETE', $table, 'deleted');

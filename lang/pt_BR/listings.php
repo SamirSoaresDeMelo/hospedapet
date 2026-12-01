@@ -28,6 +28,11 @@ return [
     'species' => [
         'dog' => 'Cão',
         'cat' => 'Gato',
+        'bird' => 'Pássaro',
+        'rabbit' => 'Coelho',
+        'guinea_pig' => 'Porquinho-da-índia',
+        'hamster' => 'Hamster',
+        'turtle' => 'Tartaruga',
     ],
     'sizes' => [
         'small' => 'Pequeno',

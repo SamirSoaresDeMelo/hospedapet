@@ -50,6 +50,11 @@ return [
     'species_plural' => [
         'dog' => 'Cães',
         'cat' => 'Gatos',
+        'bird' => 'Pássaros',
+        'rabbit' => 'Coelhos',
+        'guinea_pig' => 'Porquinhos-da-índia',
+        'hamster' => 'Hamsters',
+        'turtle' => 'Tartarugas',
     ],
 
     'bar' => [
