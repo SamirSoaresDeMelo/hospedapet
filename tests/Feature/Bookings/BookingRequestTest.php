@@ -315,3 +315,36 @@ it('shows the full address to the pet owner only after the payment (RN-22)', fun
     'in progress' => [BookingStatus::InProgress, true],
     'completed' => [BookingStatus::Completed, false],
 ]);
+
+it('sends the summary to the page in the background as the form changes (RF-14)', function () {
+    $listing = ersListing();
+
+    $html = $this->actingAs($this->owner)
+        ->postJson(route('bookings.request.review', $listing), requestPayload($this->medium, $this->small))
+        ->assertOk()
+        ->json('html');
+
+    expect($html)->toContain('R$&nbsp;450,00', 'R$&nbsp;22,50', 'R$&nbsp;472,50')
+        ->and(Booking::count())->toBe(0);
+});
+
+it('explains in the background why the period cannot be booked', function () {
+    $listing = ersListing();
+    $listing->unavailablePeriods()->create(['starts_at' => '2026-12-12 00:00', 'ends_at' => '2026-12-20 00:00']);
+
+    $this->actingAs($this->owner)
+        ->postJson(route('bookings.request.review', $listing), requestPayload($this->medium, $this->small))
+        ->assertJsonValidationErrors(['starts_at' => 'O anfitrião marcou parte desse período como indisponível.']);
+});
+
+it('disables in the calendar the nights the listing cannot take (RF-10)', function () {
+    // The calendars get the nights as JSON inside the Alpine data.
+    $listing = ersListing();
+    $listing->unavailablePeriods()->create(['starts_at' => '2026-12-12 14:00', 'ends_at' => '2026-12-13 10:00']);
+
+    $this->actingAs($this->owner)->get(route('bookings.request.create', $listing))
+        ->assertOk()
+        ->assertSee('\u0022blocked\u0022:[\u00222026-12-12\u0022]', escape: false);
+
+    $this->get(route('listings.show', $listing))->assertOk()->assertSee('\u0022blocked\u0022:[\u00222026-12-12\u0022]', escape: false);
+});
