@@ -51,6 +51,14 @@ it('needs only name, species and size', function () {
     expect(Pet::sole()->photo_path)->toBeNull();
 });
 
+it('registers pets of every species the platform hosts', function (PetSpecies $species) {
+    $this->actingAs($this->owner)
+        ->post(route('pets.store'), ['name' => 'Piu', 'species' => $species->value, 'size' => 'small'])
+        ->assertSessionHasNoErrors();
+
+    expect(Pet::sole()->species)->toBe($species);
+})->with(PetSpecies::cases());
+
 it('refuses invalid pet data', function (array $overrides, string $field) {
     $this->actingAs($this->owner)
         ->post(route('pets.store'), petPayload($overrides))

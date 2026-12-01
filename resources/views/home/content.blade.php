@@ -1,5 +1,5 @@
 @php
-    $tabs = ['all' => __('home.tabs.all'), 'dog' => __('home.tabs.dog'), 'cat' => __('home.tabs.cat')];
+    $tabs = ['all' => __('home.tabs.all'), ...collect(\App\Enums\PetSpecies::cases())->mapWithKeys(fn ($case) => [$case->value => __("search.species_plural.{$case->value}")])->all()];
 @endphp
 
 <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-14 px-4 pb-16 pt-10 sm:px-10 xl:px-[100px]">

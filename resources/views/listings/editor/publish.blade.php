@@ -2,11 +2,12 @@
 @php
     use App\Enums\ListingStatus;
     use App\Enums\PetSize;
+    use App\Enums\PetSpecies;
 
     $status = $listing->status;
     $percent = $checklist->percent();
     $steps = ['data' => 'data', 'photos' => 'data', 'address' => 'address', 'pets' => 'pets', 'prices' => 'pricing'];
-    $rates = $listing->rates->sortBy(fn ($rate) => $rate->species->value.array_search($rate->size, PetSize::cases(), true));
+    $rates = $listing->rates->sortBy(fn ($rate) => array_search($rate->species, PetSpecies::cases(), true).array_search($rate->size, PetSize::cases(), true));
     $futurePeriods = $listing->unavailablePeriods->where('ends_at', '>', now())->count();
 @endphp
 

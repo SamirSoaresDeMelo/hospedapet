@@ -59,7 +59,7 @@ it('refuses an unknown species or size', function (array $payload, string $field
     expect(savedRates($listing))->toBe(['dog.small' => 6000]);
 })->with([
     'no species' => [['size' => 'small'], 'species'],
-    'unknown species' => [['species' => 'bird', 'size' => 'small'], 'species'],
+    'unknown species' => [['species' => 'dragon', 'size' => 'small'], 'species'],
     'unknown size' => [['species' => 'dog', 'size' => 'giant'], 'size'],
 ]);
 
