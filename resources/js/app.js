@@ -1,7 +1,6 @@
 import Alpine from 'alpinejs';
 import bookingQuote from './booking-quote';
 import dateRangePicker from './date-range-picker';
-import dateTimeField from './date-time-field';
 import listingEditor from './listing-editor';
 import pageScroll from './page-scroll';
 import phoneMask from './phone-mask';
@@ -17,7 +16,6 @@ Alpine.directive('phone-mask', phoneMask);
 
 Alpine.data('bookingQuote', bookingQuote);
 Alpine.data('dateRangePicker', dateRangePicker);
-Alpine.data('dateTimeField', dateTimeField);
 Alpine.data('listingEditor', listingEditor);
 Alpine.data('photoCropper', photoCropper);
 Alpine.data('photoGallery', photoGallery);
