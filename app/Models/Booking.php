@@ -237,6 +237,15 @@ class Booking extends Model
         return $this->status->occupiesSlots();
     }
 
+    /**
+     * RNF-03: the phone and the e-mail of the other party, like the address, only once the stay
+     * is paid and while it is ahead or under way.
+     */
+    public function revealsContact(): bool
+    {
+        return $this->status->occupiesSlots();
+    }
+
     public function hasPendingInterruption(): bool
     {
         return $this->interruption_requested_at !== null && $this->canBeInterrupted();

@@ -89,6 +89,11 @@ return [
     ],
     'address' => 'Endereço',
     'address_after_payment' => 'O endereço completo aparece depois do pagamento.',
+    'contact' => [
+        'host' => 'Anfitrião',
+        'pet_owner' => 'Tutor',
+        'after_payment' => 'O telefone e o e-mail aparecem depois do pagamento, enquanto a estadia não termina.',
+    ],
     'response_due' => 'O anfitrião responde até :date.',
     'uses_host_food' => 'Ração do anfitrião: :description',
     'brings_own_food' => 'Leva a própria ração',

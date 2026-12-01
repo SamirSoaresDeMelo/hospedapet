@@ -316,6 +316,30 @@ it('shows the full address to the pet owner only after the payment (RN-22)', fun
     'completed' => [BookingStatus::Completed, false],
 ]);
 
+it('shows the phone and the e-mail only between the parties, once the stay is paid (RNF-03)', function (BookingStatus $status, bool $revealed) {
+    $listing = ersListing();
+    $listing->host->update(['phone' => '38999991234', 'email' => 'carol@example.com']);
+    $this->owner->update(['phone' => '3832210000', 'email' => 'lucia@example.com']);
+    $booking = Booking::factory()->for($listing)->status($status)->withPets()->create(['pet_owner_id' => $this->owner->id]);
+
+    $ownerView = $this->actingAs($this->owner)->get(route('bookings.show', $booking))->assertOk();
+    $hostView = $this->actingAs($listing->host)->get(route('bookings.show', $booking))->assertOk();
+
+    if ($revealed) {
+        $ownerView->assertSee('(38) 99999-1234')->assertSee('carol@example.com');
+        $hostView->assertSee('(38) 3221-0000')->assertSee('lucia@example.com');
+    } else {
+        $ownerView->assertDontSee('(38) 99999-1234')->assertSee(__('bookings.contact.after_payment'));
+        $hostView->assertDontSee('(38) 3221-0000')->assertDontSee('lucia@example.com');
+    }
+})->with([
+    'requested' => [BookingStatus::Requested, false],
+    'accepted' => [BookingStatus::Accepted, false],
+    'confirmed' => [BookingStatus::Confirmed, true],
+    'in progress' => [BookingStatus::InProgress, true],
+    'completed' => [BookingStatus::Completed, false],
+]);
+
 it('sends the summary to the page in the background as the form changes (RF-14)', function () {
     $listing = ersListing();
 

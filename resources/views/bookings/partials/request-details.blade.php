@@ -19,6 +19,25 @@
         <p class="text-sm text-neutral-600">{{ __('bookings.address_after_payment') }}</p>
     @endif
 
+    {{-- RNF-03: the contact data of the other party, only between the two and once the stay is paid. --}}
+    @php
+        $viewerIsHost = $booking->isHost(auth()->user());
+        $other = $viewerIsHost ? $booking->petOwner : $booking->host;
+    @endphp
+    <div class="flex flex-col gap-1 rounded-lg bg-neutral-100/70 p-3">
+        <p class="text-sm font-semibold text-ink-surface">{{ __($viewerIsHost ? 'bookings.contact.pet_owner' : 'bookings.contact.host') }}: {{ $other->name }}</p>
+        @if (! $booking->revealsContact())
+            <p class="text-sm text-neutral-600">{{ __('bookings.contact.after_payment') }}</p>
+        @elseif ($other->anonymized_at === null)
+            <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                @if ($other->phone)
+                    <a href="tel:+55{{ $other->phone }}" class="underline">{{ $other->formattedPhone() }}</a>
+                @endif
+                <a href="mailto:{{ $other->email }}" class="break-all underline">{{ $other->email }}</a>
+            </p>
+        @endif
+    </div>
+
     <p>
         {{ __('bookings.period') }}: {{ $booking->starts_at->format('d/m/Y H:i') }} – {{ $booking->ends_at->format('d/m/Y H:i') }}
         @if ($booking->nights)
