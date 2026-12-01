@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'brand_first_line' => 'Hospeda',
+    'brand_second_line' => 'Pet',
     'home' => 'Página inicial do HospedaPet',
     'become_host' => 'Torne-se um anfitrião',
     'open_menu' => 'Abrir menu',

@@ -28,9 +28,9 @@
 
 <footer class="flex flex-col gap-[65px] bg-ink px-4 pb-6 pt-16 sm:px-10 lg:px-20">
     <div class="flex flex-wrap items-start gap-x-6 gap-y-10">
-        <a href="{{ route('home') }}" class="w-full shrink-0 sm:w-[199px]" aria-label="{{ __('layout.home') }}">
-            <img src="{{ asset('images/brand/hospedapet-icon-text-right-dark.png') }}" alt="" class="h-16 w-auto rounded-xl">
-        </a>
+        <div class="w-full sm:w-[199px]">
+            <x-brand dark />
+        </div>
 
         @foreach ($columns as $column)
             <div class="flex w-full flex-col items-start gap-4 {{ $column['width'] }}">
